@@ -1,0 +1,55 @@
+// AI Metro works without internet: the whole app is kept on the phone, and replaced as one piece when a new version is out.
+// Made by tools/build.py from tools/sw.template.js. Do not edit site/sw.js by hand.
+const APP = 'aimetro-app-/*VER*/', FILES = /*FILES*/;
+const AUDIO = 'aimetro-audio', PY = 'aimetro-py-0.29.0', MISC = 'aimetro-misc';
+
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const c = await caches.open(APP);
+  await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));
+  await self.skipWaiting();
+})()));
+
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  // Other apps live on the same address. Touch only what is ours.
+  for (const k of await caches.keys()) if ((k.startsWith('aimetro-app-') && k !== APP) || (k.startsWith('aimetro-py-') && k !== PY)) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url), home = new URL(self.registration.scope);
+  if (r.method !== 'GET' || u.origin !== home.origin || !u.pathname.startsWith(home.pathname)) return;
+  const p = u.pathname.slice(home.pathname.length);
+  if (p.startsWith('audio/') && p.endsWith('.mp3')) e.respondWith(audio(r));
+  else if (p === 'audio/index.json') e.respondWith(fresh(r));
+  else if (p.startsWith('py/')) e.respondWith(kept(r));
+  else e.respondWith(app(r, p));
+});
+
+async function app(r, p) {
+  const c = await caches.open(APP), hit = await c.match(p === '' || p === 'index.html' || r.mode === 'navigate' ? './' : r, { ignoreSearch: true });
+  return hit || fetch(r);
+}
+async function kept(r) {
+  const c = await caches.open(PY), hit = await c.match(r, { ignoreSearch: true });
+  if (hit) return hit;
+  const res = await fetch(r);
+  if (res.ok && res.status === 200) await c.put(r, res.clone());
+  return res;
+}
+async function fresh(r) {
+  const c = await caches.open(MISC);
+  const net = fetch(r).then(async res => { if (res.ok) await c.put(r, res.clone()); return res; });
+  const late = new Promise(ok => setTimeout(ok, 4000));
+  try { const res = await Promise.race([net, late]); if (res?.ok) return res; } catch { /* no internet */ }
+  return (await c.match(r)) || net;
+}
+// Phones ask for sound in pieces, so a saved recording has to be cut into the piece they want.
+async function audio(r) {
+  const hit = await (await caches.open(AUDIO)).match(r.url);
+  if (!hit) return fetch(r);
+  const want = /bytes=(\d*)-(\d*)/.exec(r.headers.get('range') || ''), b = await hit.blob(), n = b.size;
+  if (!want) return new Response(b, { headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': n, 'Accept-Ranges': 'bytes' } });
+  const from = want[1] === '' ? Math.max(0, n - +want[2]) : +want[1], to = want[1] !== '' && want[2] ? Math.min(+want[2], n - 1) : n - 1;
+  if (from >= n) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${n}` } });
+  return new Response(b.slice(from, to + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': to - from + 1, 'Content-Range': `bytes ${from}-${to}/${n}`, 'Accept-Ranges': 'bytes' } });
+}
