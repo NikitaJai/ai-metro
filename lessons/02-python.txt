@@ -5,7 +5,7 @@ goal Read and write your first lines of Python.
 
 ## Why Python
 Almost all AI work happens in **Python**. It reads nearly like English, and thousands of free tools exist for it.
-You do not need to be a programmer first. You need about ten ideas. This line gives you those ten, one per station.
+You do not need to be a programmer first. You need about ten ideas. This line gives you one at each station.
 
 ## A variable is a name on a box
 You put a value in a box and write a name on it. Later you use the name.
@@ -298,7 +298,7 @@ print(a, b)
 ```
 !say Percent has a default value of ten. If you do not say anything, ten is used. Step through it on the screen and watch Python jump into the function and back.
 
-?mc `discount(100)` with the function above gives...
+?mc `def discount(price, percent=10): return price - price * percent / 100`. What does `discount(100)` give?
 + 90.0
 - 100
 - 10.0
@@ -406,7 +406,7 @@ print(data["words"][0])
 50
 hi
 ```
-!say The answer comes as one long text. Json dot loads turns it into a dictionary. Then we can take out the tokens or the first word. Every AI service on the internet answers like this.
+!say The answer comes as one long text. Json dot loads turns it into a dictionary. Then we can take out the tokens or the first word. Almost every AI service on the internet answers like this.
 
 ?mc You get the text `'{"price": 99}'` from an API. How do you get the number?
 + json.loads(text)["price"]
@@ -650,7 +650,7 @@ NumPy also uses special processor instructions that handle several numbers at on
 goal Load a table, look at it, filter it and group it.
 
 ## Excel, but with code
-Most company data are tables. **pandas** is the tool for tables in Python. A table is called a **DataFrame**.
+A lot of company data sits in tables: orders, customers, payments. **pandas** is the tool for tables in Python. A table is called a **DataFrame**.
 ```py
 import pandas as pd
 df = pd.DataFrame({
@@ -671,7 +671,7 @@ In real life you load it from a file: `df = pd.read_csv("sales.csv")`.
 ## First look, always
 Before anything else, look at the data. Professionals do these four every time.
 !table Line ; What you see | `df.head()` ; the first 5 rows | `df.info()` ; columns, types, empty cells | `df.describe()` ; average, min, max | `df["city"].value_counts()` ; how often each value appears
-!say Df dot head shows the first five rows. Df dot info shows the columns, their types and how many cells are empty. Df dot describe gives the average, the smallest and the biggest value. And value counts tells you how often each value appears.
+!say Df dot head shows the first five rows. Df dot info shows the columns, their types and how many cells are filled, so you see where some are missing. Df dot describe gives the average, the smallest and the biggest value. And value counts tells you how often each value appears.
 
 ?mc You get a new table. What do you do first?
 + Look at it: head, info, describe
@@ -717,10 +717,10 @@ Name: sold, dtype: int64
 !flow Split into groups > Calculate for each > Put together
 
 ?order What does groupby do, step by step? | Split the rows by city | Take the column sold in each group | Add it up inside each group | Show one row per city
-= Split, apply, combine. SQL does the same with GROUP BY, two stations from here.
+= Split, apply, combine. SQL does the same with GROUP BY, at the next station.
 
-?sort Which tool? | Looks at data: df.head(); df.describe() | Changes the table: df.dropna(); df.rename(); df.merge()
-= `dropna` removes rows with empty cells, `merge` joins two tables on a common column.
+?sort Which tool? | Looks at data: df.head(); df.describe() | Makes a new table: df.dropna(); df.rename(); df.merge()
+= `dropna` leaves out rows with empty cells, `merge` joins two tables on a common column. The old table stays as it is. So write `df = df.dropna()` to keep the result.
 
 ## Try it
 ```run
@@ -754,7 +754,7 @@ Then I check for duplicates, impossible values like a negative age, and I ask wh
 goal Write a SELECT with a filter, a group and an order.
 
 ## Where company data lives
-Your company's data is not in a CSV file. It sits in a **database**, in tables. The language to ask questions is **SQL**. Almost every data and ML interview has a SQL round, so this station is worth your time.
+Your company's data is not in a CSV file. It sits in a **database**, in tables. The language to ask questions is **SQL**. Many data and ML interviews have SQL questions, so this station is worth your time.
 Our small shop has one table with orders: a number, the customer, the item, the amount and the day.
 
 ## Your first question
@@ -793,7 +793,7 @@ ORDER BY money DESC;
 !say Select the item, count the rows and call it n, sum the amount and call it money. From orders, group by item. You get one row per item.
 The tools for groups: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`.
 
-?mc What does `COUNT(*)` count here?
+?mc `SELECT item, COUNT(*) FROM orders GROUP BY item`. What does `COUNT(*)` count?
 + The number of orders of each item
 - The number of all tables
 - The total money
@@ -869,7 +869,7 @@ ORDER BY orders DESC
 ```
 !say On the screen you can run this. Then take away the word left and run it again. Zoya is gone.
 
-?tf After a LEFT JOIN, customers without orders have NULL in the order columns. | yes
+?tf After a LEFT JOIN from customers to orders, customers without orders have NULL in the order columns. | yes
 = A common trick: `WHERE o.id IS NULL` then finds exactly the customers who never bought anything.
 
 ## Window functions
@@ -931,7 +931,7 @@ A **branch** is a copy of the line where you can try something. If it works, you
 !say You start from main, the main line. You make a new branch, make commits there, then open a pull request. That is a polite question: may I merge this? Others look at it, comment, and then it goes into main.
 
 ?match Match the word | Commit = A save point with a note | Branch = A side line for an idea | Pull request = "Please look, then merge" | Clone = Copy a project to your computer | Merge = Bring a branch back into main
-= In a company nobody pushes straight to main. Everything goes through a pull request.
+= In most companies you do not push straight to main. Your changes go through a pull request.
 
 ?mc Two people changed the same line in different ways. Git cannot decide. What is this?
 + A merge conflict. You open the file and choose

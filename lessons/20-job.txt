@@ -15,7 +15,7 @@ In job adverts there are many names, and each company means something else. So r
 ## Where is the door open?
 Without a PhD, the way into research is hard. **AI engineer** is the youngest job: hardly anybody has ten years of experience, so good projects count a lot. **Data analyst** is a classic way in: from there, many move on to data science.
 
-?sort Who needs what most? | AI engineer: RAG, tools, evals; APIs and backend | Data scientist: Statistics and A/B tests; Telling a story with data | ML engineer: Training and serving models; Clean Python and data structures
+?sort Who needs what most? | AI engineer: RAG, tools, evals; APIs and backend | Data scientist: Statistics and A/B tests; Telling a story with data | ML engineer: Training and serving models; Features, metrics and training data
 = Look at your favourite lines on the map. They tell you what fits you.
 
 ?mc You like building things that people can use, and you find long proofs boring. What fits best?
@@ -230,11 +230,11 @@ A recruiter sees 200 CVs for one position. Yours gets about ten seconds at first
 ?sort Strong or weak line? | Strong: Cut the answer time of the search from 4 to 1.2 seconds; Built a test set of 150 questions that found 12 errors before launch | Weak: Responsible for data; Team player with a passion for AI
 = "Responsible for" says what you should have done. A result says what you did.
 
-?match Weak verb, strong verb | Did = Built | Helped with = Tested and repaired | Worked on = Reduced from 9% to 3% | Was responsible for = Led a team of three
+?match Weak line, strong line | Worked on a spam filter = Cut false alarms from 9% to 3% | Helped with testing = Found and repaired 12 errors before launch | Was responsible for some people = Led a team of three | Did the monthly report = Built a report that saves two days every month
 = Only write what is true. Each number will be asked about.
 
 ## The structure
-!stack Name, email, link to GitHub and LinkedIn | Two lines: who you are and what you look for | Projects: 2 or 3, each with 2 to 3 strong lines and a link | Work experience: what is useful for the new role | Skills: only what you can explain | Education
+!stack Name, phone, email, link to GitHub and LinkedIn | Two lines: who you are and what you look for | Projects: 2 or 3, each with 2 to 3 strong lines and a link | Work experience: what is useful for the new role | Skills: only what you can explain | Education
 !say The structure from top to bottom. Name and links. Two lines about who you are and what you look for. Projects with links. Work experience. Skills, only what you can explain. Education.
 If you change into AI from another field, put the **projects above** the work experience.
 
@@ -248,8 +248,8 @@ If you change into AI from another field, put the **projects above** the work ex
 ## The robot reads first
 Many companies let a program search for words. So use the **same words** as the advert, if they are true: "retrieval-augmented generation (RAG)", "PyTorch", "SQL". Simple layout, normal PDF, no text in pictures. For each application, adapt two or three lines. That takes ten minutes.
 
-?order An application in 30 minutes | Read the advert and mark the five most important words | Adapt the two lines at the top | Put the fitting project first | Check the words and spelling | Find a person in the company who can recommend you | Send
-= Ten good applications beat one hundred copies.
+?order An application in 30 minutes | Read the advert and mark the five most important words | Adapt the two lines at the top, and put the fitting project first | Check the words and spelling | Send | Write down where and when you applied
+= Ten good applications beat one hundred copies. If you know somebody in the company, ask for a recommendation before you send.
 
 ?num The false alarms fell from 9% to 3%. By how many percent of the old value did they fall? | 67 | 0 | 100 | 1 | %
 = (9 − 3) / 9 = 67%. But write it clearly: "from 9% to 3%". That cannot be misunderstood.
@@ -302,7 +302,7 @@ Short, concrete, easy to answer:
 = The Job tab has text templates that you can copy.
 
 ?order From stranger to recommendation | Find people in your dream team | Read or watch something of theirs | Write a short, concrete message | Have a short talk and listen | Ask if they would recommend you | Say thank you, however it ends
-= Not every message gets an answer. One in five or ten is normal. Friendly remind once, then let go.
+= Not every message gets an answer. One in five or ten is normal. Send one friendly reminder, then let go.
 
 ?num You write 5 good messages a week, and 20% answer. How many answers in 6 weeks? | 6 | 0 | 30 | 1 | answers
 = 30 messages, 6 conversations. That can change a career.
@@ -310,8 +310,8 @@ Short, concrete, easy to answer:
 ## Where to meet people
 Meetups in your city, online communities, Hugging Face, Kaggle, open source. Repairing one mistake in the documentation of a tool you use is a good start. You are helping, and people see your name.
 
-?tf Asking for a recommendation is impolite if you do not know the person well. | no
-= It is fine if you are concrete, polite, and make it easy to say no.
+?tf You may only ask for a recommendation if you have worked with the person before. | no
+= It is fine after a short talk, if you are concrete, polite, and make it easy to say no.
 
 !recap
 - Recommendations open the side door.
@@ -362,7 +362,7 @@ None
 ```
 !say The program goes through the list once. For each number it asks: have I already seen the partner that is missing to the target? If yes, done. If not, it remembers the number. So one pass is enough. The three tests: a normal list, two equal numbers, and an empty list.
 
-?mc How does the time of this solution grow with the length n of the list?
+?mc Find two numbers that add up to a target: you go through the list once and look up each missing partner in a dictionary. How does the time grow with the length n of the list?
 + In step with n: twice as many numbers, twice the time
 - With n²: twice as many numbers, four times the time
 - With 2ⁿ: one number more, twice the time
@@ -383,7 +383,7 @@ For AI jobs, the tasks are mostly easy to medium: dictionaries, lists, strings, 
 = In the Practice tab, under Code lab, you can train such tasks and run them on your phone.
 
 ?tf In the coding round, you should stay silent so that you do not disturb the interviewer. | no
-= Think aloud. It is the most important part of the round.
+= Think aloud. It counts almost as much as the code. Only in online tests without a person, the working code alone counts.
 
 !recap
 - Understand, example, idea, write, test.
@@ -393,7 +393,7 @@ For AI jobs, the tasks are mostly easy to medium: dictionaries, lists, strings, 
 
 !iv What is the time complexity of your solution?
 Say it for time **and** memory, and give the reason: "I go through the list once, and each dictionary lookup takes constant time on average, so the time is O(n). In the worst case I store all numbers, so the memory is O(n) too."
-Then add the trade-off: "If memory is tight, I could sort the list and use two pointers. That is O(n log n) in time, but needs hardly any extra memory." With this second sentence, you show that you can weigh things up.
+Then add the trade-off: "If memory is tight and only the two numbers are needed, not their places, I could sort the list and use two pointers. That is O(n log n) in time, but needs less extra memory." With this second sentence, you show that you can weigh things up.
 
 !term Big O = Says how time or memory grows when the input gets larger.
 !term Edge case = A special case, like an empty list, in which programs often fail.
@@ -404,8 +404,8 @@ goal Answer knowledge questions so that they believe you.
 
 ## Three floors
 A question like "What is overfitting?" has three floors. **Floor 1**: one simple sentence. **Floor 2**: how you notice it and what you do. **Floor 3**: an example from your own work. Most people stop on floor 1. Go up to floor 3 without being asked.
-!stack Floor 3: "In my plant project, training was 99%, test 71%. With augmentation: 84%." | Floor 2: "You see it when training gets better and validation worse. Helps: more data, simpler model, early stopping." | Floor 1: "The model learns the training data by heart and fails on new ones."
-!say Floor one: the model learns the training data by heart and fails on new ones. Floor two: you see it when training gets better and validation worse. More data, a simpler model or early stopping help. Floor three: in my plant project, training was ninety-nine percent and test seventy-one. With augmentation, it was eighty-four.
+!stack Floor 3: "In my plant project, training was 99%, validation 71%. With augmentation: 84%." | Floor 2: "You see it when training gets better and validation worse. Helps: more data, simpler model, early stopping." | Floor 1: "The model learns the training data by heart and fails on new ones."
+!say Floor one: the model learns the training data by heart and fails on new ones. Floor two: you see it when training gets better and validation worse. More data, a simpler model or early stopping help. Floor three: in my plant project, training was ninety-nine percent and validation seventy-one. With augmentation, it was eighty-four.
 
 ?sort Which floor is it? | Explain it: "Precision: how many of the alarms were right?" | Use it: "For spam I prefer precision, because a lost email hurts more" | Own experience: "In my project, I raised the threshold to 0.8 and lost 5 points of recall"
 = Three sentences, twenty seconds. That is a perfect answer.
@@ -427,7 +427,7 @@ You have already answered all of them on the way here.
 ## Practical cases
 "Your model has 95% in the test, but it is bad live. What could it be?"
 
-?order Look for the reason | Was the test split right, or is there leakage? | Are the live features calculated in the same way? | Has the world changed since the training? | Is it bad for one group only? | Is 95% a good number at all for these classes?
+?match Which question finds which problem? | Was the test split right? = Leakage | Are the live features calculated in the same way? = Training-serving skew | Has the world changed since the training? = Drift | Is 95% good at all for these classes? = Imbalance
 = Do not give one answer, give a **search plan**. That is what they want to hear.
 
 ?mc You are asked about something you have never heard of. What do you say?
@@ -502,7 +502,7 @@ On the System design line, you learned the steps. Now it is about **doing** it: 
 - That you say how expensive it will be, and nothing more
 = Go through the parts one by one: what breaks first? Database, model, cost?
 
-?tf It is a good sign if the interviewer interrupts and asks questions. | yes
+?tf If the interviewer interrupts you with a question, you should follow it and not hold on to your plan. | yes
 = It is a conversation. Questions show you where they want to go. Follow them.
 
 !recap
@@ -594,7 +594,7 @@ What exactly do they want? How long should it take? If it says "about four hours
 !bars Four hours | Look at the data = 45 | Simple baseline = 30 | Improve once or twice = 75 | Test and errors = 40 | Clean up and README = 50 | max=80 | unit= min
 !say A plan for four hours. Forty-five minutes to look at the data. Thirty for a simple baseline. Seventy-five to improve it once or twice. Forty for testing and looking at the errors. And fifty for cleaning up and the README.
 
-?order Work through the task | Read it twice and ask questions | Look at the data | Simple baseline | One or two improvements, measured | Look at the errors by hand | README with results and next steps
+?order Work through the task | Read it twice and ask questions | Look at the data | Simple baseline | One or two improvements, measured | Final test, and a look at the errors that are left | README with results and next steps
 = The baseline comes early, so you always have something that you could hand in.
 
 ?num The five parts take 45 + 30 + 75 + 40 + 50 minutes. How many minutes is that in total? | 240 | 0 | 400 | 10 | minutes
@@ -650,7 +650,7 @@ In India, look at the difference between **CTC** (all costs of the company for y
 - Say a number, with a reason, in a friendly voice.
 - Then be quiet and wait.
 !chat you: I would love to join. Based on the role and my experience with RAG systems, I was hoping for 14 lakh fixed. Is there room for that? | bot: Let me check with the team.
-!say You could say: I would love to join. Based on the role and my experience with RAG systems, I was hoping for fourteen lakh fixed. Is there room for that? And then wait. The worst answer is: no, this is our final number.
+!say You could say: I would love to join. Based on the role and my experience with RAG systems, I was hoping for fourteen lakh fixed. Is there room for that? And then wait. Most of the time, the worst answer is: no, this is our final number.
 
 ?mc What usually happens if you ask for more in a polite way and with a reason?
 + They check it, and say yes, a little, or no. The offer stays.

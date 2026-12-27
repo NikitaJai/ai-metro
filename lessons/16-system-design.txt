@@ -128,10 +128,14 @@ With ten stalls, someone at the entrance must say: "You go to number 4, please."
 !w balance
 !say On the screen, a load balancer shares two thousand four hundred requests per second among three servers. Each one can do one thousand. Tap a server to switch it off. Then the other two get twelve hundred each. Too much. One failure was enough to bring down the rest.
 
-?num 5,000 requests per second. One server does 1,000. One server may fail at any time. How many servers do you need? | 6 | 1 | 12 | 1 | servers
+?mc 5,000 requests per second. One server does 1,000. One server may fail at any time. How many servers do you need at least?
++ 6, so that 5 are still there when one fails
+- 5, because 5 times 1,000 is exactly enough
+- 10, because everything must be there twice
+- 1, because a good server never fails
 = 5 for the work and 1 spare. This is called N + 1.
 
-It also asks each server every few seconds: "Are you well?" This is the **health check**. No answer, no guests.
+The load balancer also asks each server every few seconds: "Are you well?" This is the **health check**. No answer, no guests.
 
 ## Forgetful servers
 Your shopping cart is stored in the memory of server 4. The next click goes to server 7. Cart empty! So servers should remember **nothing** themselves. That is called **stateless**. The cart belongs in a shared place: a database or a cache. Then it does not matter which server answers, and you can add or remove servers at any time.
@@ -149,7 +153,7 @@ A photo from a server in the USA needs a quarter of a second to India. So copies
 ?match What helps against what? | Too many requests for one server = Load balancer and more servers | Photos load slowly in far countries = CDN | A server dies at night = Health check | Peak in the evening, quiet at night = Autoscaling
 = Autoscaling: more servers come automatically if it gets busy, and they leave again.
 
-?order A click on a large shop | The CDN sends the pictures | The load balancer picks a server | The server reads the session from the cache | The server asks the database | The page is sent
+?order A click on a large shop | The load balancer picks a server | The server reads the session from the cache | The server asks the database | The page is sent to the browser | The browser gets the pictures from the CDN
 = You can draw this picture for almost every design question.
 
 ## GPUs are different
@@ -205,7 +209,7 @@ Choose the key well. If you split by country, the server for India is on fire wh
 
 ## The cable is cut
 !w cap
-!say On the screen, your account has two copies, one in Mumbai, one in Delhi. The cable between them breaks. You take out money in Mumbai. What should Delhi say? Either: try again later. Or an answer that may be wrong. You cannot have both.
+!say On the screen, your account has two copies, one in Mumbai, one in Delhi. The cable between them breaks. You want to take out money in Mumbai. Either Mumbai says: try again later, and both copies stay right. Or you get your money, and Delhi still shows the old number. Always an answer and always right: you cannot have both.
 This is the **CAP theorem**. If the network is cut (P), you must choose:
 - **C**, consistent: rather no answer than a wrong one.
 - **A**, available: always an answer, perhaps an old one.
@@ -213,7 +217,7 @@ This is the **CAP theorem**. If the network is cut (P), you must choose:
 ?sort What would you choose? | Consistent: Bank account; Last seat in the plane | Available: Number of likes; List of friends online
 = "Eventually consistent" means: after some time, all copies are equal again.
 
-?order The data get too much for one database. What do you try first? | Better indexes and a cache | A bigger computer | Copies for reading | Splitting into shards
+?order One database gets too slow for all its users. What do you try first? | Better indexes and a cache | A bigger computer | Copies for reading | Splitting into shards
 = Sharding comes last, because afterwards everything gets harder: joins, transactions, moving.
 
 ?tf The CAP theorem says that you always have to give up one of the three. | no
@@ -273,7 +277,7 @@ And services in a row multiply: two with 99% each give only 98%.
 ?num Three services in a row, each is up 90% of the time. How often are all three up, in percent? (0.9 × 0.9 × 0.9) | 73 | 0 | 100 | 1 | %
 = 0.729. That is why long chains are dangerous.
 
-?sort What does it improve? | Speed: Cache; CDN; Fewer steps per request | Reliability: Two servers in different buildings; Backups that have been tested; Circuit breaker
+?sort What does it improve? | Speed: Cache; CDN; An index for a slow search | Reliability: Two servers in different buildings; Backups that have been tested; Circuit breaker
 = A backup that nobody has ever restored is not a backup, only a hope.
 
 ?order At night, the alarm rings | See what is broken and for whom | Stop the damage, for example go back to the old version | Find the cause | Repair it properly | Write down what we learn, without blaming anyone
@@ -328,13 +332,17 @@ In ML interviews, the most common mistake is to start with the model: "I take a 
 = In advance is cheaper and more stable. At once is needed if the input is new.
 
 ## Offline and online
-**Offline**: test on old data with AUC, precision, NDCG. Always split by **time**, never by chance: train on January to May, test on June. **Online**: an A/B test with real people. A better offline number does not always make people happier.
+**Offline**: test on old data with AUC, precision, or NDCG. (NDCG says how good a sorted list is. You meet it at the search station.) If the data have an order in time, split by **time**, not by chance: train on January to May, test on June. **Online**: an A/B test with real people. A better offline number does not always make people happier.
 
-?match Which word? | Model works in the test but not live = Training-serving skew | Test data contain the future = Leakage | New users without history = Cold start | Customers change over the months = Drift
+?match Which word? | Live features are calculated in another way than in training = Training-serving skew | Test data contain the future = Leakage | New users without history = Cold start | Customers change over the months = Drift
 = If you mention these four traps by yourself, you sound like someone with experience.
 
-?num The offline test shows 3% better AUC. The A/B test shows 0.2% more listening time, and it costs twice as much. How many of the two facts speak for a simple "yes, launch it"? | 0 | 0 | 2 | 1 |
-= Neither one alone. AUC is not the goal, and 0.2% may be luck or not worth the price. Look at significance and cost.
+?mc The offline test shows 3% better AUC. The A/B test shows 0.2% more listening time, but the new model costs twice as much. What do you do?
++ Check if the 0.2% is real and worth the price, then decide
+- Launch it at once, because the AUC is better
+- Launch it at once, because every small plus is worth any price
+- Ignore the A/B test, because only the offline test counts
+= AUC is not the goal, and 0.2% may be luck or not worth the price. Look at significance and cost.
 
 ?tf A good ML design answer begins with the choice of the model. | no
 = It begins with the goal and how to measure it.
@@ -343,7 +351,7 @@ In ML interviews, the most common mistake is to start with the model: "I take a 
 - Goal, ML task, data, features, model, test, serve, watch.
 - The label decides what you get.
 - Start with a simple baseline.
-- Split by time, test offline, then online.
+- If the data have an order in time, split by time. Test offline, then online.
 
 !iv How do you structure an ML system design answer?
 I start with the business goal and turn it into a measurable one, then into an ML task with a clear label. I discuss data: sources, volume, bias, delay of labels. I propose features and a simple baseline, then a stronger model, and say why.
@@ -429,7 +437,7 @@ If 1 of 10,000 payments is fraud, then a model that always says "fine" is right 
 ## Where do you draw the line?
 !w fraud
 !say On the screen are four thousand payments, sixty of them are fraud. You move the line. Above it, the payment is stopped. If you are too strict, you annoy good customers. If you are too relaxed, thieves get through. The curve shows the total cost, and the dashed line the cheapest place.
-Often there are **three** answers instead of two: let it pass, ask once more, stop it. "Please enter your PIN again" costs little and catches a lot.
+Often there are **three** answers instead of two: let it pass, ask once more, stop it. "You have never paid this person before. Are you sure?" costs little and makes people stop and think.
 
 ?sort What do you do? | Let it pass: 200 rupees to the same tea stall as each morning | Ask once more: 9,000 rupees to a new person, from the usual phone | Stop and check: 50,000 rupees at 3 am, new phone, tenth payment in five minutes
 = Three levels are kinder than yes or no.
@@ -437,7 +445,7 @@ Often there are **three** answers instead of two: let it pass, ask once more, st
 ## The features
 Fraud shows in **behaviour**, not in one payment: how many payments in the last 10 minutes? Is the phone new? Has this receiver suddenly got money from 200 strangers? These numbers must be fresh to the second. A stream keeps counting them and puts them into a fast store.
 
-?order One payment, 100 milliseconds | The payment arrives | Fetch the ready features from the fast store | Simple rules: is the account on a block list? | The model calculates the risk | Pass, ask or stop | Write everything down for later
+?order One payment, 100 milliseconds | The payment arrives | Fetch the ready features from the fast store | Rules and the model check the payment | Pass, ask or stop | Write everything down for later
 = Boosted trees are a good choice here: fast, strong with tables, explainable.
 
 ?mc Why do rules stay useful although there is a model?
@@ -488,7 +496,7 @@ The funnel again! For candidates you take **both**: keyword search (BM25) for "i
 ?match Which step solves it? | "shose" means "shoes" = Understand the question | 20 million become 1,000 = Candidates | The best one must be on top = Ranking | Not 20 times the same shoe = Re-ranking for variety
 = One request, four small systems.
 
-?order Build a new search step by step | Start with keyword search | Log what people search and click | Add vector search for meaning | Train a ranking model from the clicks | Test it with an A/B test
+?order Build a new search step by step | Start with keyword search | Log what people search and click | Train a ranking model from the clicks | Test it with an A/B test | Give it to everybody
 = Step one is live after a week. Without the log you could not train anything later.
 
 ## Is the order good?
@@ -501,13 +509,13 @@ The funnel again! For candidates you take **both**: keyword search (BM25) for "i
 - When both are at the very end, as a nice surprise
 - When there is a useless one between them, for variety
 - The order makes no difference to this number
-= The place is divided through a logarithm: first place counts fully, third place only half.
+= The usefulness of each result is divided by a logarithm of its place: the first place counts fully, the third only half.
 
 ## Learn from clicks, but carefully
 A click on place 1 may only mean: it was on place 1. A click on place 8 is a strong sign! And if someone clicks, returns after two seconds and clicks on the next: the first one was bad.
 
 ?sort What does it tell you? | Strong sign that it is good: Click on place 8 and then a purchase; Ten minutes on the page | Weak or bad sign: Click on place 1; Back after two seconds
-= Models that learn from pairs, "B was better than A", are called learning to rank. LambdaMART, a boosted tree method, is the classic.
+= Training a model to sort things well is called learning to rank. Many methods learn from pairs: "B was better than A". LambdaMART, a boosted tree method, is the classic.
 
 ## Fast enough?
 !table Step ; Time | Understand the question ; 10 ms | Two searches at the same time ; 40 ms | Rank 1,000 products ; 50 ms | Network and page ; 60 ms
@@ -529,7 +537,7 @@ And "no results"? That is a gift: the list of searches without results shows wha
 
 !iv How would you design and evaluate a search ranking system?
 Query understanding handles spelling, synonyms and category. Retrieval combines BM25 and vector search to get about a thousand candidates. A learning-to-rank model, for example LambdaMART, uses text match, popularity, price, stock and personal features. A last step adds variety and business rules.
-Offline, I use NDCG and recall on human judgements and on click logs that are corrected for position bias. Online, I run A/B tests or interleaving, and look at conversion, searches without results and reformulated queries. I plan the latency for each stage and cache frequent queries.
+Offline, I use NDCG and recall on human judgements and on click logs that are corrected for position bias. Online, I run A/B tests or interleaving, which mixes the results of two systems in one list. I look at conversion, searches without results and reformulated queries. I plan the latency for each stage and cache frequent queries.
 
 !term NDCG = A number from 0 to 1 for the quality of an order. Top places count most.
 !term Learning to rank = Training a model to sort things in a good order.

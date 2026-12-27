@@ -73,9 +73,9 @@ The nine weights are called a **filter** or **kernel**. The result is a **featur
 = In the example you saw classic hand-made filters. In a real network, they start random and are learned.
 
 ## Two brilliant savings
-- **Look near.** A neuron looks at 9 pixels, not at 150,000. Edges are local.
+- **Look near.** A neuron looks at 9 pixels, not at all 50,000. Edges are local.
 - **Share.** The same 9 weights are used everywhere. A cat's ear looks the same on the left and on the right.
-Instead of 150 million weights, one filter for a grey picture needs **9, plus a bias**.
+A neuron that looks at a whole grey picture of 224 × 224 pixels needs 50,000 weights. A filter needs only **9, plus a bias**.
 
 ?num A layer has 32 filters of size 3 × 3 on a colour photo (3 channels). How many weights, without biases? | 864 | 0 | 1500 | 1 | weights
 = 3 × 3 × 3 = 27 per filter, times 32 = 864.
@@ -378,7 +378,7 @@ Today there are models like **Segment Anything**: you tap on an object, and it c
 - Measure with IoU or Dice, never with pixel accuracy.
 
 !iv Why does U-Net have skip connections?
-On the way down, the network loses spatial detail, because the maps get smaller. On the way up it has to recover exact borders. The skip connections pass the high-resolution features from the encoder directly to the decoder at the same scale.
+On the way down, the network loses spatial detail, because the maps get smaller. On the way up it has to recover exact borders. The skip connections pass the high-resolution features from the way down, called the encoder, directly to the way up, called the decoder, at the same scale.
 So the output combines meaning from the deep layers with sharp edges from the early ones. They also help the gradients. That is why U-Net works well even with few training images.
 
 !term Segmentation = Giving a class to every pixel of a picture.
@@ -411,7 +411,7 @@ This is a **vision transformer**, or ViT. Each patch can look at every other pat
 ## CLIP: photos meet words
 **CLIP** was trained on 400 million photos from the internet, each with its text. It has two networks: one for photos, one for text. Both give a vector. The training has one goal: a photo and **its** text should be close together, a photo and a wrong text far apart.
 
-?order How CLIP finds a "red bicycle" in your photos, with no training on bicycles | Turn each photo into a vector | Turn the words "a photo of a red bicycle" into a vector | Compare the vectors | Show the closest photo
+?order How CLIP finds a "red bicycle" in your photos, without any extra training | Type "a photo of a red bicycle" | CLIP turns these words and all photos into vectors | Compare the vectors | Show the closest photo
 = This is called **zero-shot**: it can do a task without a single example of it.
 
 ## Why it matters

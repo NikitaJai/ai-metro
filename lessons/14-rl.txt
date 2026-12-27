@@ -130,7 +130,7 @@ goal Explain the value of a state and the Bellman equation without fear.
 You are looking for a restaurant in a strange city. No sign, but it smells good. You take one step: it smells stronger. So this direction is right! The smell tells you **how good this place is**, long before you eat. In RL, this is the **value** of a state: how much reward will I still get from here, if I go on sensibly?
 
 ## Values flow backwards
-The last station before the goal is worth almost as much as the goal. The one before it a bit less. And so on, back to the start. A famous formula by Richard Bellman says this:
+The last station before the goal is worth as much as the goal itself. The one before it a bit less. And so on, back to the start. A famous formula by Richard Bellman says this:
 !formula V(here) = reward now + γ × V(next place)
 !say The value of a place is the reward I get now, plus gamma times the value of the next place. That is the whole Bellman equation in its simplest form.
 
@@ -139,7 +139,7 @@ The last station before the goal is worth almost as much as the goal. The one be
 
 ## See it grow
 !w gridworld
-!say On the screen is a small world with walls, a flag and a hole. The robot starts at the bottom left. Let it practise one round, then twenty-five. The coloured squares spread backwards from the flag. The darker the colour, the more it believes in this place. The arrows show where it wants to go.
+!say On the screen is a small world with walls, a flag and a hole. The robot starts at the bottom left. Let it practise one round, then twenty-five. The coloured squares spread backwards from the flag. The stronger the colour, the more it believes in this place. The arrows show where it wants to go.
 
 ?order How the value spreads | At first, all places are worth zero | The robot reaches the flag by chance | The place before the flag gets a value | In the next rounds, places further away get a value too | At last, the way from the start is clear
 = Like the smell of food that spreads through the streets.
@@ -173,7 +173,7 @@ In a small world, you can. But chess has more positions than a computer could ev
 
 !iv What is the Bellman equation?
 It says that the value of a state is the expected immediate reward plus the discounted value of the next state. For the optimal policy, you take the maximum over the actions. So a long-term problem becomes a relation between neighbouring states.
-If the rules are known and the problem is small, value iteration solves it exactly. Otherwise methods like Q-learning use the equation as a target: they move the current estimate towards reward plus gamma times the best next estimate.
+If the rules are known and the problem is small, value iteration solves it: it repeats the equation until the values hardly change. Otherwise methods like Q-learning use the equation as a target: they move the current estimate towards reward plus gamma times the best next estimate.
 
 !term Value function = How much reward an agent can still expect from a state.
 !term Q-value = How good it is to do a certain action in a certain state.
@@ -196,7 +196,7 @@ The bracket is the **surprise**: what I got, minus what I expected. α, alpha, i
 
 ## Let it learn
 !w gridworld {"q":1}
-!say On the screen is the small world again, now with the table: four numbers in each square, one for each direction. This robot really learns with the formula that you just calculated by hand. Try it: set the random share to zero and press forget. Then it often finds only a poor way, because it never tries anything else.
+!say On the screen is the small world again, now with the table: four numbers in each square, one for each direction. This robot really learns with the formula that you just calculated by hand. Try it: set the random share to zero and press forget. In this small world it still finds the best way. The reason: every step costs a little, so a direction that it has not tried yet looks better than the old ones. In other worlds, a robot that never tries anything random can get stuck on a poor way.
 
 ```run
 import random
@@ -275,7 +275,7 @@ A small company in London, DeepMind, let one program play old Atari games. It on
 !flow 4 pictures of the screen > Convolutional network > One Q-value for each button > Press the best one
 !say Four pictures of the screen go into a convolutional network. It gives one value for each button. The best button is pressed. Why four pictures? With only one, you cannot see in which direction the ball is flying.
 
-?tf The network gets four pictures in a row so that it can see movement. | yes
+?tf A network that plays a video game gets the last four pictures of the screen, so that it can see movement. | yes
 = On a single picture, you do not know if the ball is going up or down.
 
 ## Trick 1: the diary
@@ -343,20 +343,20 @@ A reward of 7: is that good? If you usually get 3, yes. If you usually get 9, no
 ## PPO: small steps only
 One large, wrong step, and the strategy is ruined. And with a ruined strategy, you collect ruined data. **PPO**, proximal policy optimisation, puts a limit on each step: the new strategy must stay close to the old one. Simple, robust, and used everywhere since 2017.
 
-?order Actor and critic at work | The actor chooses an action | The world gives a reward | The critic says what was expected | The advantage is calculated | The actor changes a little, the critic too
+?order Actor and critic at work | The actor chooses an action | The world gives a reward | The reward is compared with what the critic expected | The actor changes a little, the critic too
 = "A little" is the heart of PPO.
 
 ## AlphaGo, 2016
-In Go, there are more positions than atoms in the universe. AlphaGo learned first from human games, then by playing against itself. In game 2 against the champion Lee Sedol, it played move 37. The experts thought it was a mistake. It decided the game. Its successor AlphaZero learned **only** by playing against itself, without a single human game.
+In Go, there are more positions than atoms in the universe. AlphaGo learned first from human games, then by playing against itself. In game 2 against the champion Lee Sedol, it played move 37. The commentators first thought it was a mistake. But it helped to win the game. Its successor AlphaZero learned **only** by playing against itself, without a single human game.
 
 ?match Who learned how? | AlphaGo = First human games, then against itself | AlphaZero = Only against itself | DQN = From the pixels of video games | ChatGPT = From answers that people preferred
-= All of them are reinforcement learning.
+= All of them use reinforcement learning. But AlphaGo and ChatGPT first learned from human examples, without rewards.
 
 ## And language models?
 Here the action is the next token, and the policy is the language model. The reward comes from a reward model (RLHF), or from a program that checks the result: the test is green, the sum is right. A popular method for this is **GRPO**: let the model write several answers to the same question and compare them with **each other**. The average of the group takes the place of the critic.
 
 ?sort Where does the reward come from? | Checked by a program: A maths problem with a known result; Code with tests | From a reward model: Is the answer polite?; Is the story exciting?
-= Rewards that a program can check are hard to trick. That is why reasoning models learned so well in maths and code.
+= A program is harder to trick than a reward model. That helped reasoning models a lot in maths and code. But it can be tricked too: some models learned to skip the tests instead of solving the task.
 
 ?tf In RLHF, the language model is the policy. | yes
 = State: the text so far. Action: the next token. Reward: at the end, for the whole answer.

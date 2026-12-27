@@ -48,7 +48,7 @@ Today's AI is good at the tasks it was built or trained for. A chess program can
 
 !iv What is artificial intelligence? Explain it to someone who does not know computers.
 AI is when a computer does a task that normally needs a person's thinking, like recognising a face, understanding speech or suggesting a film.
-It does this by finding patterns in lots of examples and using them on something new. For example, a bank's AI has seen millions of payments, so it can say when a new one looks strange.
+Today it mostly does this by finding patterns in lots of examples and using them on something new. That part is called machine learning. For example, a bank's AI has seen millions of payments, so it can say when a new one looks strange.
 
 !term AI = Computers doing tasks that normally need human thinking, such as seeing, reading, deciding or writing.
 
@@ -186,7 +186,7 @@ So we hide some examples while it learns, and test it on those. If it also does 
 - It is a very good model
 - The new photos are broken
 - It needs fewer examples
-= This is called overfitting. You meet it again on the First models line. It is the most common problem in machine learning.
+= This is called overfitting. You meet it again on the First models line. It is one of the most common problems in machine learning.
 
 ## Training and using
 A model has two lives. First **training**: the slow and expensive part, where it learns. Then **inference**: using it on something new, which should be quick and cheap.

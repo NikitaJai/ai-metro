@@ -38,7 +38,7 @@ A neuron with a sigmoid at the end **is** logistic regression. You already know 
 One neuron can only draw one straight line between yes and no. The power comes when thousands of them work together. That is the rest of this line.
 
 ?tf An artificial neuron works exactly like a neuron in the brain. | no
-= It is a loose copy of an idea from the 1940s. It multiplies and adds, nothing else.
+= It is a loose copy of an idea from the 1940s. It multiplies, adds and sends the sum through an activation. That is all.
 
 !recap
 - A neuron: weighted sum of the inputs, plus bias, then an activation.
@@ -67,7 +67,7 @@ Take a straight line. Put it into another straight line. What do you get? A stra
 ## The three to know
 - **ReLU**: max(0, z). Simple, fast, the standard for hidden layers.
 - **Sigmoid**: between 0 and 1. For the final yes or no.
-- **Softmax**: for the final choice between many classes. Next but two stations.
+- **Softmax**: for the final choice between many classes. You meet it three stations from here.
 Transformers often use **GELU** or **SwiGLU**, which are softer cousins of ReLU.
 
 ?num What does ReLU give for z = −3? | 0 | -3 | 3 | 1 |
@@ -118,7 +118,7 @@ In a small company, nobody does everything. Some people collect facts, others co
 !say On the screen, a network tries to follow a wave. Each ReLU neuron adds one bend to its line. With two neurons the line is stiff. With twelve it follows the wave almost perfectly.
 There is a theorem behind it: with enough neurons in one hidden layer, a network can come as close as you like to any smooth curve. It is called the **universal approximation theorem**. It says that a solution exists. It does not say that training will find it.
 
-?mc What does one more ReLU neuron give a small network, in this picture?
+?mc A small network follows a wave with a bent line. What does one more ReLU neuron give it?
 + One more bend in the line
 - One more input
 - A new dataset
@@ -192,13 +192,13 @@ print(h, y)
 = Each neuron needs one weight for every input. So the matrix has as many columns as there are inputs.
 
 ## Many examples at once
-Put 64 photos into the rows of a big X. The same formula then calculates all 64 in one go. Graphics cards love this. It is called a **batch**.
+Put 64 photos into the rows of a big X. Now X comes first, and the rows and columns of W are swapped, so that the sizes fit: X · Wᵀ + b. (Many programs store W swapped from the start.) One multiplication then calculates all 64 in one go. Graphics cards love this. It is called a **batch**.
 
 ?fill Sending data through a finished model to get an answer is called [inference]. | training | overfitting | encoding
 = Training changes the weights. Inference only uses them.
 
 ## Shapes: the daily fight
-Most bugs in deep learning are wrong shapes. A layer with 784 inputs and 128 neurons takes a batch of (64, 784) and gives (64, 128). Write the shapes next to your code. Always.
+Wrong shapes are among the most common bugs in deep learning. A layer with 784 inputs and 128 neurons takes a batch of (64, 784) and gives (64, 128). Write the shapes next to your code. Always.
 
 ?num A batch of 32 examples goes through a layer with 10 neurons. How many numbers come out? | 320 | 10 | 640 | 10 | numbers
 = 32 × 10. The shape is (32, 10).
@@ -290,7 +290,7 @@ Each small step only asks: if my input grows a little, how much does my output g
 !say The blame of w is a product of small local slopes: four times one times two is eight.
 
 ?num loss = error². The error is 3. How fast does the loss grow with the error? | 6 | 0 | 12 | 1 |
-= The slope of e² is 2e, so 2 × 3 = 6.
+= The slope of error² is 2 × error, so 2 × 3 = 6.
 
 ?mc Why do we walk backwards and not forwards?
 + One walk back gives the blame of all weights at once
@@ -426,7 +426,7 @@ Some weights get big gradients, others tiny ones. **Adam** remembers two things 
 
 !recap
 - Plain SGD zigzags in narrow valleys.
-- Momentum keeps speed, so it goes straighter.
+- Momentum keeps its speed, so it gets to the goal much faster.
 - Adam: momentum plus an own step size for each weight.
 - Default: AdamW with a learning rate around 0.001.
 
@@ -451,7 +451,7 @@ Enough theory. Here is a real network, and you are the boss.
 ## Mission 1: how small can it be?
 Take the puzzle **Ring**. One hidden layer. Try one neuron, then two, then three. From which number on can it close the ring?
 
-?mc How many tanh neurons in one hidden layer do you need, at least, to close a ring around the blue points?
+?mc How many tanh neurons in one hidden layer do you need, at least, to close a ring around the orange points?
 + 3
 - 1
 - 2
@@ -459,10 +459,10 @@ Take the puzzle **Ring**. One hidden layer. Try one neuron, then two, then three
 = Each neuron draws one soft line. You need at least three lines to fence something in: a triangle.
 
 ## Mission 2: remove the bend
-Choose **No activation** and give it three layers with eight neurons. Press start. What do you see? Only a straight line. That was the second station of this line, and now you have seen it.
+Take the puzzle **Moons** and choose **No activation**. Give it three layers with eight neurons and press start. What do you see? Only a straight line. That was the second station of this line, and now you have seen it. On the **Ring** it is even worse: no line helps there, so the whole map gets almost one colour.
 
 ?tf With no activation, more layers help to solve the ring. | no
-= Straight stays straight. It is stuck at about half right.
+= Straight stays straight. It is stuck at about 60% right, because it gives every point the same answer.
 
 ## Mission 3: the spiral
 The **Spiral** is hard. One small layer fails. Give it two or three layers with eight neurons. Sometimes it gets stuck: press "New random start" and try again.
@@ -476,7 +476,7 @@ The **Spiral** is hard. One small layer fails. Give it two or three layers with 
 - The loss often falls in steps: long nothing, then suddenly the network "gets it".
 
 ?order What happens after you press Start? | The border is random | The network goes forward and calculates the loss | Backprop finds the blame of each weight | The border moves a little
-= Many hundred times per minute, on your phone. A giant model does the same, only with billions of weights.
+= Hundreds of times per second, on your phone. A giant model does the same, only with billions of weights.
 
 !recap
 - More neurons: more bends. More layers: more complex shapes.
@@ -506,7 +506,7 @@ Twenty children sit in a row. The last one whispers a sentence to the next, and 
 ## The opposite
 If each layer multiplies by 2, then after 30 layers the signal is a billion times bigger. The weights jump wildly, the loss becomes "nan". That is an **exploding gradient**.
 
-?sort Vanishing or exploding? | Vanishing: The first layers hardly change; Sigmoid in 20 layers | Exploding: The loss suddenly becomes nan; Start weights far too big
+?sort Vanishing or exploding? | Vanishing: The first layers hardly change; Sigmoid in 20 layers | Exploding: The loss suddenly becomes nan; ReLU layers with start weights far too big
 = Both have the same reason: many numbers are multiplied, one after the other.
 
 ## Four cures
@@ -553,7 +553,7 @@ Imagine you learn to hit a ball, and with each throw the ball is thrown from ano
 
 ## Rows or columns
 !w norm
-!say On the screen is a small table. Each row is one sentence, each column one feature. Batch norm takes one column, over all sentences in the batch. Layer norm takes one row, all features of one single sentence. Then it subtracts the average and divides by the spread.
+!say On the screen is a small table. Each row is one example, each column one feature. Batch norm takes one column, over all examples in the batch. Layer norm takes one row, all features of one single example. Then the average is subtracted, and everything is divided by the spread. In a transformer, one row is one word, not a whole sentence.
 - **Batch norm**: one feature, across all examples in the batch.
 - **Layer norm**: one example, across all its features.
 
@@ -591,7 +591,7 @@ Many LLMs use **RMSNorm**, an even simpler version: it only divides by the size 
 - Batch norm needs `eval()` mode in use.
 
 !iv What is the difference between batch norm and layer norm?
-Batch norm calculates mean and variance for each feature across the batch. Layer norm calculates them across the features of each single example.
+Batch norm calculates mean and variance for each feature across the batch. Layer norm calculates them across the features of each single example. In a transformer that means: for each word (token) on its own, not over the whole sentence.
 Batch norm works very well in CNNs, but depends on the batch size and needs stored running averages for inference. Layer norm does not depend on the batch, so it works with sequences of different length and with batch size one. That is why transformers use it, or the simpler RMSNorm.
 
 !term Batch normalisation = Normalising each feature with the average and spread of the current batch.
@@ -612,7 +612,7 @@ The layer only has to learn **what to change**, not everything again. If it has 
 
 ## See the difference
 !w vanish {"skip": true}
-!say On the screen is a network with twenty-four layers. Without shortcuts, the learning signal shrinks on its way to layer one. Switch the shortcuts on, and it arrives almost unchanged, even with sixty layers.
+!say On the screen is a network with twenty-four layers. Without shortcuts, the learning signal shrinks on its way to layer one. Switch the shortcuts on, and a strong signal arrives at layer one, even with sixty layers.
 
 ?num The input is 5. The layer calculates 0.3. What is the output with a shortcut? | 5.3 | 0 | 10 | 0.1 |
 = 5 + 0.3. A small correction on top of what was there.
@@ -627,10 +627,10 @@ The layer only has to learn **what to change**, not everything again. If it has 
 ## Everywhere today
 The network that made this famous is **ResNet**, with up to 152 layers. Today every transformer uses it: around attention, and around the small network after it. In LLM papers, this highway through all layers is called the **residual stream**.
 
-?order Data walks through one residual block | The input is copied | One copy goes through the layer | The other copy walks around it | Both are added
-= In transformers, a layer norm sits right before the layer, on the first way.
+?order Data walks through one residual block | The input is copied | The layer calculates a change from one copy | The change is added to the other copy | The sum goes on to the next block
+= In most modern transformers, a layer norm sits right before the layer, on the way through it. The first transformer had it after.
 
-?tf A residual connection only works if input and output have the same shape. | yes
+?tf You can add x to layer(x) only if both have the same shape. | yes
 = You can only add things of the same size. If the shapes differ, a small extra layer adapts the shortcut.
 
 !recap
@@ -680,8 +680,8 @@ A cat is still a cat if you mirror the photo, turn it a little or make it darker
 - **Label smoothing**: do not ask for 100% certainty, only for 90%.
 > First make the network overfit. That shows it is strong enough. Then calm it down.
 
-?order Your network overfits. In which order would you try things? | Get more or cleaner data | Add augmentation | Add weight decay and dropout | Make the network smaller
-= And early stopping is always on. It costs nothing.
+?match Which tool does what? | Augmentation = Makes new examples from old ones | Early stopping = Ends the training at the best moment | Weight decay = Pulls weights towards zero | Dropout = Switches off random neurons
+= Early stopping is always a good idea, because it costs nothing. More data is the best cure, if you can get it.
 
 ?tf Very large language models rely mainly on dropout against overfitting. | no
 = They mostly see so much text, usually about once, that they have less chance to overfit in the classic way. Many are trained without dropout.
@@ -741,8 +741,8 @@ Before you train for hours, take **one single batch** of ten examples and train 
 - Look at your data before you change the network.
 
 !iv Your model's loss is not decreasing. What do you do?
-I simplify. I take one small batch and try to overfit it. If that fails, it is a bug: wrong labels, wrong shapes, a missing gradient reset, softmax twice, or frozen weights.
-I check that the first loss is what I expect, about ln of the number of classes. Then I look at the data after preprocessing, test learning rates in factors of ten, and log the gradient size. Only when one batch works do I go back to the full data.
+First I look at some inputs and labels after preprocessing. Then I simplify: I take one small batch and try to overfit it. If that fails, it is a bug: wrong labels, wrong shapes, a missing gradient reset, softmax twice, or frozen weights.
+I check that the first loss is what I expect, about ln of the number of classes. Then I test learning rates in factors of ten and log the gradient size. Only when one batch works do I go back to the full data.
 
 !term Learning rate schedule = A plan that changes the learning rate during training, usually from large to small.
 !term Warm-up = Starting with a tiny learning rate and raising it over the first steps.
@@ -798,8 +798,8 @@ print((model(X) > 0).int().ravel().tolist())
 ```
 !say This is the XOR puzzle again. Linear, ReLU, linear: that is the whole network. In the loop there are four lines you will see for the rest of your career. Zero grad, forward and loss, backward, step.
 
-?order The four lines of every PyTorch loop | opt.zero_grad() | loss = loss_fn(model(X), y) | loss.backward() | opt.step()
-= Learn this order by heart. It comes up in almost every coding interview for deep learning.
+?order The four lines of a PyTorch training loop. Start by clearing the old gradients. | opt.zero_grad() | loss = loss_fn(model(X), y) | loss.backward() | opt.step()
+= Learn this order by heart. Some people write `zero_grad()` at the end of the loop instead. That is fine too: the old gradients only have to be gone before `backward()`.
 
 ?mc What happens if you forget `zero_grad()`?
 + The new gradients are added to the old ones
@@ -813,7 +813,7 @@ print((model(X) > 0).int().ravel().tolist())
 - `model.eval()`: dropout off, batch norm uses saved averages. Together with `torch.no_grad()` for speed.
 
 ?match Which line does what? | .to("cuda") = Moves things to the graphics card | model.eval() = Switches dropout off | torch.no_grad() = Saves memory when you only predict | torch.save(...) = Stores the weights in a file
-= Data and model must be on the same device. If not, you get the most common error message in PyTorch.
+= Data and model must be on the same device. If not, PyTorch stops with an error message.
 
 ?tf You have to write the backward pass yourself for each new layer in PyTorch. | no
 = If you build it from normal PyTorch operations, autograd does it for you.
@@ -853,8 +853,8 @@ Usually it is not the speed that stops you, but the memory of the GPU, called **
 = 13 × 2 = 26. It does not fit on a card with 24 GB, unless you store the numbers in a smaller way.
 
 ## Shorter numbers
-Normal numbers in a computer use 32 bits, which is 4 bytes. Networks do not need such precision.
-- **Mixed precision**: calculate most things with 16 bits. About half the memory, often around twice as fast.
+PyTorch normally stores each number in 32 bits, which is 4 bytes. (Python and NumPy even use 64 bits for decimal numbers.) Networks do not need such precision.
+- **Mixed precision**: calculate most things with 16 bits. The values in between then need only half the memory, and training is often around twice as fast. A 32-bit copy of the weights usually stays, so the total falls by less than half.
 - **bf16**: a 16-bit format made for AI, with a wide range, so numbers rarely overflow.
 - For using a model, even 8 or 4 bits can be enough. This is called quantisation and has its own station.
 
@@ -863,7 +863,7 @@ Normal numbers in a computer use 32 bits, which is 4 bytes. Networks do not need
 
 ## Training needs much more
 For training, you also store a gradient and two Adam numbers for each weight, plus all values in between. So training needs several times the memory of using a model.
-**Out of memory?** Smaller batch. **Gradient accumulation**: calculate four small batches, add up their gradients, then update once. Same effect as one big batch, with less memory.
+**Out of memory?** Smaller batch. **Gradient accumulation**: calculate four small batches, take the average of their gradients, then update once. Almost the same effect as one big batch, with less memory. In PyTorch you divide each loss by 4 for this.
 
 ?mc You get the message "CUDA out of memory". What do you try first?
 + A smaller batch size
@@ -878,7 +878,7 @@ For training, you also store a gradient and two Adam numbers for each weight, pl
 !recap
 - CPU: few fast workers. GPU: thousands of slower ones for equal small sums.
 - Memory for weights: billions of parameters × bytes = GB.
-- Mixed precision halves the memory.
+- Mixed precision: 16 bits for most calculations. Faster, and it saves some memory.
 - Out of memory: smaller batch, gradient accumulation.
 
 !iv How much GPU memory do you need to run a 7B model? And to train it?

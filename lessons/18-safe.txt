@@ -21,7 +21,7 @@ Good idea: remove "gender". But the model also sees the sports club, the first n
 !say On the screen are two groups that ask for a loan. For group B, the good payers have lower scores, because the bank knows less about them. With the same line for both, fewer good payers of group B get a loan. You can move the lines separately. But then, is that fair?
 
 There are several definitions, and they contradict each other:
-- **Same share**: both groups get equally many loans.
+- **Same share**: in both groups, the same share of people gets a loan.
 - **Same chance**: good payers have the same chance in both groups.
 - **Same meaning**: a score of 70 means the same risk in both.
 If the groups differ, you usually **cannot have all three**. So people must decide, not the computer.
@@ -78,7 +78,7 @@ This is **SHAP**. The idea comes from game theory: a team wins a prize. Who dese
 SHAP says what the **model** uses. Not what is true in the world. If the model says "umbrellas: +10 for rain", you do not make rain with umbrellas.
 
 ?mc SHAP shows that "number of doctor visits" raises the risk of illness. What does that mean?
-+ The model uses this number, but visits do not cause the illness
++ The model uses this number, but that does not prove that visits cause the illness
 - People should go to the doctor less often to stay healthy
 - The doctors in this city are doing a bad job
 - The model is broken and must be deleted at once
@@ -118,7 +118,7 @@ SHAP looks at a model from the outside. **Mechanistic interpretability** opens t
 ## What they have found
 In image networks, there is a beautiful order. Early layers see edges. Then corners and patterns. Then eyes and wheels. Then dogs and cars. In language models, some attention heads do clear jobs: one always looks at the word before, one connects "she" with "Asha".
 !w heads
-!say On the screen are several attention heads of a small example. One looks at the word before, another one connects a pronoun with a name. In real models, researchers have found heads with such clear jobs, but many others are hard to name.
+!say On the screen are several attention heads of a small example. One looks at the word before, another one connects "it" with "tea". In real models, researchers have found heads with such clear jobs, but many others are hard to name.
 
 ?match Who sees what? | First layers = Edges and colours | Middle layers = Eyes, wheels, letters | Last layers = Whole things, like "dog" | Attention head = Connects words that belong together
 = From simple to complex, layer by layer.
@@ -128,7 +128,7 @@ You hope for a "cat neuron". But most neurons react to several things at once: c
 Researchers sort them out with a second network, a **sparse autoencoder**. It unpacks the mixture into millions of single ideas, called **features**. In a large language model, they found one for the Golden Gate Bridge. When they turned it up, the model talked about the bridge all the time, and even said it **was** the bridge.
 
 ?mc What is superposition in a neural network?
-+ One neuron takes part in many different ideas at the same time
++ The network stores more ideas than it has neurons, so each neuron takes part in many ideas
 - Two networks are trained on top of each other for better results
 - A neuron that is always switched on and never changes
 - The last layer of the network, which lies above all the others
@@ -151,7 +151,7 @@ If we could see that a model is planning something bad, or guessing instead of k
 
 !recap
 - From edges to dogs: layers build ideas step by step.
-- Superposition: one neuron, many ideas.
+- Superposition: more ideas than neurons, so each neuron has many jobs.
 - Sparse autoencoders unpack them into features.
 - Promising and young. We do not fully understand large models.
 
@@ -160,7 +160,7 @@ It tries to reverse-engineer neural networks: to find which internal parts, such
 Known results are edge detectors in vision, induction heads that copy patterns in transformers, and features found with sparse autoencoders that can steer a model. The main difficulties are superposition, scale, and showing that an explanation is really true and complete.
 
 !term Mechanistic interpretability = Opening a network to understand how its parts produce a behaviour.
-!term Superposition = One neuron takes part in many ideas, because there are more ideas than neurons.
+!term Superposition = A network stores more ideas than it has neurons. So each neuron takes part in many ideas.
 !term Sparse autoencoder = A network that unpacks mixed-up neurons into single ideas.
 
 
@@ -171,7 +171,7 @@ goal Explain differential privacy and federated learning with simple pictures.
 A model has read emails. Somebody types: "My credit card number is …", and the model continues with a **real** number from the training text. Rare things that appear several times are learned by heart. So private data must be removed **before** the training. Afterwards it is nearly impossible.
 
 ?sort What identifies a person? | Directly: Full name; Phone number; Aadhaar number | Together with other things: Date of birth; Postcode; Job title
-= Date of birth, postcode and gender together are enough to find most people. "Anonymous" is harder than it sounds.
+= In the USA, date of birth, postcode and gender together were enough to single out most people. "Anonymous" is harder than it sounds.
 
 ## A little noise protects
 How many employees are ill? If the answer is 47 today, and 48 the day after Ravi was hired, you know something about Ravi. The trick: always add a bit of random noise.
@@ -184,7 +184,7 @@ This is **differential privacy**: the result is nearly the same whether **you** 
 - Your data are never stored on any computer
 - Nobody can ever look at the result at all
 - Your name is replaced by a number in the table
-= So you have nothing to fear from taking part.
+= So taking part changes almost nothing for you. The smaller epsilon is, the stronger this promise.
 
 ## The model travels, the data stay
 Your phone learns which words you type. Does it send your messages to the maker? With **federated learning**, it does not. The model comes to your phone, learns a little there, and only the **change** goes back. Changes from thousands of phones are averaged.
@@ -248,6 +248,7 @@ Such inputs are called **adversarial examples**. The attacker uses the gradient,
 - Train with attacked examples: **adversarial training**.
 - Check where the training data come from.
 - Limit the number of requests, and watch for strange patterns.
+- Train with differential privacy. Then it is hard to find out whose data were used.
 - Never let one model decide alone when lives or a lot of money are at stake.
 
 ?sort Which defence helps against which attack? | Against poisoning: Check the source of the data; Look for strange groups of examples | Against copying: Limit requests per user; Watch for unusual mass queries
@@ -289,7 +290,7 @@ In the old story, the genie fulfils three wishes. Exactly as spoken. And it alwa
 ## What can go wrong?
 - **Now**: false facts, unfair decisions, deepfakes, private data.
 - **With more powerful systems**: they act on their own for hours, and nobody can check each step any more. How do you judge an answer that you cannot understand?
-Serious researchers disagree about how large the later risks are. But almost all say: work on it before you need it.
+Serious researchers disagree about how large the later risks are. But most of them say: work on it before you need it.
 
 ?mc Why do people work on "scalable oversight"?
 + Because soon AI will do work that a single person can no longer check
@@ -300,16 +301,16 @@ Serious researchers disagree about how large the later risks are. But almost all
 
 ## The EU AI Act
 Since 2024, the European Union has had a law with levels of risk. It becomes valid step by step, over several years. It also counts for companies elsewhere that offer their AI in the EU.
-!stack Forbidden: for example, social scoring of citizens by the state | High risk: hiring, loans, medicine, exams. Strict duties: documents, tests, human oversight | Must be labelled: chatbots, deepfakes. People must know it is AI | Little risk: spam filters, games. No special duties
+!stack Forbidden: for example, social scoring of people, by the state or by companies | High risk: hiring, loans, medicine, exams. Strict duties: documents, tests, human oversight | Must be labelled: chatbots, deepfakes. People must know it is AI | Little risk: spam filters, games. No special duties
 !say Four levels. Forbidden, for example the social scoring of citizens. High risk: hiring, loans, medicine, exams, with strict duties. Must be labelled: chatbots and deepfakes, people must know that it is AI. And little risk: spam filters and games, with no special duties.
 
 ?match Which level? | A program sorts job applications = High risk | A chatbot in a shop = Must be labelled | A spam filter = Little risk | Points for good citizens, with punishments = Forbidden
-= For large general models, there are extra rules.
+= The official names: unacceptable risk, high risk, transparency risk (often called limited risk) and minimal risk. For large general models, there are extra rules.
 
 ## In India
 The **DPDP Act** of 2023, the Digital Personal Data Protection Act, protects personal data: people must be asked in clear words, may see and delete their data, and companies must report leaks. The detailed rules came later and are being introduced in steps. Laws change, so look up the current state before you build.
 
-?order You build a tool that sorts job applications | Find out which laws apply | Write down the purpose, the data and the risks | Test for unfairness between groups | Let a person decide in the end | Keep records and watch it in use
+?order You build a tool that sorts job applications | Write down what it is for and which data it uses | With that, find out which laws apply | Build it, then test for unfairness between groups | Go live, with a person who makes the decision | Keep records and watch it in use
 = This is also simply good engineering, even without any law.
 
 ## Your part

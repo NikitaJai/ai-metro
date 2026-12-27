@@ -20,12 +20,12 @@ The app on your phone is the **frontend**: tables, menu, friendly waiter. The **
 = A classic interview question: "What happens when you type a URL and press Enter?"
 
 ?match What is it? | IP address = The number of a computer on the internet | DNS = Phone book: name to number | HTTPS = Requests with a lock, nobody can read along | Port = Which door of the computer, for example 443
-= A web address that starts with https has the lock.
+= A web address that starts with https is encrypted. Safari and Chrome no longer show a small lock for it. They warn you if the s is missing.
 
 ## Client and server
 Whoever asks is the **client**. Whoever answers is the **server**. A server is just a computer that waits for questions. It can also be a client: your backend asks a model provider, for example.
 
-?num A request needs 40 milliseconds to the server, 100 there, and 40 back. How long do you wait, in milliseconds? | 180 | 0 | 400 | 10 | ms
+?num A request needs 40 milliseconds to the server, 100 there, and 40 back. How long do you wait, in milliseconds? | 180 | 0 | 300 | 10 | ms
 = The way counts too. That is why large companies have servers close to you.
 
 ?tf A server is a special kind of machine that works in a completely different way from a laptop. | no
@@ -75,7 +75,7 @@ An API that uses verbs and addresses in this tidy way is called **REST**.
 = Only the 5xx count as errors of the server: 10 of 1,000.
 
 ## Twice by mistake
-The internet hangs, the user taps "Pay" again. Pay twice? A good API is **idempotent** where it matters: the same request twice has the same effect as once. For payments, you send a unique number along, an **idempotency key**. If the server knows it already, it does nothing.
+The internet hangs, the user taps "Pay" again. Pay twice? A good API is **idempotent** where it matters: the same request twice has the same effect as once. For payments, you send a unique number along, an **idempotency key**. If the server knows it already, it does not pay again. It just sends the first answer once more.
 
 ?mc Which request is safe to repeat without thinking?
 + GET /orders/7, because reading changes nothing
@@ -105,6 +105,26 @@ Idempotent means that repeating a request has the same effect as sending it once
 
 # fastapi | Your first model server
 goal Read a small FastAPI program and explain each line.
+
+## First, save the model
+In a notebook, the finished model is gone when you close it. So you write it into a file. For scikit-learn models, **joblib** does this in one line.
+```py
+import joblib
+from sklearn.linear_model import LinearRegression
+
+flats = [[40, 1], [60, 2], [80, 2], [100, 3]]   # size, rooms
+prices = [32, 48, 62, 80]                       # in lakh
+model = LinearRegression().fit(flats, prices)
+joblib.dump(model, "flat_price.joblib")
+```
+!say The model learns from four flats. Then joblib dump writes the finished model into a file with the name flat price dot joblib. From now on, any program on this computer can load it.
+
+?mc A stranger sends you a joblib file: "My model is better, try it!" What do you do?
++ I do not load it, because loading can run hidden code
+- I load it, because a model is only numbers
+- I load it, but only on my work computer
+- I rename it first, then it is safe
+= A joblib file can contain any Python code, and loading runs it. So load only files that you made yourself or that come from people you trust.
 
 ## From notebook to service
 In a notebook, only you can use the model. A **service** waits for requests, puts them into the model and sends the answer back. In Python, the most popular tool for this is **FastAPI**.
@@ -229,7 +249,7 @@ SELECT * FROM account;
 ## Tables with relations
 Do not write the customer's address into each order. Store customers once and give each one a number. The order only holds the number. The first is the **primary key**, the second a **foreign key**. If the customer moves, you change one line.
 
-?sort Which design is better? | Good: Orders hold the customer's number; Each table has its own clear topic | Problems later: The address is copied into each order; One table with 200 columns for everything
+?sort Which design is better? | Good: Orders hold the customer's number; Each table has its own clear topic | Problems later: The customer's email is copied into each order; One table with 200 columns for everything
 = But: the address **to which this order was sent** may be copied. It is part of the history.
 
 ?order Book the last seat, safely | Start the transaction | Lock the row of this seat | Check if it is still free | Mark it as sold | Commit
@@ -245,7 +265,7 @@ Do not write the customer's address into each order. Store customers once and gi
 - Keys connect tables. Store each fact once.
 
 !iv What are ACID properties?
-Atomicity: a transaction happens completely or not at all. Consistency: it moves the database from one valid state to another, so constraints hold. Isolation: concurrent transactions do not see each other's half-finished work, how strictly depends on the isolation level. Durability: committed data survive a crash, usually thanks to a write-ahead log.
+Atomicity: a transaction happens completely or not at all. Consistency: it moves the database from one valid state to another, so constraints hold. Isolation: concurrent transactions do not see each other's half-finished work, how strictly depends on the isolation level. Durability: committed data survive a crash, usually thanks to a write-ahead log: each change is first written into a log on disk.
 A bank transfer is the standard example. Stronger isolation prevents race conditions, such as selling the last seat twice, but costs speed.
 
 !term Transaction = Several changes that belong together: all of them happen, or none.
@@ -261,7 +281,7 @@ goal Explain an index, and choose between SQL and NoSQL.
 ## The index at the end of a book
 Where in this 800-page book is "Taj Mahal"? You do not read all pages. You look at the end, find "Taj Mahal, page 412", and go there. A database index is the same: a **sorted list** with pointers.
 !w dbindex
-!say On the screen: in a table with one million rows, a search without an index reads five hundred thousand rows on average. With an index, about twenty steps. With one billion rows, thirty steps.
+!say On the screen: in a table with one million rows, a search without an index reads all one million rows, because there could always be one more match. With an index, about twenty steps. With one billion rows, thirty steps.
 
 ?num Each step halves the list. How many steps for 1,000 entries, about? (2¹⁰ = 1,024) | 10 | 1 | 100 | 1 | steps
 = And for a million only 20. This is why logarithms make people happy.
@@ -303,7 +323,7 @@ Each new row must also be entered into every index. So writing gets slower, and 
 
 !recap
 - An index is a sorted list with pointers, like in a book.
-- A million rows: 20 steps instead of 500,000.
+- A million rows: about 20 steps instead of reading all 1,000,000.
 - It costs space and slows down writing.
 - SQL is the default. NoSQL for special needs.
 
@@ -355,7 +375,7 @@ A popular entry runs out at 12:00:00. At this moment, 10,000 people ask for it. 
 Embeddings of documents, features of users, answers to frequent questions, the beginning of long prompts. In AI systems, a cache does not only save time but real money.
 
 ?tf A cache with a hit rate of 5% is a great success. | no
-= In 95% of cases you looked in the box for nothing. Then a cache only adds trouble.
+= In 95% of cases you looked in the box for nothing. That is only worth it if each miss is very expensive, like an LLM call.
 
 !recap
 - A cache is small and fast memory for frequent things.
@@ -411,7 +431,7 @@ And if a job fails again and again? After, say, five tries it goes to a **dead l
 ## Queues in AI
 Long LLM jobs, generating pictures, transcribing audio, training. The user gets an answer at once: "We are working on it", with a number. Later a message says: ready.
 
-?tf If a job is done twice by accident, it does not matter if the job is idempotent. | yes
+?tf An idempotent job can run twice by accident without doing any harm. | yes
 = That is exactly what idempotent means.
 
 !recap
@@ -422,7 +442,7 @@ Long LLM jobs, generating pictures, transcribing audio, training. The user gets 
 
 !iv When would you use a message queue?
 When work is slow, comes in bursts, or should not be lost if a service is down. The queue separates the producer from the consumer, so both can scale and fail on their own. Examples are sending emails, processing documents for RAG, or batch inference on GPUs.
-I plan for at-least-once delivery, so consumers are idempotent. I set a visibility timeout, limited retries with backoff, and a dead letter queue. I monitor queue length and the age of the oldest message, and scale workers on that.
+I plan for at-least-once delivery, so consumers are idempotent. I set a visibility timeout: if a worker dies, the job comes back after this time. I also set limited retries with backoff, and a dead letter queue. I monitor queue length and the age of the oldest message, and scale workers on that.
 
 !term Message queue = A waiting line for jobs between programs.
 !term Worker = A program that takes jobs from a queue and does them.
@@ -430,7 +450,7 @@ I plan for at-least-once delivery, so consumers are idempotent. I set a visibili
 
 
 # auth-secrets | Who are you, and what may you do?
-goal Avoid the five most common security mistakes.
+goal Avoid five common security mistakes.
 
 ## Two questions at the door
 At the airport, there are two checks. The passport: **who are you?** That is authentication. The boarding pass: **may you get on this plane?** That is authorisation. Many programs only ask the first question. Then every logged-in user can read all orders, simply by changing the number in the address.
@@ -467,14 +487,14 @@ True
 ## Tickets instead of passwords
 After the login, you get a **token**, like a wristband at a festival. You show it with each request. A common form is the **JWT**: it says who you are and until when it is valid, and it is signed, so nobody can change it. It is not secret inside: everybody can read it. So no private data in it.
 
-?match What is it? | Password hash = Fingerprint, cannot be turned back | JWT = A signed wristband with an end time | OAuth = "Log in with …" another service | API key = A password for programs
-= OAuth lets you use another account without giving away your password.
+?match What is it? | Password hash = Fingerprint, cannot be turned back | JWT = A signed wristband with an end time | OAuth = An app may use your account at another service, without your password | API key = A password for programs
+= OAuth is about permission, so authorisation. "Log in with Google" uses OpenID Connect, which is built on top of OAuth.
 
 ## Secrets do not belong in the code
-The most common mistake of all: an API key on GitHub. Robots find it within minutes, and the bill is yours. Secrets belong in **environment variables** or a secret manager. If a key was public for even one second: make a new one. Deleting is not enough, because Git remembers everything.
+A very common mistake: an API key on GitHub. Robots find it within minutes, and the bill is yours. Secrets belong in **environment variables** or a secret manager. If a key was public for even one second: make a new one. Deleting is not enough, because Git remembers everything.
 
-?order Your API key is on GitHub! | Lock the key at once in the provider's settings | Make a new key | Put it into an environment variable | Look at the bill and the logs for strange use | Remove it from the Git history
-= First lock, then tidy up.
+?order Your API key is on GitHub! | Lock the key at once in the provider's settings | Make a new key | Put the new key into an environment variable | Last, remove the old key from the Git history
+= First lock, then tidy up. Also look at the bill and the logs for strange use.
 
 ## The classic: SQL injection
 ```py
@@ -548,7 +568,7 @@ You rent computers instead of buying them: AWS, Google Cloud, Azure. For an hour
 = 2 × 24 × 5. Set a budget alarm on the first day. Really.
 
 ## CI/CD: the robot checks
-Each time you upload code, a robot starts: install, run the tests, build the image. This is **CI**, continuous integration. If all is green, it goes live automatically: **CD**, continuous delivery. This app was built like that, too.
+Each time you upload code, a robot starts: install, run the tests, build the image. This is **CI**, continuous integration. If all is green, the new version is ready to go live at any time: **CD**, continuous delivery. If it even goes live without a person pressing a button, that is called continuous **deployment**. This app was built like that, too.
 
 ?order From your change to the world | You push your code | The robot runs the tests | It builds the image | The new version goes to a test system | A small part of the users gets it | Everybody gets it
 = If a test is red, everything stops. That is not annoying, that is the point.

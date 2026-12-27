@@ -95,7 +95,7 @@ only the data differ: ['tree-3', 'tree-4']
 - Yes, because tree-3 was made first
 = Only compare what was tested on the same data. The diary shows you that.
 
-?sort What belongs into the diary? | Must be there: Version of the data; Settings like learning rate; Result on the validation data; Version of the code | Not needed: What the weather was like; The colour of your notebook
+?sort What belongs in the diary? | Must be there: Version of the data; Settings like learning rate; Result on the validation data; Version of the code | Not needed: What the weather was like; The colour of your notebook
 = Also useful: how long the training took and what it cost.
 
 ## The shelf for finished models
@@ -174,7 +174,7 @@ A **feature store** is the solution: each feature is defined **once** and used b
 = It is a large tool. Do not buy a conveyor belt for one cake.
 
 ?num The features take 40 minutes, training 90 and testing 20. The pipeline must be finished at 6:00. Total minutes? | 150 | 0 | 300 | 10 | minutes
-= Two and a half hours. So start at 3:00 at the latest, and leave some reserve.
+= Two and a half hours. So 3:30 is the latest start. Better start at 3:00, then you have half an hour in reserve.
 
 ?tf Training-serving skew always causes a clear error message. | no
 = That is the nasty thing: everything runs, only the predictions are quietly worse.
@@ -212,7 +212,7 @@ goal Choose between batch, online, streaming and on the device.
 
 ## Make it fast
 - Smaller model: distillation, quantisation.
-- A faster format: **ONNX** or TensorRT.
+- A faster engine: save the model as **ONNX** and run it with ONNX Runtime, or use TensorRT on NVIDIA cards.
 - Collect requests for a few milliseconds and calculate them **together**, because GPUs love groups.
 !w kv
 !say A reminder for language models, on the screen: with the cache, only the new token is calculated. Without it, everything again and again. Such tricks often bring more than a faster computer.
@@ -237,7 +237,7 @@ Requests per second × seconds per request = how many are being worked on at the
 ?num 200 requests per second, each takes 0.05 seconds. How many are in work at the same time? | 10 | 0 | 50 | 1 |
 = So 10 workers, plus a reserve of perhaps 5.
 
-?order A new model goes live | Pack model, preprocessing and versions together | Test it with real old requests | Measure the time under load | Start next to the old one | Move the traffic step by step
+?order A new model goes live | Pack model, preprocessing and versions together | Test it with real old requests, also under load | Start next to the old one | Move the traffic step by step
 = The next stations show the last step in detail.
 
 ?tf Online predictions are always better than batch predictions. | no
@@ -277,8 +277,12 @@ You have a city map from ten years ago. The map has not changed. The city has. A
 !say On the screen: blue is the age of the customers in training, orange the age today. Move the average. The number PSI grows. Under zero point one, all is quiet. Above zero point two five, the alarm goes off.
 The **PSI**, population stability index, compares two distributions with one number.
 
-?num In your alarm list: PSI of age 0.04, of income 0.31, of city 0.12. How many are above the alarm limit of 0.25? | 1 | 0 | 3 | 1 |
-= Income. Look there first: real change, or a broken data source?
+?mc In your alarm list: PSI of age 0.04, of income 0.31, of city 0.12. The alarm limit is 0.25. Where do you look first?
++ At the income, because 0.31 is above the limit
+- At the age, because 0.04 is the smallest number
+- At the city, because 0.12 is in the middle
+- Nowhere, because all three are under 1
+= Only the income is above 0.25. Now ask: is it a real change, or a broken data source?
 
 ?mc All inputs look normal, but the predictions are clearly worse than last month. What is likely?
 + Concept drift: the link between input and answer has changed
@@ -363,7 +367,7 @@ You look every day. On day 3, p = 0.04. "Hurray, stop, we won!" But if you look 
 
 !iv How would you design an A/B test for a new recommendation model?
 I randomise by user, not by request, so each person has one consistent experience. The primary metric could be satisfied watch time per user, with guardrails like latency, complaints and variety. From the baseline, the smallest effect that matters, 5% significance and 80% power, I calculate the sample size.
-First I run an A/A test or check the split for a sample ratio mismatch. Then I run at least one or two full weeks without stopping early, and analyse once. I look at segments carefully, because of multiple testing. If the effect is significant but tiny, I weigh it against the cost.
+First I run an A/A test, where both groups see the same version, or I check for a sample ratio mismatch: are the groups really as large as planned? Then I run at least one or two full weeks without stopping early, and analyse once. I look at segments carefully, because of multiple testing. If the effect is significant but tiny, I weigh it against the cost.
 
 !term A/B test = Comparing two versions at the same time with groups made by chance.
 !term Peeking = Looking at a running test again and again, and stopping when the result looks good.
@@ -382,7 +386,7 @@ Miners once took a small bird with them into the mine, a canary. If there was da
 = Enough to see problems, few enough to sleep well.
 
 ## Three careful ways
-- **Shadow**: the new model gets a copy of all requests, but nobody sees its answers. No risk. You compare in peace.
+- **Shadow**: the new model gets a copy of all requests, but nobody sees its answers. Users notice nothing, but you pay for two models. You compare in peace.
 - **Canary**: a few real users, then more and more.
 - **Blue-green**: two complete systems. Blue is live, green has the new version. One switch, and back again if needed.
 
@@ -417,7 +421,7 @@ ok: test_known_flat
 ```
 !say The program holds two small tests for a price model. One more room must not make a flat cheaper. And a flat whose price we know must come out about right. Both are ok.
 
-?sort Which test finds which mistake? | Data test: A column is empty; Prices are suddenly negative | Model test: Worse for new customers than before; One room more makes the flat cheaper
+?sort Which test finds which mistake? | Data test: A column is empty; The size column suddenly holds negative numbers | Model test: Worse for new customers than before; One room more makes the flat cheaper
 = Both run automatically with each change.
 
 ?mc The canary shows more errors than the old version. What do you do?
@@ -437,7 +441,7 @@ ok: test_known_flat
 - Switch back first, investigate later.
 
 !iv How do you deploy a new model version safely?
-The pipeline runs unit tests, data checks and model checks: minimum metrics, comparison with the live model on the same data, results by segment and latency. The version goes to the registry with full lineage.
+The pipeline runs unit tests, data checks and model checks: minimum metrics, comparison with the live model on the same data, results by segment and latency. The version goes to the registry with full lineage: which data, code and settings it was made from.
 Then I start in shadow mode to compare predictions and load, followed by a canary with a small share of traffic and automatic rollback on error rate, latency or strange prediction distributions. If it is stable, I increase step by step, or run an A/B test if I want to measure the business effect. The old version stays ready until the new one has proven itself.
 
 !term Canary release = Giving a new version to a few users first.
@@ -477,11 +481,11 @@ The cards must exchange their gradients after each step. If they talk more than 
 - **Checkpointing**: do not store all intermediate results, calculate some again. Slower, but much smaller.
 - **Gradient accumulation**: several small batches, then one step.
 
-?sort What does it save? | Memory: FSDP; Activation checkpointing; Mixed precision | Time: More cards with data parallel; Faster cables
-= Mixed precision saves both.
+?sort What does it save? | Memory: FSDP; Activation checkpointing; Gradient accumulation | Time: More cards with data parallel; Faster cables
+= Mixed precision is not in this list, because it saves both.
 
-?order Out of memory! What do you try first? | Smaller batch | Mixed precision | Accumulate gradients | Activation checkpointing | FSDP on several cards
-= From simple to complicated.
+?order Out of memory! What do you try first? | Smaller batch, and accumulate the gradients | Activation checkpointing: slower, but much smaller | FSDP on several cards
+= From simple to complicated. Mixed precision should be on anyway, because it also saves time.
 
 ## Save often
 With 1,000 cards, some card breaks almost every day. So the training saves its state regularly, a **checkpoint**, and goes on from there. Without it, weeks would be lost.
@@ -511,7 +515,7 @@ goal Name what is different when the model belongs to someone else.
 ## You did not train it
 In classic ML, you own the model. In an app with an LLM, you often only send texts to a provider. So your "model" is the **prompt**, the **documents** and the **choice of the provider's model**. All three need versions, tests and an eye on them.
 
-?match Old word, new word | Training data = Prompt, examples and documents | Model version = Provider's model name plus your prompt version | AUC = Your set of test cases | Features = What you put into the context
+?match Old word, new word | New training = A change of the prompt or the documents | Model version = Provider's model name plus your prompt version | AUC = Share of your test cases that pass | Features = What you put into the context
 = The ideas are the same. Only the parts have other names.
 
 ## Look inside: traces
@@ -519,7 +523,7 @@ A user complains: "The bot told me nonsense." You need to see what happened: the
 !flow Question 0.0 s > Search 0.2 s > Rerank 0.3 s > Model 1.9 s > Answer 2.4 s
 !say One trace, with times. The question at zero, the search after zero point two seconds, reranking after zero point three, the model is ready after one point nine, and the answer is out after two point four.
 
-?num From the trace: the model starts at 0.3 s and is ready at 1.9 s. How many seconds does it take? | 1.6 | 0 | 3 | 0.1 | s
+?num From the trace: the model starts at 0.3 s and is ready at 1.9 s. How many seconds does it take? | 1.6 | 0 | 2.5 | 0.1 | s
 = So if you want to be faster, start with the model: shorter answer, smaller model.
 
 ## The provider changes the model
@@ -542,7 +546,7 @@ One morning, the answers sound different. You have changed nothing. The provider
 - **Safety**: attacks, private data, refusals.
 - **Users**: thumbs, repeated questions, "talk to a human".
 
-?sort Prompt in the code or in a tool? | Clearly good: Every prompt has a version number; A change runs through the tests before it goes live | Clearly bad: Someone changes the prompt live on a Friday evening; Nobody knows which prompt was used last week
+?sort Good or bad habits with prompts? | Good: Every prompt has a version number; A change runs through the tests before it goes live | Bad: Someone changes the prompt live on a Friday evening; Nobody knows which prompt was used last week
 = A prompt change is a release. Treat it like one.
 
 ?order A complaint becomes an improvement | Open the trace of this chat | Find the step that went wrong | Add the case to the test set | Change one thing | Run all tests | Release step by step

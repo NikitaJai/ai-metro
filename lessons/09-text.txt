@@ -61,8 +61,8 @@ You do not know the word "tezgüino". Now read: "A bottle of tezgüino is on the
 
 ## A place for each word
 Every word gets a list of, say, 300 numbers. You can think of it as its address on a big map. Words that appear in similar sentences get addresses close together. Monday lives next to Tuesday. Tea lives next to coffee.
-!plot cosine Similar words point in a similar direction
-!say Picture arrows. Tea and coffee point in almost the same direction, tea and tyre do not. We measure this with cosine similarity, the angle between the arrows.
+!bars Cosine similarity with "tea" (example numbers) | coffee = 0.9 | milk = 0.7 | tyre = 0.1 | max=1
+!say Picture arrows. Tea and coffee point in almost the same direction, tea and tyre do not. We measure this with cosine similarity. It is a number made from the angle between the arrows: one for the same direction, zero for a right angle.
 
 ## Calculate with meaning
 !w embed
@@ -110,14 +110,14 @@ goal Understand what a language model is, with nothing but counting.
 ## What comes next?
 "Good …" You think: morning. Or luck, or night. You do not think "Good refrigerator". You have a **language model** in your head: it knows how likely each next word is. The simplest machine for this only counts.
 !w bigram
-!say On the screen, a tiny model has read thirty-six short sentences. It only counts which word came after which. After the word "hot", tea came most often. If you let it write, it makes sentences that sound almost right. With more words of memory, it gets better, but starts to repeat what it has read.
+!say On the screen, a tiny model has read thirty-five short sentences. It only counts which word came after which. After the word "hot", tea came most often. If you let it write, it makes sentences that sound almost right. With more words of memory, it gets better, but starts to repeat what it has read.
 
 ## Counting is enough
 - **Bigram**: looks at 1 word before.
 - **Trigram**: looks at 2 words before.
 - **N-gram**: looks at n − 1 words before.
 
-?num After "hot" the text has "tea" 6 times and "samosa" 2 times. How likely is "tea", in percent? | 75 | 0 | 100 | 5 | %
+?num In another text, "tea" comes 6 times after "hot", and "samosa" 2 times. How likely is "tea", in percent? | 75 | 0 | 100 | 5 | %
 = 6 of 8. That is all the maths in an n-gram model.
 
 ?mc Why not simply look at the last ten words?
@@ -180,7 +180,7 @@ It is always the **same** small network, used again and again. So a sentence can
 ## One after the other
 There is a second problem. Word 50 must wait for word 49, which waits for word 48. A GPU could do thousands of things at the same time, but it has to wait. Training on the whole internet would take forever.
 
-?sort Good or bad in RNNs? | Good: Sentences of any length; Few weights; Small memory use | Bad: Forgets early words; Cannot work in parallel
+?sort Good or bad in RNNs? | Good: Sentences of any length; Few weights; Runs on small devices | Bad: Forgets early words; Cannot work in parallel
 = Transformers solve both bad points. But let us first see how people repaired the memory.
 
 ## Where they are still used
@@ -219,7 +219,7 @@ You listen to a long talk. You cannot remember everything. So you have a noteboo
 = A gate is a sigmoid: 0 is closed, 1 is open, and anything in between is possible.
 
 ## Why it helps
-The notebook, called the **cell state**, runs straight through all steps, and things are only added or removed. You know this trick: it is like the plus sign in a residual connection. The learning signal can walk back without fading. LSTM is from 1997, eighteen years before ResNet.
+The notebook, called the **cell state**, runs straight through all steps, and things are only added or removed. You know this trick: it is like the plus sign in a residual connection. The learning signal can walk back almost without fading. LSTM is from 1997, eighteen years before ResNet.
 
 ?mc What does a forget gate value of 0.95 mean?
 + Keep 95% of this part of the memory
@@ -237,11 +237,11 @@ The **GRU** has only two gates and no separate notebook. Fewer weights, faster, 
 ## Its time is over, mostly
 From about 2014 to 2018, LSTMs ran translation apps, voice assistants and keyboards. Then transformers took over. Today you need the idea for interviews, for small devices and for some time series.
 
-?sort What is true? | LSTM: Three gates and a cell state; Remembers longer than a simple RNN | GRU: Two gates; Fewer weights
+?sort LSTM or GRU? | LSTM: Three gates; A separate notebook, the cell state | GRU: Two gates; Fewer weights
 = Both still read one word after the other. That slow point stayed.
 
 ?tf An LSTM can read all words of a sentence at the same time. | no
-= It still goes step by step. Only attention removed that limit.
+= It still goes step by step. The transformer removed that limit.
 
 !recap
 - LSTM: a notebook (cell state) and three gates: forget, input, output.

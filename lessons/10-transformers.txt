@@ -31,7 +31,7 @@ You do this without thinking. For a machine it was hard for sixty years.
 Each of these parts has its own station on this line.
 
 ?order What happens to your text? | It is cut into tokens | Each token becomes a vector | Tokens exchange information with attention | A small network works on each token | The model gives chances for the next token
-= The two middle steps are repeated, for example 32 times or more.
+= Attention and the small network are repeated, for example 32 times or more.
 
 ## Not only for text
 The same machine reads photos (as patches), sound, protein chains, chess games and robot movements. Whatever you can cut into pieces and put in a row.
@@ -59,7 +59,7 @@ goal Explain why "strawberry" is hard for a language model.
 ## Neither letters nor words
 A model needs a fixed list of pieces. Whole words? Then there are millions, and each typing mistake is unknown. Single letters? Then each text gets very long. The answer is in the middle: **tokens**. Common words are one token. Rare words are cut into parts, like "un" + "happi" + "ness".
 !w tokens
-!say On the screen you can type anything and see how it is cut. At the start, each letter is one token. The more glue rules the machine has learned, the longer the pieces get. Common words become one piece.
+!say On the screen you can type anything and see how it is cut. With the slider at zero, each letter is one token. The more glue rules the machine has learned, the longer the pieces get. Common words become one piece.
 
 ## How the list is made
 The method is called **byte pair encoding**, BPE. Start with letters. Find the two neighbours that appear together most often, and glue them. For example "t" and "h" become "th". Then "th" and "e" become "the". Repeat, until the list has perhaps 100,000 pieces.
@@ -113,7 +113,7 @@ goal Explain why a transformer needs to be told the order of words.
 At a round table, nobody is first. For attention, "dog bites man" and "man bites dog" are the same three words. The order is gone! So we must add it: every word gets information about its **position**.
 
 ## Clocks for words
-How would you give a stamp to each place, so that neighbours look similar and far places different? Use a clock with several hands. The second hand tells neighbours apart. The hour hand tells morning from evening.
+How would you give a stamp to each place, so that neighbours look similar and far places different? Use a clock with several hands. The second hand tells neighbours apart. The hour hand tells breakfast from lunch.
 !w clocks
 !say On the screen, two words each get four clocks. The hands turn with the position, some fast, some slowly. Now move both words along together. All hands turn, but the difference between the two words stays exactly the same. So the model can feel: these two are three words apart.
 
@@ -190,7 +190,7 @@ Every word has one vector. It is multiplied with three different learned matrice
 = Nobody programmed "look for a living thing". It is a nice story for what the numbers learn to do. Real queries are often hard to read.
 
 ## Why three and not one?
-If a word used the same vector for asking and for answering, it would always match best with itself. "It" does not look for another "it". It looks for a noun. So the question and the label must be different things.
+If a word used the same vector for asking and for answering, it would mostly match best with itself. "It" does not look for another "it". It looks for a noun. So the question and the label must be different things.
 
 ?sort Query, key or value? | Query: "I am a verb, who does the action?" | Key: "I am a name, a person" | Value: The meaning that is passed on
 = Think of a dating app: what I am looking for, what is on my profile, and who I really am.
@@ -277,7 +277,7 @@ With n words and vectors of length d: Q and K have the shape (n, d). The scores 
 
 !iv Write scaled dot-product attention and explain the scaling.
 Attention is softmax of Q times K transposed over the square root of d_k, times V. Q and K give an n by n matrix of similarities, softmax is applied to each row, and the result weights the values.
-If the entries of q and k have variance one, their dot product has variance d_k. For large d_k the scores get large, softmax saturates, and the gradients become tiny. Dividing by the square root of d_k brings the variance back to one.
+If the entries of q and k are independent, with mean zero and variance one, their dot product has variance d_k. For large d_k the scores get large, softmax saturates, and the gradients become tiny. Dividing by the square root of d_k brings the variance back to one.
 
 !term Scaled dot-product attention = The standard form of attention: scores from dot products, divided by √d, then softmax, then a mix of the values.
 
@@ -298,20 +298,20 @@ You and three friends read the same sentence. One looks for who does what. One l
 = With a single softmax, a word can only look strongly at one or two places at a time.
 
 ## It costs nothing extra
-The trick: the heads **share** the vector. If a vector has 512 numbers and there are 8 heads, each head works with 64 numbers. At the end, the 8 results are put side by side, 512 again, and mixed by one more matrix.
+The trick: each head reads the whole vector, but it makes only **short** queries, keys and values from it. If a vector has 512 numbers and there are 8 heads, each head works with 64 numbers. At the end, the 8 results are put side by side, 512 again, and mixed by one more matrix.
 !flow 512 numbers > 8 × 64 > attention in each head > put together: 512 > mix
 
 ?num A model uses vectors of length 768 and 12 heads. How many numbers does each head work with? | 64 | 1 | 128 | 1 | numbers
 = 768 / 12 = 64. The length must be divisible by the number of heads.
 
 ## What do heads really do?
-Researchers have looked inside. Some heads look at the previous word. Some connect a verb with its object. A famous kind, the **induction head**, does this: "I have seen 'Mr Sharma' before. Now I see 'Mr' again. So 'Sharma' comes next." That is one way how models copy patterns from your prompt.
+Researchers have looked inside. Some heads look at the previous word. Some connect a verb with its object. A famous kind, the **induction head**, does this: "I have seen 'Mr Sharma' before. Now I see 'Mr' again. So 'Sharma' comes next." That is one way models copy patterns from your prompt.
 But many heads do nothing that we can name. And you can often remove some of them without much damage.
 
-?sort Which sentence is true about heads? | True: They learn different patterns by themselves; Their results are put side by side | False: An engineer gives each head its job; Each head has its own copy of the full vector
+?sort Which sentence is true about heads? | True: They learn different patterns by themselves; Their results are put side by side | False: An engineer gives each head its job; Each head sees only a part of the sentence
 = Nobody tells them what to do. The division of work appears during training.
 
-?order Multi-head attention | Split the vector for the heads | Each head does its own attention | Put the results side by side | Mix them with one more matrix
+?order Multi-head attention | Make short queries, keys and values for each head | Each head does its own attention | Put the results side by side | Mix them with one more matrix
 = In code it is one big matrix multiplication with a clever reshape. That is why it is fast.
 
 ?tf Twice as many heads, with the same vector length, need twice as much calculation. | no
@@ -319,7 +319,7 @@ But many heads do nothing that we can name. And you can often remove some of the
 
 !recap
 - Several heads look for different connections at the same time.
-- They share the vector: 512 numbers, 8 heads, 64 each.
+- Each head reads the whole vector but works with short ones: 512 numbers, 8 heads, 64 each.
 - Results are put side by side and mixed.
 - Their jobs are learned, not given.
 
@@ -410,7 +410,7 @@ Because every word only sees the past, **each position is its own exercise**. A 
 !say From the sentence "I drink hot tea", the model gets several exercises at once. It sees "I" and must guess "drink". It sees "I drink" and must guess "hot". It sees "I drink hot" and must guess "tea".
 That is why training is so efficient. During training, the correct previous words are always given. This is called **teacher forcing**.
 
-?num A text has 501 tokens. For how many of them is there a next token to guess? | 500 | 400 | 600 | 1 | exercises
+?num A text has 501 tokens. For how many of them is there a next token to guess? | 500 | 490 | 510 | 1 | exercises
 = All but the last one.
 
 ## Writing is slower
@@ -425,14 +425,14 @@ When the model writes, there are no given words. It must produce token by token,
 !recap
 - Causal mask: each token sees only the past.
 - Forbidden scores become minus infinity, so softmax gives 0.
-- One text gives as many exercises as it has tokens.
+- One text gives an exercise for every token except the last one.
 - Training is parallel, writing goes token by token.
 
 !iv What is causal masking and why is it needed?
 In a decoder-only model, each position must predict the next token. If it could attend to later positions, it would see the answer. So we set all scores for future positions to minus infinity before the softmax, and their weights become zero.
 This allows us to train on all positions of a sequence in parallel with teacher forcing, and it matches generation, where the future does not exist yet. BERT-style encoders do not use it, because they see the full text.
 
-!term Causal mask = A rule that lets each token look only at the tokens before it.
+!term Causal mask = A rule that lets each token look only at itself and at the tokens before it.
 !term Teacher forcing = Giving the model the correct previous words during training, not its own guesses.
 
 
@@ -505,7 +505,7 @@ Every token looks at every token. So the work grows with the **square** of the l
 = 3 × 3. This is why long texts are slow and expensive.
 
 ## Ways around it
-- **FlashAttention**: the same result, but it uses the memory of the graphics card in a smarter way. Much faster. Everybody uses it.
+- **FlashAttention**: the same result, but it uses the memory of the graphics card in a smarter way. Much faster, but the work still grows with n². Nearly everybody uses it.
 - **Sliding window**: look only at, say, the last 4,000 tokens. Over many layers, information still travels far.
 - **Other machines**: state space models like Mamba read with a memory and grow only in proportion to the length. Some new models mix both.
 

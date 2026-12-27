@@ -72,7 +72,7 @@ You travel with hand luggage only. You must pack so cleverly that you can live f
 ## The code is a map
 !w latent
 !say On the screen is a square map with a dot. The decoder turns the position of the dot into a face. Left is sad, right is happy, up is surprised. Neighbours on the map look alike. This map is called the latent space.
-The narrow code is called the **latent space**. "Latent" means hidden. Close points give similar pictures.
+The space of all possible codes is called the **latent space**. "Latent" means hidden. Close points give similar pictures.
 
 ## The problem with holes
 A simple autoencoder places its codes anywhere, with large holes in between. If you choose a point in a hole, you get rubbish. So it is good for packing, but bad for inventing.
@@ -126,7 +126,7 @@ This is a **GAN**, a generative adversarial network, invented by Ian Goodfellow 
 = The nice trick: the gradient flows through the detective back to the forger. The detective is the teacher.
 
 ## Why they were loved, and feared
-GANs make **sharp** pictures, and in a single step, so they are very fast. In 2018 they made faces that nobody could tell from real ones. But training them is like keeping two boxers equally strong. If one wins too early, the other learns nothing.
+GANs make **sharp** pictures, and in a single step, so they are very fast. In 2018 they made faces that looked like real photos. A few years later, people in a test could only guess which face was real. But training them is like keeping two boxers equally strong. If one wins too early, the other learns nothing.
 
 ?mc The forger discovers one perfect fake and prints only this one, again and again. What is this called?
 + Mode collapse: no variety any more
@@ -191,7 +191,7 @@ Now the network gets a noisy photo and must say: **which noise was added?** We k
 = Other noise at the start, another picture. That is why the same prompt gives different results. The number for the start is called the **seed**.
 
 ## Why many small steps?
-Guessing a whole picture from snow in one go is impossible. Guessing "a bit less noise" is easy. A hard task was cut into many easy ones. You will meet this trick everywhere.
+Guessing a whole picture from snow in one go is very hard. Guessing "a bit less noise" is easy. A hard task was cut into many easy ones. You will meet this trick everywhere.
 
 ?num One step takes 0.1 seconds. How long do 30 steps take, in seconds? | 3 | 0 | 10 | 1 | s
 = That is why researchers work on models with only 1 to 4 steps. A teacher with many steps trains a student with few. Distillation!
@@ -203,7 +203,7 @@ Guessing a whole picture from snow in one go is impossible. Guessing "a bit less
 - Way there: add noise until nothing is left.
 - Way back: a network guesses the noise, we take it away, step by step.
 - Start from new noise, get a new picture. Seed = starting noise.
-- Many easy steps instead of one impossible one.
+- Many easy steps instead of one very hard one.
 
 !iv Explain diffusion models in simple terms.
 In the forward process, we add Gaussian noise to an image in many small steps, until only noise is left. A neural network, a U-Net or a transformer, is trained to predict the added noise at a random step, with a simple squared error.
@@ -243,7 +243,7 @@ In each step, the model guesses twice: once **with** your text and once **withou
 ## A good picture prompt
 Say **what**, **where**, **which light**, **which style**: "A street dog asleep on a blue bench, early morning light, soft shadows, photo from a low angle." Not: "beautiful amazing best quality dog".
 
-?order Describe a picture well | The main thing | What it is doing | The place around it | Light and mood | Style: photo, watercolour, 3D
+?order Take the example with the street dog apart, in its order | The main thing: a street dog | What it does: it is asleep | The place: on a blue bench | The light: early morning, soft shadows | The style: a photo from a low angle
 = Order is not a law, but the main thing should come first.
 
 ## Weak spots
@@ -278,7 +278,7 @@ goal Choose the right tool to steer a picture model.
 - **ControlNet**: give a sketch, a skeleton or a depth map, and the picture must follow it.
 - **LoRA**: a small add-on that has learned one style or one product.
 
-?match Which tool? | Remove a lamp post from a photo = Inpainting | Same pose as in this photo = ControlNet | Always our comic style = LoRA | Turn my rough drawing into a painting = Image to image
+?match Which tool? | Remove a lamp post from a photo = Inpainting | Same pose as in this photo = ControlNet | Always our comic style = LoRA | Start from my photo and repaint it as an oil painting = Image to image
 = They can be combined: our style with this pose.
 
 ## How much noise?
@@ -303,7 +303,7 @@ You have 15 photos of your teacup. With **LoRA** or a method called DreamBooth, 
 = Different backgrounds are important. Otherwise the model thinks the kitchen table is part of the cup.
 
 ## With permission only
-The same method can learn a **face**. Only do that with the clear permission of the person. Without it, it is not a style question, it is a violation, and in many countries a crime.
+The same method can learn a **face**. Only do that with the clear permission of the person. Without it, it is not a question of style: it can break the law, and it hurts the person. Fake intimate pictures of real people are a crime in many countries.
 
 ?sort Is this fine? | Fine: Learn your own product; Learn your own drawing style | Not fine: Learn the face of a colleague as a joke; Copy a living artist's style and sell it under their name
 = If the person would be upset to see it, do not do it.
@@ -410,7 +410,7 @@ A picture model cuts a picture into patches. A video model cuts the film into **
 ## Alone or together?
 !w frames
 !say On the screen are eight pictures of a walking cat. If each one is made alone, the cat is brown, then grey, then has three ears. If all are made together, it stays the same cat. Press play and compare.
-For a video, all pictures are cleaned **at the same time**, not one after the other.
+In most video models, all pictures are cleaned **at the same time**. Some newer ones work live and make one short piece after the other. But each piece looks back at the ones before, so that the cat stays the same.
 
 ?order How a video model works | Squeeze videos into a small space with a VAE | Cut them into blocks of space and time | Add noise and learn to remove it | Start from noise and a text | Unpack the result into pictures
 = Diffusion, transformer and VAE. You already know all the parts of the machine.

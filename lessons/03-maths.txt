@@ -1,19 +1,19 @@
 @line MA | Maths | #18984B | #fff | Only the maths you need, with pictures | maths
 
 # why-maths | Why maths at all?
-goal See the four small areas of maths behind every AI model.
+goal See the four small areas of maths behind AI models.
 
 ## Relax
 You do not need to be good at school maths. You need to understand a few ideas well enough to picture them. The computer does all the calculating.
 Every idea on this line comes with something to play with. Play first, then read the formula. A formula is only a short way to write a picture.
 
 ## Four areas, one model
-Every model you will meet uses the same four areas.
+Almost every model you will meet uses one or more of the same four areas.
 !stack Linear algebra: numbers in rows and tables, to hold data | Calculus: slopes, to know which way to improve | Probability: chance, because the world is not certain | Statistics: to learn from a sample and know if a result is luck
 !say Linear algebra holds the data: numbers in rows and tables. Calculus gives us slopes, so we know which way to improve. Probability handles chance. And statistics tells us if a result is real or just luck.
 
 ?match Which area helps? | Linear algebra = Turning a photo into numbers | Calculus = Which way to change a weight | Probability = "80% sure it is a cat" | Statistics = Is version B really better, or was it luck?
-= You will use all four together in your very first model on the First models line.
+= Your very first model on the First models line already uses several of them.
 
 ## Reading a formula
 Formulas look scary because they use strange letters. Read them aloud as a sentence.
@@ -153,7 +153,7 @@ Search engines with AI compare your question with millions of texts exactly like
 - **Attention** in ChatGPT compares words with dot products.
 - **Vector search** finds texts with the highest cosine similarity.
 
-?order Calculate a cosine similarity | Multiply the numbers place by place | Add them up: the dot product | Work out both lengths | Divide the dot product by both lengths
+?order Calculate a cosine similarity | Multiply the numbers place by place | Add them up: the dot product | Divide by both lengths | Read the result: 1 means the same direction
 = In NumPy: `a @ b / (np.linalg.norm(a) * np.linalg.norm(b))`.
 
 !recap
@@ -174,8 +174,8 @@ goal Multiply matrices and check if the shapes fit.
 
 ## A table of numbers
 A **matrix** is a table of numbers with rows and columns. A grey photo is a matrix: each number is the brightness of one pixel. A list of 1000 customers with 5 facts each is a matrix with the shape 1000 × 5.
-!grid 9 8 1 / 8 9 2 / 1 2 1 | A tiny photo as a matrix: big numbers are dark
-!say A photo is a matrix. Each number says how dark one pixel is.
+!grid 9 8 1 / 8 9 2 / 1 2 1 | A tiny photo as a matrix: the bigger the number, the stronger the blue
+!say A photo is a matrix. Each number says how bright one pixel is.
 
 ## A matrix is also a machine
 Put a vector in, and a new vector comes out. A matrix can turn, stretch or mirror every point at once.
@@ -206,7 +206,7 @@ You can multiply only if the **inner numbers match**. The outer numbers give the
 = Look only at the two inner numbers.
 
 ## Why this is AI
-One layer of a neural network is a matrix multiplication: all inputs times all weights in one go. GPUs were built to do this very fast.
+The main work in one layer of a neural network is a matrix multiplication: all inputs times all weights in one go. GPUs were made for video games, but they turned out to do exactly this very fast.
 A few more words you will hear: the **transpose** flips rows and columns. The **identity** matrix changes nothing, like multiplying by 1.
 
 ?tf For matrices, A × B is always the same as B × A. | no
@@ -216,7 +216,7 @@ A few more words you will hear: the **transpose** flips rows and columns. The **
 - A matrix is a table of numbers with a shape: rows × columns.
 - Each result number is a row times a column, a dot product.
 - Shapes: (a × **b**) · (**b** × c) → (a × c). The inner numbers must match.
-- One layer of a neural network is one matrix multiplication.
+- The main work in one layer of a neural network is one matrix multiplication.
 
 !iv Why are matrix multiplications so important in deep learning?
 Because one layer of a network multiplies all inputs with all weights, and that is exactly one matrix multiplication. With a matrix we can also process a whole batch of examples at the same time.
@@ -367,7 +367,7 @@ The gradient always points **uphill**, in the steepest direction. We want to go 
 
 ## One step of learning
 !formula new w = w − learning rate × slope | w: the weight now | learning rate: how big the step is, like 0.01
-!say The new weight is the old weight minus the learning rate times the slope. The learning rate says how big a step we take. This one line trains every neural network in the world.
+!say The new weight is the old weight minus the learning rate times the slope. The learning rate says how big a step we take. Almost every neural network is trained with this line or a small variation of it.
 
 ?num w = 5, slope = 4, learning rate = 0.5. What is the new w? | 3 | 0 | 10 | 0.5 |
 = 5 − 0.5 × 4 = 5 − 2 = 3.
@@ -381,8 +381,8 @@ A neural network is a long chain of small calculations. With the chain rule we c
 ?num Changing x by 1 changes u by 5. Changing u by 1 changes y by 2. How much does y change if x changes by 1? | 10 | 0 | 20 | 1 |
 = 5 times 2 is 10. Multiply along the chain.
 
-?tf If one link in a long chain is nearly zero, the whole product is nearly zero. | yes
-= That is the famous vanishing gradient problem. The first layers of a deep network then learn almost nothing. You meet it on the Neural networks line.
+?tf If you multiply many numbers like 0.2 along a long chain, the result is nearly zero. | yes
+= Multiply 0.2 ten times and you get about 0.0000001. That is the famous vanishing gradient problem. The first layers of a deep network then learn almost nothing. You meet it on the Neural networks line.
 
 !recap
 - The gradient is the list of all slopes, one per weight.
@@ -450,7 +450,7 @@ What do you win on average? Multiply each result with its chance and add up. A l
 
 !iv What does it mean that two events are independent? Give an example where people wrongly assume it.
 Two events are independent if knowing one does not change the chance of the other. Then the chance of both is the product.
-People often assume it for failures. Two servers in the same building seem independent, but one power cut takes down both. In ML, Naive Bayes assumes that words are independent, which is not true, but it still works well for spam.
+People often assume it for failures. Two servers in the same building seem independent, but one power cut takes down both. In ML, Naive Bayes assumes that words are independent once you know the class, spam or not spam. That is not true, but it still works well.
 
 !term Probability = A number from 0 to 1 that says how likely something is.
 !term Conditional probability = The chance of A when you already know B, written P(A | B).
@@ -494,12 +494,12 @@ You do this every day. You hear a noise at night. A thief? Your prior says: we h
 ?num Now 100 of 1000 people are ill, and the test finds 90 of them. 81 of the 900 healthy get a false alarm. How many percent of the positive people are ill? | 53 | 0 | 100 | 1 | %
 = 90 of 171 is 53%. The same test, but a more common illness, and the result means much more.
 
-?order You see new evidence. What does a good thinker do? | Ask how common it is at all | Ask how well the evidence fits | Combine both | Update again with the next evidence
+?order You see new evidence. What does a good thinker do? | Start with how common it is at all | Then ask how well the evidence fits | Combine both | Update again with the next evidence
 = A second, independent positive test would push the 9% up to about 50%.
 
 ## Where AI uses it
 - **Naive Bayes** sorts spam with this formula.
-- **Fraud systems**: 1 in 1000 payments is fraud, so most alarms are false. You need to know it before you promise something to your boss.
+- **Fraud systems**: if only 1 in 1000 payments is fraud, most alarms are false. You need to know it before you promise something to your boss.
 - Medical AI is judged by exactly these numbers.
 
 !recap
@@ -558,7 +558,7 @@ Heights, exam marks, small measuring errors: many things pile up in the middle a
 = One standard deviation up: 165 + 7 = 172. And down to 158.
 
 ## Moving together
-**Correlation** says if two things move together, from −1 to 1. Height and weight: positive. Speed and travel time: negative. Shoe size and salary: about 0.
+**Correlation** says if two things move together, from −1 to 1. Height and weight: positive. Speed and travel time: negative. The last digit of your phone number and your salary: about 0.
 > Correlation is not cause. Ice cream sales and sunburn rise together. The sun causes both.
 
 ?sort What is behind it? | Real cause: More rain, wetter streets; More salt, saltier dal | Only correlation: More ice cream, more sunburn; More firemen, bigger fire
@@ -621,7 +621,7 @@ That share is the **p-value**: how often pure luck gives a result at least this 
 = The two errors pull against each other. A more sensitive alarm misses less and rings more.
 
 ## The trap of trying often
-Test 20 useless ideas, and one will look "significant" just by luck, because 5% is one in twenty. If you search long enough, you always find something. So decide **before** the test what you want to measure.
+Test 20 useless ideas, and on average one will look "significant" just by luck, because 5% is one in twenty. If you search long enough, you always find something. So decide **before** the test what you want to measure.
 
 ?tf If you check your experiment every hour and stop as soon as p is under 0.05, your result is trustworthy. | no
 = Peeking gives luck many chances. Fix the size of the experiment first, then look once.
@@ -647,7 +647,7 @@ goal Understand the loss that trains almost every classifier and every LLM.
 
 ## News is surprise
 "The sun came up today." No news. "It snowed in Mumbai." Big news! The less likely something is, the more it surprises you, and the more information it carries.
-!formula surprise = −log(probability) | certain (1.0): surprise 0 | fifty-fifty (0.5): 1 bit | very rare: very big
+!formula surprise = −log₂(probability) | certain (1.0): surprise 0 | fifty-fifty (0.5): 1 bit | very rare: very big
 !say Surprise is minus the log of the probability. Something certain has zero surprise. A coin flip has one bit. Something very rare has a very big surprise.
 
 ## Entropy: the average surprise
@@ -660,7 +660,7 @@ goal Understand the loss that trains almost every classifier and every LLM.
 
 ## Cross-entropy: how wrong is the model?
 Now let a model make predictions. We measure its average surprise when it sees the truth. That is the **cross-entropy**. A good model is rarely surprised.
-For a photo of a cat it is simply: minus the log of the chance the model gave to "cat".
+For a photo of a cat it is simply: minus the log of the chance the model gave to "cat". Here the log is ln and not log₂. That only changes the unit.
 !w xent
 !say On the screen, the photo shows a cat. If the model says cat with ninety percent, the loss is about zero point one. With ten percent it is two point three. With one percent it is four point six. Being sure and wrong hurts the most.
 
@@ -676,7 +676,7 @@ For a photo of a cat it is simply: minus the log of the chance the model gave to
 
 ## This trains ChatGPT
 An LLM gets a text and must guess the next word. We look at the chance it gave to the real next word, and take minus the log. Then the weights move so that this number gets smaller. Billions of times.
-> Every time you see "loss" in the training of an LLM, it is this cross-entropy.
+> When an LLM learns to guess the next word, the "loss" is this cross-entropy.
 
 ?order How is the loss of one word made? | The model gives every possible word a chance | We look up the chance of the real next word | We take minus the log of it | The weights move so that it gets smaller
 = The average over all words is the training loss you see in papers.

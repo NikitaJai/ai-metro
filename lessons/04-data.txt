@@ -40,7 +40,7 @@ Careful: a PIN code looks like a number but is a category. The average of two PI
 Data without a table is called **unstructured**: photos, sound, text, video. Most data in the world is like this. Deep learning turns it into numbers. The words row, feature and label still work: one photo is a row, its pixels are the features, "cat" is the label.
 
 ?tf For a photo, the pixels are the features. | yes
-= Every pixel is one number the model can use. A small phone photo already has millions of them.
+= A grey pixel is one number the model can use, a colour pixel is three. A small phone photo already has millions of pixels.
 
 !recap
 - Row: one example. Features (X): what we know. Label (y): what we predict.
@@ -71,8 +71,8 @@ People make typing mistakes. Sensors break. Two systems write the same city in t
 - **Different spelling**: "Delhi", "delhi ", "New Delhi".
 - **Wrong type**: numbers stored as text, like "1,200".
 
-?order You get a new file. What is a good order? | Look at some rows | Remove exact duplicates | Fix types and spelling | Decide about impossible and missing values | Write down what you changed
-= Writing it down sounds boring. In three months you will be thankful.
+?order You get a new file. What is a good order? | Look at some rows | Fix types and spelling | Remove duplicates | Decide about impossible and missing values | Write down what you changed
+= Fix the spelling before you remove duplicates. Until then, "Delhi" and "delhi" look like two different cities. And write everything down. In three months you will be thankful.
 
 ## Empty cells: three choices
 !table Choice ; When | Drop the row ; few are empty, by chance | Fill it ; median or most common value | Keep it as a fact ; "missing" may mean something
@@ -229,7 +229,7 @@ print(((test - m) / s).round(2))
 = `scaler.fit(train)`, then `scaler.transform(train)` and `scaler.transform(test)`.
 
 ?tf Min-max scaling is very sensitive to one extreme value. | yes
-= One income of 100 crore pushes everybody else to almost 0. Then use standardisation, or take the log first.
+= One income of 100 crore pushes everybody else to almost 0. Standardising has the same problem, because the giant pulls the mean and the standard deviation too. So take the log first, or use a robust scaler. It works with the median.
 
 !recap
 - Without scaling, features with big numbers dominate.
@@ -341,7 +341,7 @@ For every column ask: **would I know this at the moment of the prediction?**
 > When a result looks amazing, do not celebrate. Search for the leak first.
 
 ?order Your model suddenly has 99.5%. What do you do? | Do not tell anyone yet | Look which feature is the most important | Ask when this column gets its value | Remove it and train again
-= In nine of ten cases the magic disappears together with the column.
+= Very often the magic disappears together with the column.
 
 ## The safe way
 Put all preparation steps and the model into one **pipeline**. Then the scaler, the fill values and the model learn from the training part only, also in cross-validation.
@@ -351,7 +351,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 model = make_pipeline(StandardScaler(), LogisticRegression())
 ```
-!say In scikit-learn, make pipeline ties the scaler and the model together. You call fit once on the training data, and nothing can leak.
+!say In scikit-learn, make pipeline ties the scaler and the model together. You call fit once on the training data, and the preparation cannot leak any more. A column from the future still can, so keep asking the magic question.
 
 ?tf Leakage makes the test score look better than real life. | yes
 = That is the danger. It never looks like a problem until the model is in use.
@@ -384,8 +384,8 @@ Before you train anything, get to know your data. This is called **EDA**, explor
 
 ## What is feature engineering?
 You give the model better clues. You know things about the world that the raw table does not show.
-!table Raw column ; Better feature | date 2026-10-20 ; is it a holiday? weekday? | birth date ; age | price and size ; price per square metre | two map points ; distance in km
-!say From a date you can make: is it a holiday, which weekday. From a birth date, the age. From price and size, the price per square metre. From two points on a map, the distance.
+!table Raw column ; Better feature | date 2026-10-20 ; is it a holiday? weekday? | birth date ; age | size and rooms ; size per room | two map points ; distance in km
+!say From a date you can make: is it a holiday, which weekday. From a birth date, the age. From size and rooms, the size per room. From two points on a map, the distance.
 The model for taxi prices cannot know that Diwali is special. You know. One good feature often helps more than a bigger model.
 
 ?mc You predict the number of taxi rides per hour. The raw column is "2026-03-14 18:00". Which new feature helps most?
@@ -429,7 +429,7 @@ If most big errors are on holidays, I add a holiday flag. I test each idea with 
 goal Handle rare classes, and notice when data treats people unfairly.
 
 ## The 99% trap
-One in a hundred payments is fraud. A model that always says "fine" is right in 99% of cases. And it is useless.
+Say one in a hundred payments is fraud. A model that always says "fine" is right in 99% of cases. And it is useless.
 !w lazy
 !say On the screen are three models. The lazy one always says fine. It has ninety-nine percent accuracy and never finds a single fraud. The real model has a slightly lower accuracy, but it finds eight out of ten frauds.
 When one class is rare, the data is **imbalanced**. Never trust accuracy then. Ask: how many of the rare ones did you find?
@@ -443,7 +443,7 @@ When one class is rare, the data is **imbalanced**. Never trust accuracy then. A
 - **Resampling**: show the rare class more often, or the common one less.
 - **Move the threshold**: ring the alarm already at 20%, not at 50%.
 
-?order Where do you start with imbalanced data? | Choose a score that sees the rare class | Train a simple model as it is | Try class weights | Adjust the threshold to the costs
+?order Where do you start with imbalanced data? | Choose a score that sees the rare class | Train a simple model as it is | Train it again with class weights | Set the threshold of the final model
 = Resampling is worth a try too, but only ever on the training part.
 
 ?mc You copy rare examples to get more of them. When?

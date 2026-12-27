@@ -26,7 +26,7 @@ A finished model is surprisingly plain: a big file with **numbers** (the paramet
 Each stage has its own station on this line.
 
 ?order How a chat model is made | Collect and clean a huge amount of text | Pre-training: guess the next token | Show good examples of questions and answers | Learn from what people prefer
-= The first stage costs the most by far. The last ones make it useful.
+= The first stage usually costs the most. The last ones make it useful.
 
 ## What it is not
 - It is **not a database**. It can say wrong things in a sure voice.
@@ -37,7 +37,7 @@ Each stage has its own station on this line.
 = Many products add search and memory around the model. But that is software around it, not the model itself.
 
 ?tf "Large" in large language model means the number of parameters and the amount of text. | yes
-= There is no fixed border. From about a billion parameters on, people usually say "large".
+= There is no fixed border. Today, models with a few billion parameters are even called "small".
 
 !recap
 - An LLM predicts the next token, again and again.
@@ -71,7 +71,7 @@ Cover the next word, guess, look, adjust. That is all. Nobody explains grammar. 
 Web pages, books, articles, encyclopedias, program code, forums. In total many **trillion** tokens. Reading one trillion tokens would take a person more than five thousand years, day and night, without sleep.
 But most of the web is rubbish. So the text is cleaned:
 
-?order From the raw web to training text | Download web pages | Remove menus, adverts and code rests | Throw out spam and bad text | Remove doubles | Mix in books, code and maths
+?order From the raw web to training text | Download web pages | Remove menus, adverts and page code | Throw out spam, bad text and duplicates | Mix in books, code and maths
 = Cleaning the data is one of the best kept secrets of the AI labs. Better text gives a better model of the same size.
 
 ## The cost
@@ -155,7 +155,7 @@ Chinchilla with 70 billion parameters and 1.4 trillion tokens beat much larger m
 goal Choose the right settings for facts and for poems.
 
 ## The model gives chances, not words
-After each step, the model has a list: "tea" 40%, "rain" 30%, "smell" 16% and so on. Something has to **pick** one. How it picks changes the character of the text completely.
+After each step, the model has a list: "tea" 38%, "rain" 28%, "smell" 15% and so on. Something has to **pick** one. How it picks changes the character of the text completely.
 
 ## Turn the knobs
 !w sampler
@@ -183,7 +183,7 @@ After each step, the model has a list: "tea" 40%, "rain" 30%, "smell" 16% and so
 
 ## Does temperature 0 always give the same answer?
 Almost. On real servers, tiny differences in rounding, or in how requests are grouped, can change a word now and then. And after one different word, the rest can go another way. So never build a system that breaks if one word changes.
-> Some newer models that think before answering ignore these settings or do not allow them. Look at the documentation of your model.
+> Many newer models, above all those that think before answering, ignore these settings or do not allow them. Then you steer only with the prompt. Look at the documentation of your model.
 
 ?tf Temperature 0 makes the model tell the truth. | no
 = It makes it predictable. A wrong fact stays wrong, only every time in the same way.
@@ -196,7 +196,7 @@ Almost. On real servers, tiny differences in rounding, or in how requests are gr
 
 !iv What is the difference between top-k and top-p sampling?
 Top-k keeps a fixed number of the most likely tokens. Top-p, or nucleus sampling, keeps the smallest set of tokens whose probabilities add up to p, so the number changes with the situation. If the model is sure, only one or two tokens remain, if it is unsure, many.
-Usually I tune temperature or top-p, not both at once. For extraction and code I use a temperature near zero, for creative text between 0.7 and 1.
+Usually I tune temperature or top-p, not both at once. If the model allows it, I use a temperature near zero for extraction and code, and between 0.7 and 1 for creative text. Many newer models do not let me change these settings, so there I steer with the prompt.
 
 !term Temperature = A setting that makes the choice of the next word safer (low) or wilder (high).
 !term Top-k sampling = Choose only from the k most likely tokens.
@@ -237,7 +237,7 @@ It is counted in tokens. Modern models have from a few thousand up to a million 
 - **Summarise**: replace old messages by a short summary.
 - **Search**: store everything outside and fetch only what fits the question. That is RAG, on the next line.
 
-?order A long chat is getting full. A good way | Keep the system instructions | Summarise the old messages | Keep the last few messages word for word | Add the new question
+?order A long chat is getting full. Build the new context from top to bottom | The system instructions | A short summary of the old messages | The last few messages, word for word | The new question
 = Put important facts, like an allergy, into the summary for sure.
 
 ?tf With a window of one million tokens you never need search again. | no
@@ -250,7 +250,7 @@ It is counted in tokens. Modern models have from a few thousand up to a million 
 - Cut, summarise or search.
 
 !iv What is a context window, and what is "lost in the middle"?
-It is the maximum number of tokens a model can process at once: system prompt, history, documents and the generated answer. What is not in there does not exist for the model.
+It is the maximum number of tokens a model can process at once: system prompt, history, documents and the generated answer. Apart from what it learned in training, the model knows only what is in there.
 "Lost in the middle" is the finding that models use information at the beginning and the end of a long context better than in the middle. So I put key instructions at the edges, keep the context short and relevant by using retrieval and summaries, and test with the real length.
 
 !term Context window = The amount of text, counted in tokens, that a model can see at once.
@@ -275,7 +275,7 @@ People write thousands of examples: a task, and a good answer. The model is trai
 - The model can now search the internet
 = Same size, same knowledge. It has learned how to **behave**.
 
-?order From base model to assistant | Take the base model | Collect tasks with good answers | Train a little more on them | Test on tasks it has never seen
+?order From base model to assistant | Collect tasks with good answers | Train the base model a little more on them | Test it on tasks it has never seen
 = Only a few thousand very good examples can be enough. Quality beats quantity.
 
 ## The chat format
@@ -363,7 +363,7 @@ The risks are reward hacking, flattery, and copying the taste of a small group o
 goal Name two simpler ways to teach good behaviour.
 
 ## Is there a shorter way?
-RLHF needs three models at the same time and is hard to keep stable. In 2023, researchers found a shortcut: **DPO**, direct preference optimisation. No reward model, no reinforcement learning.
+RLHF with PPO needs four models at the same time: the model itself, a frozen copy of it, the reward model, and one more that guesses how good the answer will be. That is heavy and hard to keep stable. In 2023, researchers found a shortcut: **DPO**, direct preference optimisation. No reward model, no reinforcement learning.
 
 ## DPO in one sentence
 Take pairs of answers, "this one was preferred, that one was not", and train the model **directly**: make the good one more likely and the bad one less likely, compared with before.
@@ -432,7 +432,7 @@ In 2022, people noticed: if you add "Let's think step by step", the model gets b
 **Reasoning models** go further. They are trained with reinforcement learning on tasks where the result can be checked: maths, code, puzzles. The model tries, and gets a reward only if the **result** is right. In this way it learns by itself to plan, to check, and to say "wait, that is wrong, let me try again".
 
 ?order How a reasoning model learns | It gets a problem with a known result | It writes a long chain of thoughts | A program checks the result | Right results make these thoughts more likely
-= Nobody shows it how to think. Good habits are simply rewarded.
+= Good habits are simply rewarded. Many labs also show the model some good examples of long thinking first.
 
 ## Ask many times
 !w vote
@@ -472,7 +472,7 @@ Reasoning models are trained for this, mostly with reinforcement learning on pro
 goal Explain why models invent things, and how to reduce it.
 
 ## The student who never leaves a blank
-In an exam, a wrong answer costs nothing, but an empty field gives zero points. So a clever student always writes **something**. Language models learned in a similar way: guess the next word, always. Saying "I do not know" was rarely rewarded. So they invent, in the same calm voice in which they tell the truth.
+In many exams, a wrong answer costs nothing, but an empty field gives zero points. So a clever student always writes **something**. Language models learned in a similar way: guess the next word, always. Saying "I do not know" was rarely rewarded. So they invent, in the same calm voice in which they tell the truth.
 This is called a **hallucination**.
 
 ?mc Why do language models hallucinate?
@@ -495,12 +495,12 @@ This is called a **hallucination**.
 !table Measure ; Effect | Give it the documents (RAG) ; strong | Allow "I do not know" ; strong and free | Ask for the source, then check it ; good | Let a tool calculate or search ; strong | Low temperature ; small
 !say Give the model the right documents, that helps a lot. Allow it to say "I do not know", that helps and costs nothing. Ask for sources, and check them. Let a tool do the calculating and searching. A low temperature helps only a little.
 
-?order Build a careful answer machine | Search the right documents | Tell the model to use only these | Ask for a source for each statement | Check by program that the source exists
+?order Build a careful answer machine | Search the right documents | Tell the model to use only these and to name its sources | The model writes its answer | Check by program that the sources exist
 = The last step is often forgotten. Models also invent sources.
 
 ## Two kinds
 - **Not faithful**: the document says 7 days, the answer says 14. You can test this automatically: compare answer and document.
-- **Not factual**: the answer has nothing to do with the real world. Harder to test.
+- **Not factual**: the answer does not match the real world, for example a wrong year. Harder to test.
 
 ?num You check 200 answers and 6 contain an invented fact. What is the hallucination rate, in percent? | 3 | 0 | 20 | 1 | %
 = 6 / 200. Measure it before and after each change, always on the same questions.
@@ -565,7 +565,7 @@ Rank 8 to 32 is common. Learning rate about 0.0001 to 0.0002. One to three epoch
 
 !recap
 - LoRA: freeze the big model, train two thin strips.
-- Less than one percent of the numbers.
+- Often only about one percent of the numbers, or less.
 - QLoRA: the frozen part in 4 bits. Fits on one card.
 - Always compare with a good prompt first.
 
@@ -657,9 +657,9 @@ Models with 1 to 10 billion parameters can do today what needed a giant a few ye
 = A good plan: start with a large model to see if it is possible. Then make it small and cheap.
 
 ## The numbers
-Small models are not a bit cheaper. They are often ten or twenty times cheaper, and several times faster.
+Small models are not just a little cheaper. They are often ten or twenty times cheaper, and several times faster.
 
-?num The large model costs 10 dollars for a million answers' worth of tokens, the small one 0.50. How many times cheaper is the small one? | 20 | 1 | 40 | 1 | times
+?num The large model costs 10 dollars for a million tokens, the small one 0.50. How many times cheaper is the small one? | 20 | 1 | 40 | 1 | times
 = 10 / 0.5. With millions of requests a day, this decides if a product can live.
 
 ## The limits
@@ -723,8 +723,8 @@ The router may send everything to its favourite. Then one expert learns a lot, a
 - Training must keep the work balanced.
 
 !iv What is a mixture-of-experts model, and what are the pros and cons?
-In each block, the feed-forward layer is replaced by several expert networks and a router. For every token the router picks the top one or two experts, sometimes a few more, so only a small part of the parameters is active.
-The advantage is more capacity for the same compute per token. The drawbacks: all experts must stay in memory, training can be unstable, the load must be balanced with an extra loss, and serving on several GPUs needs a lot of communication.
+In each block, the feed-forward layer is replaced by several expert networks and a router. For every token the router picks only a few experts, for example 2 of 8 in Mixtral or 8 of 256 in DeepSeek-V3. So only a small part of the parameters is active.
+The advantage is more capacity for the same compute per token. The drawbacks: all experts must stay in memory, training can be unstable, the load must be balanced, often with an extra loss, and serving on several GPUs needs a lot of communication.
 
 !term Mixture of experts = A model with many sub-networks, of which only a few are used for each token.
 !term Router (MoE) = The small network that chooses the experts for each token.
@@ -762,7 +762,7 @@ This is why you wait a moment, and then the text flows. The waiting time is call
 ## The price: memory
 The cache grows with each token, each layer and each user. For long chats with many users, it can need more memory than the model itself. That is why servers must limit the length and the number of users.
 
-?sort What makes the KV cache larger? | Larger: A longer chat; More users at the same time; More layers | No change: A higher temperature; A nicer prompt
+?sort What makes the KV cache larger? | Larger: A longer chat; More users at the same time; More layers | No change: A higher temperature; Another topic with the same number of tokens
 = Grouped-query attention makes it smaller. It comes at the next station.
 
 > Prompt caching: many providers keep the cache of your long, always equal beginning. The next request is faster and cheaper. So put the fixed part of your prompt first, and the changing part last.
@@ -849,12 +849,12 @@ goal Know the usual tests and why you still need your own.
 For a spam filter, you count the mistakes. But how do you measure a poem, a summary or advice? There is no single right answer. So people use several kinds of tests.
 
 ## Three kinds
-- **Exams**: thousands of questions with known answers. MMLU (general knowledge), GSM8K (school maths), HumanEval and SWE-bench (programming).
-- **Duels**: people see two answers without names and choose the better one. From many duels comes a ranking, as in chess.
+- **Exams**: hundreds or thousands of questions with known answers. MMLU (general knowledge), GSM8K (school maths), HumanEval and SWE-bench (programming).
+- **Duels**: people see two answers without names and choose the better one. From many duels comes a ranking, as in chess. The best known one is called Arena.
 - **Judges**: a strong model reads the answer and gives points by clear rules.
 
 ?match Which test measures what? | MMLU = Knowledge from many subjects | HumanEval = Small programming tasks | SWE-bench = Repairing real software | Arena = Which answer do people prefer?
-= You will find these names in every announcement of a new model.
+= You will meet these names in many papers and articles. Strong models have almost solved the old tests, so new and harder ones keep coming.
 
 ## Why you should not trust the tables
 - **Leaked questions**: the exam questions are on the internet, and the model has read them. That is called **contamination**.
@@ -908,8 +908,8 @@ goal Explain how a picture gets into a language model.
 You read a menu, see a photo of the dish, and hear the waiter. A **multimodal** model works with several kinds of input: text, pictures, sound, sometimes video.
 
 ## Everything becomes tokens
-A language model only knows vectors. So we turn the picture into vectors too. You know the parts already: a vision transformer cuts the photo into patches and makes a vector for each. A small **adapter** translates them into the language of the LLM. From then on, the picture is simply a few hundred extra "words" at the start of the text.
-!flow Photo > Vision transformer > Adapter > a few hundred vectors > LLM together with your question
+A language model only knows vectors. So we turn the picture into vectors too. You know the parts already: a vision transformer cuts the photo into patches and makes a vector for each. A small **adapter** translates them into the language of the LLM. From then on, the picture is simply a few hundred to a few thousand extra "words" at the start of the text.
+!flow Photo > Vision transformer > Adapter > many vectors > LLM together with your question
 
 ?mc How does a photo get into a language model?
 + It is turned into vectors that stand next to the word vectors
@@ -984,7 +984,7 @@ There will always be a newer model. If you chase each one, you never finish anyt
 ## Do not marry a model
 Put one small layer of your own code between your app and the model. Then you can change the model in an afternoon. Keep your tests: they tell you in minutes if the new one is better.
 
-?mc A new model appears, and the news say it is the best ever. What do you do?
+?mc A new model appears, and the news says it is the best ever. What do you do?
 + Run your own tests and compare quality, price and speed
 - Switch at once, before the others do
 - Ignore it for a year

@@ -168,7 +168,7 @@ For each flat: the guess minus the truth is the error. Square it. Take the avera
 
 !iv Why do we use squared error and not simply the average error?
 With the plain average, positive and negative errors cancel out, so a terrible model could get zero. Squaring makes them positive, punishes large errors more, and gives a smooth function with one minimum for linear regression.
-If the data has many outliers, I would use the absolute error or the Huber loss, because squares let a few extreme points decide everything.
+If the data has many outliers, I would use the absolute error, because squares let a few extreme points decide everything. A mix of both is the Huber loss: it squares small errors, but big ones count only in proportion.
 
 !term Loss = One number that says how wrong a model is. Training makes it smaller.
 !term Mean squared error = The average of the squared differences between guess and truth.
@@ -176,7 +176,7 @@ If the data has many outliers, I would use the absolute error or the Huber loss,
 
 
 # gradient-descent | Gradient descent: rolling downhill
-goal Explain the algorithm that trains almost every model.
+goal Explain the algorithm that trains neural networks and many other models.
 
 ## A foggy mountain
 You stand on a mountain in thick fog and want to reach the valley. You cannot see it. But you feel the ground under your feet. So you take a small step in the direction that goes down. Then you feel again. Step by step you arrive.
@@ -250,7 +250,7 @@ The **learning rate** is the most important setting of all. Look at three runs w
 !say Imagine three curves of the loss. With a rate that is too small, the loss creeps down slowly. With a good rate, it falls quickly and then becomes flat. With a rate that is too big, it jumps up and down and gets worse.
 Common starting values: 0.1 for simple models, 0.001 for neural networks, even smaller for fine-tuning an LLM.
 
-?match What do you see, what do you do? | Loss explodes = Learning rate down | Loss falls very slowly = Learning rate up | Loss falls, then is flat = Fine, or lower the rate now | Loss is "nan" = Far too high, or broken data
+?match What do you see, what do you do? | Loss explodes = Learning rate down | Loss falls very slowly = Learning rate up | Loss falls, then is flat = Fine, or lower the rate now | Loss is "nan" from the very first step = Look for broken data or a bug
 = Try 0.1, 0.01, 0.001, 0.0001. Factor 10 first, fine tuning later.
 
 ## How many examples per step?
@@ -343,7 +343,7 @@ For more than two classes, **softmax** takes the place of the sigmoid. You meet 
 
 !iv Why can we not use linear regression for a yes or no question?
 Linear regression can give values below 0 or above 1, which make no sense as a probability, and far away points pull the line so that the decision border moves.
-Logistic regression sends the weighted sum through a sigmoid, so the output is always between 0 and 1. It is trained with cross-entropy. The weights can be read as a change in log-odds, which makes it popular in banks and medicine, where you have to explain decisions.
+Logistic regression sends the weighted sum through a sigmoid, so the output is always between 0 and 1. It is trained with cross-entropy. Each weight can be explained: if the feature grows by one, the log-odds grow by this weight. Log-odds are the logarithm of p / (1 − p). That makes it popular in banks and medicine, where you have to explain decisions.
 
 !term Logistic regression = A simple classifier: weighted sum of the inputs, pushed through a sigmoid to get a probability.
 !term Sigmoid = An S-shaped function that turns any number into something between 0 and 1.
@@ -550,7 +550,7 @@ Ask: what is worse, a miss or a false alarm?
 !formula F1 = 2 × P × R / (P + R)
 !say F one is two times precision times recall, divided by precision plus recall.
 
-?mc A model marks every single person as ill. What are its scores?
+?mc Only a few people are ill. A model marks every single person as ill. What are its scores?
 + Recall 100%, precision very low
 - Precision 100%, recall very low
 - Both 100%
@@ -608,7 +608,7 @@ Then draw **precision against recall**. The area under that curve is called PR-A
 ## Choose the line at the end
 AUC compares models. In the product you still need one threshold. Choose it with the costs: what does a miss cost, what does a false alarm cost?
 
-?order From models to a decision | Train a few models | Compare them with AUC | Ask what each kind of error costs | Choose the threshold on validation data
+?order From models to a decision | Train a few models | Compare them with AUC | Take the best model | Choose its threshold on validation data, by the cost of each error
 = The threshold is a business decision, not a maths constant. 0.5 is only a habit.
 
 ?tf If you change the threshold, the AUC of the model changes too. | no
@@ -679,7 +679,7 @@ A number alone says nothing. Is an MAE of 5 minutes good? Compare it with someth
 - Always compare with a simple baseline.
 
 !iv When would you choose MAE over RMSE?
-If all errors cost in proportion to their size, or if there are outliers that I do not want to dominate, I use MAE. It has the same unit as the target and is easy to explain.
+If all errors cost in proportion to their size, or if there are outliers that I do not want to dominate, I use MAE. It is also easy to explain: it is simply the average miss.
 If large errors are much worse than small ones, for example in energy planning, I use RMSE, because squaring punishes them. I always report a baseline next to it, and I look at the errors for each group, not only at the average.
 
 !term MAE = Mean absolute error: how far off the predictions are on average.

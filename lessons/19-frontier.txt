@@ -21,11 +21,11 @@ How do you find out what kind of person someone is? Look at their friends. A **g
 - Nodes without any friends are deleted from the graph
 = Two layers: friends of friends. Three layers: one step further.
 
-?num In a chain A – B – C – D, news start at A. How many rounds until D has heard something? | 3 | 1 | 6 | 1 | rounds
+?num In a chain A – B – C – D, some news starts at A. How many rounds until D has heard something? | 3 | 1 | 6 | 1 | rounds
 = One edge in each round.
 
 ## Not too deep
-With an image network, more layers were better. Here, after five or six rounds, everybody has mixed with everybody, and all vectors look the same. This is called **over-smoothing**. So GNNs usually have only two to four layers.
+With an image network, more layers were better. Here, each round mixes everybody a bit more with everybody. After many rounds, all vectors look almost the same. This is called **over-smoothing**. So GNNs usually have only two to four layers.
 
 ?sort What do you predict? | For a single node: Is this account a fraudster?; Which topic is this paper about? | For an edge: Will these two become friends?; Will this person buy that product?
 = For whole graphs too: is this molecule poisonous?
@@ -33,7 +33,7 @@ With an image network, more layers were better. Here, after five or six rounds, 
 ## Where they are used
 Arrival times in map apps, new medicines, groups of fraudsters, recommendations. And: a transformer is, in a way, a GNN in which every word is a friend of every other word.
 
-?order Find fraud rings with a GNN | Make accounts to nodes and shared phones to edges | Give each node some features | Let two or three rounds of messages run | Predict for each account: suspicious or not
+?order Find fraud rings with a GNN | Turn accounts into nodes and shared phones into edges | Give each node some features | Let two or three rounds of messages run | Predict for each account: suspicious or not
 = One account alone looks harmless. Forty accounts with the same phone do not.
 
 ?tf The more layers a graph network has, the better it gets. | no
@@ -102,7 +102,7 @@ Some researchers let a model write **all** words at once: first noise, then clea
 - Judge new ideas calmly, by fair tests.
 
 !iv What are state space models, and how do they compare with transformers?
-They process a sequence with a hidden state that is updated linearly at each step, so the cost is linear in length, and memory during generation is constant. Mamba adds selective updates that depend on the input, and an algorithm that runs well on GPUs.
+They process a sequence with a hidden state of fixed size. Each token needs one update, so the cost grows linearly with the length, and memory during generation is constant. The update itself is a linear formula, and that is why training can run in parallel. Mamba adds selective updates that depend on the input, and an algorithm that runs well on GPUs.
 Transformers have quadratic attention and a growing KV cache, but they can look up any earlier token exactly, and they have a mature ecosystem. SSMs are attractive for very long sequences like audio or genomes. In practice, hybrid models with a few attention layers are a good compromise. I would compare them at equal compute on my own task.
 
 !term State space model = A model that reads step by step and carries a memory of fixed size.
@@ -157,7 +157,7 @@ Does a chatbot already have a world model? Researchers argue about it. Some, lik
 
 !iv What is self-supervised learning, and why was it so important?
 The model creates its own task from raw data, such as predicting the next token or a masked patch, or matching two views of the same image. So it can use huge amounts of unlabelled data and learns general representations.
-Afterwards, a small labelled dataset is enough to fine-tune it for a task. That changed the field: GPT, BERT, wav2vec, CLIP and DINO all work like this. In a company, it means: start from a pretrained model, and spend the labelling budget on evaluation and the last bit of fine-tuning.
+Afterwards, a small labelled dataset is enough to fine-tune it for a task. That changed the field: GPT, BERT, wav2vec and DINO all work like this. CLIP is a close relative: it learns from captions that people had already written on the web. In a company, it means: start from a pretrained model, and spend the labelling budget on evaluation and the last bit of fine-tuning.
 
 !term Masked autoencoder = A model that learns by filling in the covered parts of pictures.
 !term Pretext task = A made-up exercise, like guessing a hidden part, that teaches a model about the world.
@@ -197,7 +197,7 @@ Many times per second. And each action changes what it sees next.
 = Almost half a year, day and night, in one hour.
 
 ## Self-driving cars
-Cameras and sensors, a map in the head, a forecast of what the others will do, a plan. The normal day is solved. Hard are the rare cases: a cow on the motorway, a child in a dinosaur costume. This is the **long tail**.
+Cameras and sensors, a map in the head, a forecast of what the others will do, a plan. In some cities, cars already manage a normal day without a driver. Hard are the rare cases: a cow on the motorway, a child in a dinosaur costume. This is the **long tail**.
 
 ?order What a self-driving car does | Look with cameras and sensors | Recognise people, cars and signs | Predict where they will go | Plan a safe path | Steer and brake
 = Perception, prediction, planning, control.
@@ -268,8 +268,8 @@ The best way: an **experiment** with chance, the A/B test. If that is not possib
 - Uplift: act where your action changes something.
 
 !iv How do you estimate the effect of a campaign if you cannot run an A/B test?
-I draw a causal graph and list the confounders. If I have a comparison group with a similar trend, I use difference in differences. If people were treated above a threshold, regression discontinuity. Otherwise I balance the groups with propensity scores or regression on the confounders that I can measure.
-I check the assumptions, for example parallel trends before the campaign, run placebo tests, and report the uncertainty. Unmeasured confounders remain a risk, and I say so. For the next time, I suggest holding back a small random control group.
+I draw a causal graph and list the confounders. If I have a comparison group with a similar trend, I use difference in differences. If a fixed limit decided who got the campaign, I compare people just above and just below it. This is called regression discontinuity. Otherwise I compare people who are alike. For this I use a propensity score, the chance that such a person got the campaign, or a regression with the confounders that I can measure.
+I check the assumptions, for example parallel trends before the campaign, run placebo tests, which means that I look for an effect where there cannot be one, and report the uncertainty. Unmeasured confounders remain a risk, and I say so. For the next time, I suggest holding back a small random control group.
 
 !term Confounder = A hidden third thing that causes both others.
 !term Uplift modelling = Predicting whose behaviour will change because of an action.
@@ -293,7 +293,7 @@ Proteins are the machines of life. Each one is a long chain of small parts that 
 - The proteins change their parts each morning
 = Even our ten beads can fold in more than two thousand different ways. A real protein has hundreds of parts.
 
-?num A chain of 6 beads: the last 4 can each go in 3 directions. How many ways are that at most? 3 × 3 × 3 × 3 = … | 81 | 0 | 200 | 1 | ways
+?num A chain of 6 beads: the last 4 can each go in 3 directions. How many ways is that at most? 3 × 3 × 3 × 3 = … | 81 | 0 | 200 | 1 | ways
 = With 100 beads, it would be a number with 47 digits.
 
 ## Why did it work here?
@@ -364,10 +364,10 @@ After each paper, answer these in one sentence each:
 = "Limitations" is one of the most useful chapters.
 
 ## Where to find them
-**arXiv** is the free library for new papers. But careful: nobody has checked them yet. Conferences like NeurIPS, ICML, ICLR and ACL have checked theirs. In the beginning, a good blog post about the paper helps more than the paper.
+**arXiv** is the free library for new papers. But careful: many of them have not been checked by other experts yet. Conferences like NeurIPS, ICML, ICLR and ACL have checked theirs. In the beginning, a good blog post about the paper helps more than the paper.
 
 ## One paper a week
-Choose one topic, not ten. Write half a page about each paper. After half a year, you have 25 pages that hardly anyone else has. And in the interview you can say: "I recently read …". That makes an impression.
+Choose one topic, not ten. Write half a page about each paper. After a year, you have about 25 pages that hardly anyone else has. And in the interview you can say: "I recently read …". That makes an impression.
 
 ?num One paper a week, 45 minutes each. How many hours in 20 weeks? | 15 | 0 | 40 | 1 | hours
 = Two working days. For a real advantage, that is cheap.

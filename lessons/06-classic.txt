@@ -123,7 +123,7 @@ You know the game: think of an animal, and I ask yes or no questions. "Can it fl
 = "Pure" means: mostly one class on each side.
 
 ## How pure is a group?
-A common measure is **Gini impurity**. Take two points by chance. How likely do they belong to different classes?
+A common measure is **Gini impurity**. Take two points by chance. How likely is it that they belong to different classes?
 !formula Gini = 1 − (share of class A)² − (share of class B)²
 !say Gini is one minus the share of class A squared, minus the share of class B squared. If all points have one class, it is zero. If it is half and half, it is zero point five, the worst case for two classes.
 
@@ -225,7 +225,7 @@ A random forest asks many experts at the same time. **Boosting** works one after
 
 ## Watch it work
 !w boost
-!say On the screen are dots that make a wave. We start with the average, a flat line. Orange lines show what is still wrong. Each new tree makes one small step in the right place. After twenty steps, the curve follows the wave. After sixty, it starts to copy the noise.
+!say On the screen are dots that make a wave. We start with the average, a flat line. Orange lines show what is still wrong. Each new tree makes one small step in the right place. After twenty steps, the curve follows the wave. From about thirty on, it also starts to copy the noise.
 
 ?order How gradient boosting learns | Start with the average | Calculate what is still wrong | Train a small tree on these errors | Add a part of its answer to the total
 = Then go back to the second step. "Gradient" is in the name because the errors are the slope of the loss.
@@ -254,7 +254,7 @@ They handle missing values, need no scaling, and are still very hard to beat on 
 - A large language model
 - A convolutional network
 - k-means
-= After a simple baseline, like logistic regression. Neural networks rarely win here.
+= After a simple baseline, like logistic regression. Newer neural networks can keep up on tables, but they usually need more time and work.
 
 !recap
 - Boosting: small trees, one after the other, each repairs the rest of the error.
@@ -292,12 +292,12 @@ Only the points at the edge of the street decide where it goes. They are called 
 = A line that just squeezes by one house fails with the next small surprise.
 
 ## When a house stands on the street
-Real data overlaps. So we allow some points to be on the street or on the wrong side, but for a price. The setting **C** is this price.
+Real data overlaps. So we allow some points to be on the street or on the wrong side, but for a price. These points are support vectors too. The setting **C** is this price.
 - Small C: relaxed, wide street, a few mistakes are fine.
 - Large C: strict, narrow street, can overfit.
 
 ## The kernel trick
-Blue dots in the middle, orange dots all around. No straight line can separate them. Now imagine that you lift the middle dots up, like pulling a cloth from below. Suddenly a flat sheet fits between them. A **kernel** does that without really calculating the new dimension. It only calculates how similar two points are.
+Blue dots in the middle, orange dots all around. No straight line can separate them. Now imagine that you lift the middle dots up, like pushing a cloth up from below. Suddenly a flat sheet fits between them. A **kernel** does that without really calculating the new dimension. It only calculates how similar two points are.
 
 ?match What does it mean? | Margin = The width of the street | Support vectors = Points at the edge of the street | C = Price for mistakes | Kernel = Makes curved borders possible
 = The most used kernel is called RBF. It measures how close two points are.
@@ -316,10 +316,10 @@ In the 1990s and 2000s SVMs were the stars. Today boosting wins on tables and ne
 
 !iv Explain the kernel trick simply.
 Some data cannot be separated by a straight line. If we map it into a space with more dimensions, a flat border can separate it. Calculating this mapping would be expensive.
-But the SVM only needs dot products between pairs of points. A kernel function gives the dot product in the bigger space directly from the original points. So we get a curved border at the cost of a simple calculation. RBF is the usual choice, and I would tune C and gamma with cross-validation.
+But the SVM only needs dot products between pairs of points. A kernel function gives the dot product in the bigger space directly from the original points. So we get a curved border at the cost of a simple calculation. RBF is the usual choice. Its setting gamma says how far the influence of one point reaches. With a large gamma only very near points count, and the model can overfit. I would tune C and gamma with cross-validation.
 
 !term Support vector machine = A classifier that looks for the border with the widest free space on both sides.
-!term Support vector = A training point at the edge of the margin. Only these points decide where the border is.
+!term Support vector = A training point at the edge of the margin, inside it or on the wrong side. Only these points decide where the border is.
 !term Kernel = A function that measures how similar two points are and makes curved borders possible.
 
 
@@ -480,7 +480,7 @@ The first **principal component** is the direction with the most spread. The sec
 - The new columns are mixes and hard to explain.
 
 !iv What does PCA do, and when would you not use it?
-It finds new axes, each at a right angle to the others, ordered by how much variance of the data they capture. Technically they are the eigenvectors of the covariance matrix. Keeping the first few gives a smaller dataset with most of the information.
+It finds new axes, each at a right angle to the others, ordered by how much variance of the data they capture. Technically they are the eigenvectors of the covariance matrix. This matrix says how much each pair of columns varies together. Its eigenvectors are the directions that it only stretches and does not turn. Keeping the first few gives a smaller dataset with most of the information.
 I would not use it if I have to explain the features, if the structure is strongly non-linear, or before tree-based models, which rarely benefit. I always standardise first and fit the PCA on the training data only.
 
 !term PCA = Principal component analysis: turns many columns into a few new ones that keep most of the spread.
@@ -644,7 +644,7 @@ Put all users in rows and all films in columns. Most cells are empty, because no
 
 !iv How do you solve the cold start problem?
 For a new user I show popular items, by region or by time of day, ask for a few favourites when they sign up, and use the first clicks quickly. For a new item I use its content: text, image, category. From these I can calculate a vector that places it near similar items.
-I also keep a small share of the traffic for exploration, for example with a bandit, so that new items get a fair chance to collect feedback.
+I also keep a small share of the traffic for trying new things, so that new items get a fair chance to collect feedback. Methods that do this in a clever way are called bandits.
 
 !term Collaborative filtering = Recommending what people with similar taste liked.
 !term Cold start = The problem that you know nothing about a new user or a new product.
@@ -723,8 +723,8 @@ A hammer is not better than a spoon. It depends on what you want to do. There is
 ## Always start simple
 A simple model takes an hour. It tells you if there is any signal in the data, and gives you a number to beat. Often it is already good enough.
 
-?order A good way to work | Predict with a simple rule, like the average | Try a simple model | Look at the errors | Improve the data and the features | Try a stronger model
-= Many beginners start with the last step and lose two weeks.
+?order A good way to work | Predict with a simple rule, like the average | Try a simple model | Look at its errors | Improve what the errors point to: data, features or model
+= Many beginners start with a complicated model and lose two weeks.
 
 ## More than the score
 - **Speed**: must it answer in 10 milliseconds?
