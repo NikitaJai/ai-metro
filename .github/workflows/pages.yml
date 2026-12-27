@@ -1,0 +1,43 @@
+name: Put the app online
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "tools/get_pyodide.py", ".github/workflows/pages.yml"]
+  workflow_run:
+    workflows: ["Make the voice"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  online:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Python for the browser, with checked fingerprints
+        run: python3 tools/get_pyodide.py site/py
+      - name: Recorded lessons (kept in the release called voice)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site/audio
+          if gh release download voice -R "$GITHUB_REPOSITORY" -p voice.tar -p index.json -D /tmp/voice; then
+            tar -xf /tmp/voice/voice.tar -C site/audio && cp /tmp/voice/index.json site/audio/index.json
+          else
+            echo '{}' > site/audio/index.json
+          fi
+          ls site/audio | wc -l; du -sh site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

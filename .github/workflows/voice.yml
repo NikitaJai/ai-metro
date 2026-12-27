@@ -1,0 +1,81 @@
+name: Make the voice
+# Records the lessons with Kokoro-82M (Apache-2.0) on GitHub's computers. Only lessons whose words have changed are recorded again.
+on:
+  push:
+    branches: [main]
+    paths: ["tools/voice-plan.json", "tools/voice.py", ".github/workflows/voice.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: voice
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      parts: ${{ steps.plan.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download voice -R "$GITHUB_REPOSITORY" -p index.json -O old.json || echo '{}' > old.json
+          python3 tools/voice.py plan old.json 12 | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with: {name: old-index, path: old.json, retention-days: 2}
+  record:
+    needs: plan
+    if: needs.plan.outputs.shards != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v8
+        with: {name: old-index}
+      - name: Install the voice model and a listener
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng > /dev/null
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "kokoro==0.9.4" soundfile "faster-whisper>=1.1,<2"
+      - name: Record
+        run: python tools/voice.py make old.json ${{ needs.plan.outputs.parts }} ${{ matrix.part }} out
+      - name: Listen back
+        continue-on-error: true
+        run: python tools/voice.py check out | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: if [ -f out/check.txt ]; then mv out/check.txt "out/check-${{ matrix.part }}.txt"; fi
+      - uses: actions/upload-artifact@v7
+        with: {name: "part-${{ matrix.part }}", path: out, retention-days: 5}
+  keep:
+    needs: record
+    if: always() && needs.record.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {pattern: "part-*", path: new, merge-multiple: true}
+      - name: Join everything and keep it in the release called voice
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p all old
+          gh release download voice -R "$GITHUB_REPOSITORY" -p voice.tar -p index.json -D old && tar -xf old/voice.tar -C all && cp old/index.json index.json || echo "first recording"
+          cat new/check-*.txt > check.txt || true; rm -f new/check-*.txt
+          cp new/* all/
+          python3 tools/voice.py collect all index.json | tee -a "$GITHUB_STEP_SUMMARY"
+          tar -cf voice.tar -C all .
+          gh release view voice -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create voice -R "$GITHUB_REPOSITORY" --title "Recorded lessons" --notes "Made by the workflow with Kokoro-82M. The app takes them from here."
+          gh release upload voice voice.tar index.json check.txt -R "$GITHUB_REPOSITORY" --clobber

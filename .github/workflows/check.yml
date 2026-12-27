@@ -1,0 +1,26 @@
+name: Check the lessons
+# Runs every code example and every exercise, also those that need pandas, scikit-learn, PyTorch or FastAPI.
+on:
+  push:
+    branches: [main]
+    paths: ["lessons/**", "tools/**", ".github/workflows/check.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy pandas scikit-learn fastapi pydantic httpx joblib
+      - run: python tools/build.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python tools/extra_lab.py --test | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python tools/check_code.py | tee -a "$GITHUB_STEP_SUMMARY"
