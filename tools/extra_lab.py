@@ -70,7 +70,7 @@ def average(numbers):
     return sum(numbers) / len(numbers)
 
 print(average([4, 8]))
-""", "Empty lists are the most common reason why programs crash at night.")
+""", "Empty lists are a common reason why programs crash.")
 ex("count-words", "Count the words", """
 Write `count_words(text)`. It returns a dictionary: each word in small letters and how often it appears.
 Example: `count_words("Chai chai coffee")` gives `{"chai": 2, "coffee": 1}`.
@@ -201,7 +201,7 @@ def two_sum(numbers, target):
     return None
 
 print(two_sum([8, 3, 11, 7], 10))
-""", "From n² to n with one dictionary. This idea solves about a third of all interview tasks.")
+""", "From n² to n with one dictionary. This idea helps in many interview tasks.")
 ex("brackets", "Are the brackets right?", """
 `"([])"` is fine, `"([)]"` is not. Write `balanced(text)` that returns `True` or `False`. Ignore all other characters.
 """, """
@@ -659,7 +659,7 @@ X = np.array([[0.0, 0.0], [0.0, 2.0], [10.0, 10.0], [10.0, 12.0]])
 print(kmeans_step(X, np.array([[1.0, 1.0], [9.0, 9.0]])))
 """, "Repeat this step until nothing moves any more, and you have k-means.")
 ex("ml-xent", "Cross-entropy", """
-`P` holds the predicted chances (one row for each example), `y` the right classes. Return the average of minus the log of the chance for the right class.
+`P` holds the predicted chances (one row for each example), `y` the right classes. Return the average of minus the log of the chance for the right class. If the model gave the right class a chance of 0, the result must be a big number, but not infinite.
 """, """
 import numpy as np
 
@@ -708,7 +708,7 @@ Q = np.array([[1.0, 0.0]])
 K = np.array([[1.0, 0.0], [0.0, 1.0]])
 V = np.array([[10.0], [20.0]])
 print(attention(Q, K, V))
-""", "Five lines, and the heart of every large language model.")
+""", "Five lines, and the heart of almost every large language model.")
 
 # ------------------------------------------------------------------ LLM apps
 group("llm", "Building blocks of LLM apps", "The code behind RAG, agents and evals", need=["numpy"])
@@ -764,7 +764,7 @@ def rrf(lists):
 
 print(rrf([["b", "a", "c"], ["c", "b", "d"]]))
 """, [["b wins", "rrf([['b', 'a', 'c'], ['c', 'b', 'd']])[0] == 'b'"], ["All documents appear once", "sorted(rrf([['b', 'a', 'c'], ['c', 'b', 'd']])) == ['a', 'b', 'c', 'd']"], ["One list stays as it is", "rrf([['x', 'y']]) == ['x', 'y']"]],
-   "Use a dictionary for the sums and `enumerate(liste, start=1)` for the places.", """
+   "Use a dictionary for the sums and `enumerate(one_list, start=1)` for the places.", """
 def rrf(lists):
     score = {}
     for l in lists:

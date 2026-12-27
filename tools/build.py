@@ -79,8 +79,12 @@ def kv(items, where, sep="="):
         if sep not in it:
             err(where, f"expected '{sep}' in '{it}'")
             continue
-        a, b = it.split(sep, 1)
-        out.append([a.strip(), b.strip()])
+        # a "=" inside `code` does not count
+        at = next((m.start() for m in re.finditer(re.escape(sep), it) if it[:m.start()].count("`") % 2 == 0), None)
+        if at is None:
+            err(where, f"expected '{sep}' outside of code in '{it}'")
+            continue
+        out.append([it[:at].strip(), it[at + len(sep):].strip()])
     return out
 
 
@@ -148,6 +152,9 @@ def exercise(kind, arg, where):
         if len(p) < 5: err(where, "?num needs question | answer | min | max | step | unit"); return e
         e.update(q=p[0], a=float(p[1]), min=float(p[2]), max=float(p[3]), step=float(p[4]), u=p[5] if len(p) > 5 else "")
         if not e["min"] <= e["a"] <= e["max"]: err(where, f"?num answer outside range: {arg[:50]}")
+        k = (e["a"] - e["min"]) / e["step"]
+        if abs(k - round(k)) > 1e-6: err(where, f"?num: the slider cannot reach the answer: {arg[:50]}")
+        if (e["max"] - e["min"]) / e["step"] > 2000: err(where, f"?num: more than 2000 steps: {arg[:50]}")
     elif kind == "sort":
         p = parts(arg); e["q"] = p[0]; e["b"] = []; e["i"] = []
         for n, side in enumerate(p[1:]):
@@ -306,8 +313,17 @@ def units(les):
     return out
 
 
+def odd_marks(x, where):
+    """a ` without its partner means that a line was cut in the wrong place"""
+    if isinstance(x, str):
+        if x.count("`") % 2: err(where, f"odd number of `: {x[:70]}")
+    elif isinstance(x, list): [odd_marks(v, where) for v in x]
+    elif isinstance(x, dict) and x.get("k") != "code": [odd_marks(v, where) for k, v in x.items() if k not in ("code", "at")]
+
+
 def check(line, les, widgets):
     w = f"{les['at']} {les['id']}"
+    odd_marks(les["cards"], w); odd_marks(les["terms"], w)
     if not re.fullmatch(r"[a-z0-9-]+", les["id"]): err(w, "the slug may only hold a-z, 0-9 and -")
     if not les["goal"]: err(w, "no goal")
     ex = [c["x"] for c in les["cards"] if "x" in c]

@@ -5,7 +5,12 @@ const AUDIO = 'aimetro-audio', PY = 'aimetro-py-0.29.0', MISC = 'aimetro-misc';
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(APP);
-  await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));
+  // the version in the address makes sure that nothing old comes from a copy on the way
+  await Promise.all(FILES.map(async f => {
+    const r = await fetch(new Request(`${f}?v=${APP.slice(12)}`, { cache: 'reload' }));
+    if (!r.ok) throw new Error(`${f}: ${r.status}`);
+    await c.put(f, r);
+  }));
   await self.skipWaiting();
 })()));
 

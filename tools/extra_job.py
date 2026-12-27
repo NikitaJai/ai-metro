@@ -22,7 +22,7 @@ ROLES = [
 PROJECTS = [
     dict(id="rag", t="Ask my documents", s="A search assistant that answers from your own texts", time="3 to 4 weekends",
          what="Take 50 to 300 documents about something that you know well: rules of a housing society, manuals of machines, recipes of a family, the timetable rules of a railway. People ask questions, your app answers and shows the **source**.",
-         shows="RAG, embeddings, evaluation, a small backend. This is the most asked skill for AI engineers.",
+         shows="RAG, embeddings, evaluation, a small backend. This is one of the most asked skills for AI engineers.",
          tools="Python, an embedding model, a vector store such as pgvector, Chroma or FAISS, an LLM API or a small open model, FastAPI",
          data="Your own texts, or public ones: government pages, manuals, Wikipedia. No private data of other people.",
          steps=["Collect the documents and write down **who** has which question", "Write **60 test questions** with the right answer and the right source, before you build anything", "Simplest version: cut into pieces, embed, take the best 5, answer with source", "Measure two things: is the right piece among the 5, and is the answer right?", "Improve one thing at a time: chunk size, keyword search in addition, a reranker. Write each result in a table", "Teach it to say \"I do not know\", and test that with 15 questions that have no answer", "Put it online with FastAPI and a simple page, with a limit for costs", "README with a picture, the table and three honest weak points"],
@@ -127,12 +127,12 @@ loss_fn = nn.CrossEntropyLoss()''',
          shows="MLOps from end to end. Few applicants can show this.",
          tools="Git, GitHub Actions, Docker, MLflow, FastAPI, a small dashboard",
          data="Any small table. Change it on purpose to imitate drift.",
-         steps=["Training as **one** command with a settings file", "Check the data before training: columns, ranges, share of missing values", "Save every experiment with settings, data version and result", "Tests run with every push. If the new model is worse than the old one, the release stops", "API in Docker with a health check and logs of the inputs", "A report each night: have the inputs changed?", "Imitate drift: shift the prices by 20%, and show that the alarm comes", "Practise going back to the old version, and measure how long it takes"],
+         steps=["Training as **one** command with a settings file", "Check the data before training: columns, ranges, share of missing values", "Save every experiment with settings, data version and result", "Tests run with every push. If the new model is worse than the old one, the release stops", "API in Docker with a health check and logs of the inputs", "A report each night: have the inputs changed?", "Imitate drift: raise one input by 20%, for example the kilometres, and show that the alarm comes", "Practise going back to the old version, and measure how long it takes"],
          code='''# A gate for the release: only a better model may go live
 import json, sys
 
 def gate(new, old, min_gain=0.0, max_latency_ms=100):
-    if new["mae"] > old["mae"] - min_gain:
+    if new["mae"] >= old["mae"] - min_gain:
         return False, f"not better: {new['mae']} against {old['mae']}"
     if new["p95_ms"] > max_latency_ms:
         return False, f"too slow: {new['p95_ms']} ms"
@@ -286,7 +286,7 @@ If you test 20 things without any effect at the 5% level, you will find about on
 Avoid it: write down the question and the metric in advance, correct for the number of tests, for example with Bonferroni, and repeat the interesting finding with new data.
 ? When do you use a t-test, and when something else?
 A **t-test** compares averages of two groups. With large samples it also works when the data are not a perfect bell curve.
-For shares, such as click or no click, use a test for proportions. For more than two groups, use ANOVA. If there are strong outliers or very few data, use a test based on ranks, or the **bootstrap**: draw from your own data again and again, and look at how much the result varies.
+For shares, such as click or no click, use a test for proportions. For more than two groups, use ANOVA. If there are strong outliers, use a test based on ranks, or the **bootstrap**: draw from your own data again and again, and look at how much the result varies. With very few data, the bootstrap is not reliable: it looks more certain than it is. There, the t-test is better if the data look roughly like a bell curve.
 ? Explain the bootstrap.
 You have only one sample. So you imitate many: draw at random **with putting back** from your own data until you have as many as before, calculate your number, and repeat this 1,000 times or more.
 The spread of these 1,000 numbers shows how uncertain your result is. It works for almost everything, also for the median or an F1 score, for which there is no simple formula.
@@ -328,9 +328,9 @@ First check where the time goes: often the GPU waits for the data. More loading 
 Then: mixed precision, a smaller sample for the first experiments, early stopping, a pre-trained model instead of starting from zero. More GPUs come last, because they are the most expensive.
 ? How much data do you need?
 There is no fixed number. Draw a **learning curve**: train with 10%, 30%, 100% of the data and look at the validation. If the curve still rises, more data help. If it is flat, you need better features or a different model.
-As a feeling: for a table with 20 features, a few thousand rows are a good start. With a pre-trained image model, 100 photos for each class are often enough.
+As a rough guide: for a table with 20 features, a few thousand rows are a good start. With a pre-trained image model, 100 photos for each class are often enough.
 ? How do you explain your model's result to someone without a technical background?
-Start with what it means for them, not with the method: "Of 100 customers whom we call, 30 would have left. Today, it is 8."
+Start with what it means for them, not with the method: "When we call 100 customers from the new list, about 30 of them really wanted to leave. With the old list, it was only 8."
 Then say honestly how often it is wrong and what happens in that case. One picture, no formula. And ask at the end: "What would you decide with this?"
 """)
 
@@ -463,7 +463,7 @@ The storing and the booking must happen in one transaction, and the key must be 
 For the answer of an LLM word by word, **server-sent events** are often enough: one direction, normal HTTP, simple.
 ? How do you update a database without a break?
 In small steps that also work with the old program: first **add** the new column, then the program writes both, then copy the old data, then read from the new one, and delete the old one at the very end.
-Every step can be undone. Renaming a column directly would break all servers that still run the old version.
+Every step except the last one can be undone. Renaming a column directly would break all servers that still run the old version.
 ? What do you log, and what not?
 Log: time, a number for the request, who called what, how long it took, result or error. For models in addition: version, important inputs, score. With the same number in all services, you can follow one request all the way.
 Never: passwords, keys, complete private data. And decide how long logs are kept.

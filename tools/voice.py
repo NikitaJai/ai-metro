@@ -17,6 +17,11 @@ NARRATOR, INTERVIEWER, SPEED, RATE = "af_heart", "am_michael", 0.95, 24000
 # ---------------------------------------------------------------- how things are spoken
 # exact pieces of text, before any rule
 PIECES = {
+    "Here the log is ln and not log₂.": "Here the log is the natural one, l n, and not the log to the base 2.",
+    "the logarithm of p / (1 − p)": "the logarithm of p divided by 1 minus p", "X · Wᵀ + b": "X times W transposed, plus b",
+    "a batch of (64, 784) and gives (64, 128)": "a batch of 64 by 784, and gives 64 by 128",
+    "If the user asks “and on Sunday?”, the model needs": "If the user asks: and on Sunday? Then the model needs",
+    "“You have never paid this person before. Are you sure?” costs little": "The question: you have never paid this person before, are you sure? It costs little",
     "The = sign does not mean": "The equals sign does not mean",
     "= stores, print shows.": "The equals sign stores, print shows.",
     "What is the difference between = and == in Python?": "What is the difference between one equals sign and two equals signs in Python?",
@@ -90,7 +95,7 @@ WORDS = {
     "AlexNet": "Alex net", "LeNet": "/ləˈnˌɛt/", "GoogLeNet": "Google net", "ImageNet": "image net", "MobileNet": "mobile net", "EfficientNet": "efficient net", "ControlNet": "control net", "MoE": "M O E", "MLOps": "M L ops", "LLMOps": "L L M ops", "DevOps": "dev ops", "MLflow": "M L flow",
     "FastAPI": "fast A P I", "GitHub": "git hub", "TF-IDF": "T F I D F", "BM25": "B M twenty-five", "k-NN": "k N N", "kNN": "k N N", "F1": "F one", "GPT-2": "G P T two", "GPT-3": "G P T three", "T5": "T five", "L1": "L one", "L2": "L two", "p95": "p ninety-five", "p99": "p ninety-nine",
     "INT8": "int eight", "bf16": "B F sixteen", "GSM8K": "G S M eight K", "Neo4j": "Neo four J", "word2vec": "word to veck", "Word2vec": "word to veck", "wav2vec": "wave to veck", "arXiv": "archive", "NeurIPS": "/nˈʊɹɪps/", "GraphSAGE": "graph sage", "REINFORCE": "reinforce", "GAN": "/ɡˈæn/", "GANs": "/ɡˈænz/", "SHAP": "/ʃˈæp/",
-    "MAPE": "/mˈAp/", "DAG": "dag", "README": "read me", "VRAM": "V ram", "TensorRT": "tensor R T", "TensorFlow": "tensor flow", "JAX": "jacks", "AVG": "average", "DESC": "descending", "np": "N P", "nn": "N N", "df": "D F", "src": "source", "str": "string", "elif": "else if", "async": "/ˈAsˌɪŋk/", "bcrypt": "B crypt", "pgvector": "P G vector",
+    "MAPE": "/mˈAp/", "DAG": "dag", "README": "read me", "VRAM": "V ram", "TensorRT": "tensor R T", "TensorFlow": "tensor flow", "JAX": "jacks", "AVG": "average", "DESC": "descending", "np": "N P", "nn": "N N", "df": "D F", "Df": "D F", "src": "source", "str": "string", "elif": "else if", "async": "/ˈAsˌɪŋk/", "bcrypt": "B crypt", "pgvector": "P G vector",
     "Argon2": "argon two", "Pydantic": "/pIdˈæntɪk/", "Qdrant": "quadrant", "Weaviate": "/wˈivˌiAt/", "logits": "/lˈOʤɪts/", "Logits": "/lˈOʤɪts/", "softmax": "soft max", "Softmax": "Soft max", "YouTube": "You Tube", "ChatGPT": "chat G P T", "DeepMind": "deep mind", "AlphaGo": "alpha go", "AlphaFold": "alpha fold", "AlphaZero": "alpha zero",
     "DreamBooth": "dream booth", "DynamoDB": "dynamo D B", "MongoDB": "mongo D B", "FlashAttention": "flash attention", "HumanEval": "human eval", "JavaScript": "java script", "LambdaMART": "lambda mart", "LangSmith": "lang smith", "LinearRegression": "linear regression", "DataFrame": "data frame", "CrossEntropyLoss": "cross entropy loss", "ValueError": "value error",
     "ModernBERT": "modern bert", "PR-AUC": "P R A U C", "R-CNN": "R C N N", "SWE-bench": "swee bench", "iPhone": "I phone", "PhD": "P H D", "LeCun": "/ləkˈun/", "DINO": "/dˈinO/", "E-4012": "E 40 12", "FR3E": "F R three E", "XR-2014": "X R 20 14", "XR-2041": "X R 20 41", "BERT": "bert", "CLIP": "clip", "RAG": "rag", "RAGs": "rags", "ACID": "acid", "CAP": "cap", "REST": "rest", "RESTful": "restful",
@@ -186,6 +191,7 @@ def make(old, n, i, out):
 def check(out):
     """Whisper writes down what it hears. Words that differ often point to a wrong pronunciation."""
     import collections, difflib
+    import numpy as np
     from faster_whisper import WhisperModel
     model = WhisperModel("small.en", device="cpu", compute_type="int8"); plan = {p["id"]: p for p in lessons()}; wrong = collections.Counter(); lines = []
     DIGIT = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
@@ -194,8 +200,14 @@ def check(out):
         t = re.sub(r"\[([^\]]+)\]\(/[^/]+/\)", r"\1", t).lower().replace(",", "").replace("%", " percent").replace("-", " ").replace("’", "'")
         t = re.sub(r"\b(?:[a-z] )+[a-z]\b", lambda m: m[0].replace(" ", "") if len(m[0]) > 3 or m[0] not in ("a", "i") else m[0], t)       # "a p i" is "api"
         return [DIGIT.get(w, w) for w in re.findall(r"\d+\.\d+|[a-z0-9']+", t)]
+
+    def hear(f):
+        # ffmpeg reads the file, because the reader inside the listener breaks with new versions of its library
+        x = np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True).stdout, np.float32)
+        try: return " ".join(s.text for s in model.transcribe(x, language="en", beam_size=1, vad_filter=True)[0])
+        except Exception as e: print("without the silence filter:", e); return " ".join(s.text for s in model.transcribe(x, language="en", beam_size=1)[0])
     for f in sorted(out.glob("*.mp3")):
-        p = plan[f.stem]; want = tidy(" ".join([p["intro"]] + [t for _, t in p["u"]])); seg, _ = model.transcribe(str(f), language="en", beam_size=1, vad_filter=True); got = tidy(" ".join(s.text for s in seg)); same = 0
+        p = plan[f.stem]; want = tidy(" ".join([p["intro"]] + [t for _, t in p["u"]])); got = tidy(hear(f)); same = 0
         for op, a, b, c, d in difflib.SequenceMatcher(None, want, got, autojunk=False).get_opcodes():
             if op == "equal": same += b - a
             else: wrong[(" ".join(want[a:b])[:60], " ".join(got[c:d])[:60])] += 1
