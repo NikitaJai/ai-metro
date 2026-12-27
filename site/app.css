@@ -38,6 +38,7 @@ ul,ol{list-style:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:disabled{cursor:default}
+select{-webkit-appearance:none;appearance:none;background:linear-gradient(45deg,transparent 50%,currentColor 50%) calc(100% - 9px) 52%/5px 5px no-repeat,linear-gradient(135deg,currentColor 50%,transparent 50%) calc(100% - 4.5px) 52%/5px 5px no-repeat}
 a{color:inherit}
 svg{display:block;flex:none}
 [hidden]{display:none!important}
@@ -395,7 +396,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .ck>i{width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--axis);flex:none;display:grid;place-items:center;color:transparent}.ck.on>i{background:var(--good);color:var(--ground);box-shadow:none}
 .ck span{flex:1}.ck.on span{color:var(--ink2)}.ck small{display:block;color:var(--ink2);font-size:14px;margin-top:2px}
 .stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px 8px;padding:4px 0 8px}.stamps .stamp{width:100%;height:auto}.stamps button{border-radius:50%}
-.field{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--panel);padding:11px 14px;font-size:16px}
+.field{width:100%;min-height:48px;border:0;border-radius:12px;background-color:var(--panel);padding:11px 14px;font-size:16px}
+select.field{background-position:calc(100% - 19px) 52%,calc(100% - 14.5px) 52%}
 textarea.field{resize:vertical;font-family:var(--mono);font-size:16px;line-height:1.45}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:13px;color:var(--ink2);font-weight:600}
 .week i{display:block;height:70px;border-radius:7px;background:var(--panel);position:relative;overflow:hidden;margin-bottom:5px}.week u{position:absolute;left:0;right:0;bottom:0;background:var(--line);border-radius:7px}
