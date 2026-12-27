@@ -46,7 +46,7 @@ async function fresh(r) {
   const net = fetch(r).then(async res => { if (res.ok) await c.put(r, res.clone()); return res; });
   const late = new Promise(ok => setTimeout(ok, 4000));
   try { const res = await Promise.race([net, late]); if (res?.ok) return res; } catch { /* no internet */ }
-  return (await c.match(r)) || net;
+  return (await c.match(r)) || net.catch(() => new Response('{}', { status: 503 }));
 }
 // Phones ask for sound in pieces, so a saved recording has to be cut into the piece they want.
 async function audio(r) {
