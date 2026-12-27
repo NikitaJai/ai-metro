@@ -15,7 +15,7 @@ export function draw(p) {
     return `<details data-code="${l.code}" style="--line:${l.color};--on:${l.on}"><summary><span class="bul">${icon(l.icon, 22)}</span><span><b>${esc(l.name)}</b><small>${plural(l.lessons.length, 'lesson')}, ${Math.max(1, Math.round(sec / 60))} min${h ? `, ${h} heard` : ''}</small></span>${icon('down', 20, 'down')}</summary><div class="in"></div></details>`;
   }).join('');
   p.innerHTML = `<header class="top"><h1>Listen</h1><button class="ib" data-help aria-label="About the voice">${icon('ask')}</button></header><section class="player" aria-label="Player"></section>
-    <section class="sec" style="padding-bottom:10px"><h2>All lessons</h2><p>Press play and put the phone in your pocket. The next lesson starts by itself, also with the screen locked.</p></section><div class="lst">${lines}</div>`;
+    <section class="sec" style="padding-bottom:10px"><h2>All lessons</h2><p>Press play and put the phone in your pocket. When a lesson ends, the next one starts by itself.</p></section><div class="lst">${lines}</div>`;
   $$('details', p).forEach(d => d.addEventListener('toggle', () => { if (d.open) tracks(d); else $('.in', d).innerHTML = ''; }));
   $('[data-help]', p).onclick = help;
   player();
@@ -76,10 +76,11 @@ function sleep() {
 }
 function help() {
   const files = audio.anyFiles(), S = store.get(), v = audio.voices();
-  const s = sheet(`<h3>The voice</h3><p>${files ? 'Lessons are read by a recorded computer voice. It keeps playing when the screen is locked.' : 'The recorded voice is not here yet, so your phone reads the lessons with its own voice. That voice may stop when the screen locks.'}</p>
+  const s = sheet(`<h3>The voice</h3><p>${files ? 'Lessons are read by a recorded computer voice. It should go on when the screen is locked. If it stops there, open the app again and press play.' : 'The recorded voice is not here yet, so your phone reads the lessons with its own voice. That voice may stop when the screen locks.'}</p>
     ${files ? `<p class="lab">Which voice</p><div class="seg"><button data-v="file" aria-pressed="${S.set.voice !== 'phone'}">Recorded</button><button data-v="phone" aria-pressed="${S.set.voice === 'phone'}">My phone's</button></div>` : ''}
     ${v.length ? `<p class="lab">Phone voice, used when there is no recording</p><select class="field">${v.slice(0, 14).map(x => `<option value="${esc(x.voiceURI)}" ${x.voiceURI === S.set.phoneVoice ? 'selected' : ''}>${esc(x.name)} (${esc(x.lang)})</option>`).join('')}</select>` : ''}
-    <p class="lab">No internet on the way?</p><p>Open a line below and tap “Save on phone”. Saved lessons play anywhere.</p>`, { label: 'About the voice' });
+    <p class="lab">No internet on the way?</p><p>Open a line below and tap “Save on phone”. Saved lessons play anywhere.</p>
+    ${files && /iPhone|iPad/.test(navigator.userAgent) ? '<p class="lab">No sound when you come back to the app?</p><p>iPhones with iOS 26.0 or 26.1 have a known fault with sound in Home Screen apps. An update repairs it: Settings, General, Software Update.</p>' : ''}`, { label: 'About the voice' });
   $$('.seg button', s).forEach(b => { b.onclick = () => { S.set.voice = b.dataset.v; store.save(); $$('.seg button', s).forEach(z => z.setAttribute('aria-pressed', z === b)); }; });
   const sel = $('select', s); if (sel) sel.onchange = () => { S.set.phoneVoice = sel.value; store.save(); };
 }

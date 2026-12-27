@@ -126,7 +126,7 @@ async function worker() {
     const had = !!navigator.serviceWorker.controller, r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
     let done = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || done) return; done = true; if (!isOpen() && !audio.st.on) location.reload(); else toast('A new version is ready. It opens next time.'); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) r?.update().catch(() => {}); });
   } catch (e) { console.warn('no offline copy', e); }
 }
 
@@ -136,7 +136,12 @@ async function start() {
   }
   lesson.init(C); practice.init(C); listen.init(C); job.init(C); me.init(C, redraw);
   bar();
-  audio.on((s, what) => { if (what === 'time' || what === 'unit') $('#mini').style.setProperty('--p', (s.d ? s.t / s.d * 100 : 0) + '%'); else mini(); });
+  audio.on((s, what) => {
+    if (what === 'time' || what === 'unit') { $('#mini').style.setProperty('--p', (s.d ? s.t / s.d * 100 : 0) + '%'); return; }
+    mini();
+    if (what === 'slow') toast('The internet is slow here, so your phone reads this one with its own voice.', 6000);
+    if (what === 'deaf') toast('This phone does not play the recording, so it reads with its own voice. An iPhone update may help.', 7000);
+  });
   audio.init(C);
   addEventListener('progress', redraw); addEventListener('closed', redraw);
   addEventListener('go', e => { if (e.detail.exam) practice.exam(e.detail.exam); if (e.detail.lesson) lesson.open(e.detail.lesson); if (e.detail.tab) show(e.detail.tab, true); });
