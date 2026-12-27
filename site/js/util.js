@@ -163,16 +163,29 @@ export async function copyText(t) {
   } catch { return false; }
 }
 
-const cache = {};
-export async function getJSON(path, again = true) {
-  if (cache[path]) return cache[path];
-  try {
-    const r = await fetch(path);
-    if (!r.ok) throw new Error(`${path}: ${r.status}`);
-    return (cache[path] = await r.json());
-  } catch (e) {
-    if (!again) throw e;
-    await new Promise(ok => setTimeout(ok, 700));          // a short gap in the signal is normal on the way: ask once more
-    return getJSON(path, false);
+const cache = {}, coming = {};
+export async function getJSON(path) { return cache[path] || (coming[path] ||= ask(path).finally(() => { delete coming[path]; })); }
+// Short gaps in the signal are normal on the way, and some requests simply hang: give up and ask again, three times in all.
+async function ask(path) {
+  for (let i = 1; ; i++) {
+    const stop = new AbortController(); let t = setTimeout(() => stop.abort(), 10000);
+    try {
+      const r = await fetch(path, { signal: stop.signal }); if (!r.ok) throw new Error(`${path}: ${r.status}`);
+      clearTimeout(t); t = setTimeout(() => stop.abort(), 45000);
+      return (cache[path] = await r.json());
+    } catch (e) {
+      if (i === 3) throw e;
+      await new Promise(ok => setTimeout(ok, 700 * i));
+    } finally { clearTimeout(t); }
   }
+}
+// Something may have to come from the internet first: say so when it takes a moment, and when it fails.
+// Whoever opens something else in the meantime (moved) is not pulled back: the late answer is null then.
+let turn = 0, saying = false;
+export function moved() { turn++; if (saying) { saying = false; $('#toast').classList.remove('on'); } }
+export async function getting(work) {
+  moved(); const mine = turn, t = setTimeout(() => { if (mine === turn) { saying = true; toast('Opening…', 90000); } }, 400);
+  try { const x = await work; if (mine !== turn) return null; moved(); return x; } catch {
+    if (mine === turn) { saying = false; toast('This needs the internet the first time. Please try again.', 5000); } return null;
+  } finally { clearTimeout(t); }
 }

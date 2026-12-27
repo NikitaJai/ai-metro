@@ -1,5 +1,5 @@
 // The Practice tab: the daily ticket (questions that come back at the right time), line tests, flash cards, mistakes, interviews, toys.
-import { $, $$, el, esc, rich, icon, shuffle, getJSON, today, sound, tap, plural, toast } from './util.js';
+import { $, $$, el, esc, rich, icon, shuffle, getJSON, getting, moved, today, sound, tap, plural, toast } from './util.js';
 import { openShell, btn } from './shell.js';
 import { mount } from './exercise.js';
 import { bogie } from './art.js';
@@ -18,8 +18,9 @@ export async function question(key) {
   const d = await getJSON(`data/${l.line.code.toLowerCase()}.json`), x = d.lessons.find(a => a.id === id)?.cards[+key.slice(p + 1)]?.x;
   return x ? { x, l, key } : null;
 }
+const lines = L => Promise.all(L.map(l => getJSON(`data/${l.code.toLowerCase()}.json`)));       // all at once, not one after the other
 async function allOf(lessons) {
-  const out = [];
+  const out = []; await lines([...new Set(lessons.map(l => l.line))]);
   for (const line of new Set(lessons.map(l => l.line))) {
     const d = await getJSON(`data/${line.code.toLowerCase()}.json`);
     for (const l of lessons) if (l.line === line) d.lessons[l.n - 1].cards.forEach((c, i) => { if (c.x) out.push({ x: c.x, l, key: `${l.id}.${i}` }); });
@@ -37,7 +38,7 @@ export function draw(p) {
       ${done ? `<button class="btn wide" data-go="ticket">${n ? 'Punch the ticket' : 'Mix old questions'}</button>` : `<button class="btn wide" data-open="${C.now()?.id || C.all[0].id}">Go to the first station</button>`}</section>
     <div class="rows" style="margin-top:14px">
       ${row('iv', 'mic', 'Interview room', 'Real questions, answers you can learn to say', iv ? `${iv} tried` : '')}
-      ${row('lab', 'code', 'Code lab', 'Write Python and SQL here on the phone', `${labs}/${lab.count()}`)}
+      ${row('lab', 'code', 'Code lab', 'Write Python and SQL here on the phone', lab.count() ? `${labs}/${lab.count()}` : '')}
       ${row('cards', 'cards', 'Word cards', 'Flip through the words you have met', words ? String(words) : '')}
       ${row('tests', 'test', 'Line tests', '10 questions, 80% to pass, one stamp', `${Object.keys(S.passed).length}/${C.lines.length}`)}
       ${row('wrong', 'redo', 'My mistakes', 'Questions that went wrong, once more', wrong ? String(wrong) : '')}
@@ -75,18 +76,23 @@ export function run({ title, items, exam = false, onEnd, line }) {
 const wordQ = t => { const o = shuffle(C.terms.filter(z => z[0] !== t[0])).slice(0, 3); return { key: 't:' + t[0], l: C.byId[t[2]], x: { k: 'mc', q: `Which word fits? “${t[1]}”`, o: [t[0], ...o.map(z => z[0])], a: 0, e: `**${t[0]}**: ${t[1]}` } }; };
 async function ticket() {
   const S = store.get(); let keys = shuffle(due()).slice(0, 12), real = keys.length;
-  if (keys.length < 8) { const done = C.all.filter(l => S.done[l.id]); const more = shuffle((await allOf(done)).map(q => q.key).filter(k => !keys.includes(k))); keys = keys.concat(more.slice(0, (real ? 8 : 10) - keys.length)); }
-  const items = (await Promise.all(keys.map(k => (k[0] === 't' && k[1] === ':' ? (t => t && wordQ(t))(C.terms.find(t => t[0] === k.slice(2))) : question(k))))).filter(Boolean);
+  const items = await getting((async () => {
+    if (keys.length < 8) { const done = C.all.filter(l => S.done[l.id]); const more = shuffle((await allOf(done)).map(q => q.key).filter(k => !keys.includes(k))); keys = keys.concat(more.slice(0, (real ? 8 : 10) - keys.length)); }
+    return (await Promise.all(keys.map(k => (k[0] === 't' && k[1] === ':' ? (t => t && wordQ(t))(C.terms.find(t => t[0] === k.slice(2))) : question(k))))).filter(Boolean);
+  })());
+  if (!items) return;
   run({ title: 'Daily ticket', items, onEnd: () => { S.ticket = today(); store.points(10); } });
 }
 async function mistakes() {
   const S = store.get(), k = Object.keys(S.q).filter(x => isQ(x) && S.q[x][3] > 0 && S.q[x][0] < 3).sort((a, b) => S.q[a][0] - S.q[b][0]).slice(0, 12);
   if (!k.length) { toast('No open mistakes. Lovely.'); return; }
-  run({ title: 'My mistakes', items: (await Promise.all(k.map(question))).filter(Boolean) });
+  const items = await getting(Promise.all(k.map(question)));
+  if (items) run({ title: 'My mistakes', items: items.filter(Boolean) });
 }
 async function exam_(l) {
   // every station gets a turn before any station gets a second question
-  const q = shuffle(await allOf(l.lessons)), seen = {}, sorted = q.map(x => { seen[x.l.id] = (seen[x.l.id] || 0) + 1; return [seen[x.l.id], x]; }).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const all = await getting(allOf(l.lessons)); if (!all) return;
+  const q = shuffle(all), seen = {}, sorted = q.map(x => { seen[x.l.id] = (seen[x.l.id] || 0) + 1; return [seen[x.l.id], x]; }).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   run({ title: `${l.name}: line test`, items: shuffle(sorted.slice(0, 10)), exam: true, line: l, onEnd: (p, good) => { const S = store.get(); if (good) { if (!S.passed[l.code]) store.points(50); S.passed[l.code] = Math.max(p, S.passed[l.code] || 0); store.save(true); } } });
 }
 export const exam = code => exam_(C.byCode[code]);
@@ -127,7 +133,7 @@ function deck(title, items, ask) {
 
 /* ---- the interview room ---- */
 export async function bank() {
-  const out = [];
+  const out = []; await Promise.all([lines(C.lines), getJSON('data/bank.json').catch(() => {})]);
   for (const l of C.lines) {
     const d = await getJSON(`data/${l.code.toLowerCase()}.json`);
     d.lessons.forEach((x, n) => x.cards.forEach(c => c.b?.forEach(b => { if (b.k === 'iv') out.push({ key: `i:${x.id}`, q: b.q, a: b.a, l: l.lessons[n], tag: l.name, more: true }); })));
@@ -136,8 +142,8 @@ export async function bank() {
   return out;
 }
 export async function rooms() {
+  const all = await getting(bank()), S = store.get(); if (!all) return;
   const sh = openShell({ label: 'Interview room', color: 'var(--ink)', on: 'var(--ground)', track: false });
-  const all = await bank(), S = store.get(); if (sh.dead) return;
   const groups = [...new Map(all.filter(x => x.g).map(x => [x.g, x.tag]))], known = a => a.filter(x => (S.q[x.key]?.[0] || 0) >= 1).length;
   const m = (id, t, a, ic, col) => (a.length ? `<button class="mi" data-id="${id}" ${col ? `style="${col}"` : ''}><span class="bul" style="flex:none">${icon(ic, 21)}</span><span>${esc(t)}<small>${plural(a.length, 'question')}, ${known(a)} known</small></span>${icon('next', 18)}</button>` : '');
   sh.page(el(`<div><div class="tip">${bogie({ size: 74, mood: 'talk', sign: 'ROOM' })}<p>Say your answer out loud first, as if someone is sitting in front of you. Then look at the good answer.</p></div>
@@ -156,7 +162,8 @@ export async function rooms() {
 
 /* ---- the toy box ---- */
 async function toys() {
-  const N = await getJSON('data/widgets.json').catch(() => ({})), sh = openShell({ label: 'Toy box', color: 'var(--ink)', on: 'var(--ground)', track: false }), S = store.get();
+  const N = await getting(getJSON('data/widgets.json')); if (!N) return;
+  const sh = openShell({ label: 'Toy box', color: 'var(--ink)', on: 'var(--ground)', track: false }), S = store.get();
   const L = C.lines.map(l => [l, l.lessons.flatMap(x => [...new Set(x.w)].map(w => [w, x]))]).filter(x => x[1].length), seen = new Set();
   const list = el(`<div><h2>Toy box</h2><p>Play first, read later. Every toy shows one idea.</p>${L.map(([l, ws]) => `<h3 style="display:flex;align-items:center;gap:10px;margin:22px 0 4px;font-size:1.15em;--line:${l.color};--on:${l.on}"><span class="bul" style="width:32px;height:32px">${icon(l.icon, 18)}</span>${esc(l.name)}</h3><div class="menu">${ws.filter(([w]) => !seen.has(w) && seen.add(w)).map(([w, x]) => `<button class="mi" data-w="${w}" data-l="${x.id}"><span>${esc(N[w]?.[1] || x.t)}<small>${esc(x.t)}</small></span>${S.done[x.id] ? icon('check', 20) : ''}${icon('next', 18)}</button>`).join('')}</div>`).join('')}</div>`);
   const home = () => { sh.page(list, -1); sh.footer(btn('Back', () => sh.close(), 'wide alt')); };
@@ -165,11 +172,12 @@ async function toys() {
     b.onclick = () => {
       y = sh.body.scrollTop; const l = C.byId[b.dataset.l];
       sh.root.style.setProperty('--line', l.line.color); sh.root.style.setProperty('--on', l.line.on);
-      getJSON(`data/${l.line.code.toLowerCase()}.json`).then(d => {
+      getting(getJSON(`data/${l.line.code.toLowerCase()}.json`)).then(d => {
+        if (!d || sh.dead) return;
         const o = d.lessons[l.n - 1].cards.flatMap(c => c.b || []).find(k => k.k === 'w' && k.n === b.dataset.w)?.o;
         const h = el(`<div><section class="w"></section></div>`); sh.page(h, 1); widget($('.w', h), b.dataset.w, o);
       });
-      const r = el('<div class="row"></div>'); r.append(btn('Toy box', () => { sh.page(list, -1); sh.foot.replaceChildren(); sh.body.scrollTop = y; }, 'alt'), btn('Go to the lesson', () => dispatchEvent(new CustomEvent('go', { detail: { lesson: l.id } })))); sh.footer(r);
+      const r = el('<div class="row"></div>'); r.append(btn('Toy box', () => { moved(); sh.page(list, -1); sh.foot.replaceChildren(); sh.body.scrollTop = y; }, 'alt'), btn('Go to the lesson', () => dispatchEvent(new CustomEvent('go', { detail: { lesson: l.id } })))); sh.footer(r);
     };
   });
 }

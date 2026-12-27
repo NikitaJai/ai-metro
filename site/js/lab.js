@@ -1,5 +1,5 @@
 // The code lab: small Python, NumPy and SQL exercises that run on the phone itself.
-import { $, $$, el, esc, rich, icon, getJSON, sound, tap, toast, plural } from './util.js';
+import { $, $$, el, esc, rich, icon, getJSON, getting, sound, tap, toast, plural } from './util.js';
 import { openShell, btn } from './shell.js';
 import { codeHTML } from './figures.js';
 import { bogie } from './art.js';
@@ -8,7 +8,8 @@ import * as store from './store.js';
 
 let C = null, L = null, total = 0, W = null, n = 0, warm = false;
 const wait = {};
-export function init(c) { C = c; getJSON('data/lab.json').then(d => { L = d; total = d.reduce((s, g) => s + g.x.length, 0); }).catch(() => {}); }
+const load = () => getJSON('data/lab.json').then(d => { total = d.reduce((s, g) => s + g.x.length, 0); return (L = d); });
+export function init(c) { C = c; load().catch(() => {}); }
 export const count = () => total;
 
 function worker() {
@@ -27,9 +28,9 @@ export function exec(job, step = () => {}) {
   });
 }
 
-export function open(gid) {
+export async function open(gid) {
+  if (!L && !await getting(load())) return;
   const sh = openShell({ label: 'Code lab', color: 'var(--l-py)', on: '#fff', track: false }), S = store.get();
-  if (!L) { sh.page(el(`<div class="wait">${bogie({ size: 100, mood: 'oops', sign: 'LAB' })}<p>The exercises did not load. Open the app once with internet.</p></div>`), 0); return; }
   sh.page(el(`<div><h2>Code lab</h2><p>Read the task, write a few lines, press Run. The checks tell you at once if it works.</p>
     <button class="btn wide alt" data-free style="margin-bottom:10px">${icon('code')} Free page, write anything</button>
     ${L.map(g => { const d = g.x.filter(x => S.lab[x.id]).length; return `<details ${g.id === gid || (!gid && d < g.x.length && L.findIndex(z => z.x.some(x => !S.lab[x.id])) === L.indexOf(g)) ? 'open' : ''} style="border-top:1.5px solid var(--rule)"><summary class="mi" style="border:0;cursor:pointer;list-style:none"><span>${esc(g.t)}<small>${esc(g.s)}</small></span><em style="font-style:normal;color:var(--ink2)">${d}/${g.x.length}</em></summary><div class="menu" style="padding-bottom:10px">${g.x.map(x => `<button class="mi" data-x="${x.id}"><i class="bul" style="width:30px;height:30px;${S.lab[x.id] ? '' : 'background:var(--panel);color:var(--ink2)'};font-style:normal">${S.lab[x.id] ? icon('check', 18) : icon('code', 16)}</i><span style="font-weight:400">${esc(x.t)}</span></button>`).join('')}</div></details>`; }).join('')}</div>`), 0);

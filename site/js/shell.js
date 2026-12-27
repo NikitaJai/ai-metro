@@ -1,10 +1,11 @@
 // The full-screen page used by lessons, practice, interviews and the code lab: a header with the track, a body, a footer.
-import { $, el, icon, esc, closeSheet, $$ } from './util.js';
+import { $, el, icon, esc, closeSheet, moved, $$ } from './util.js';
 
 let cur = null, scrollWas = 0;
 export const isOpen = () => !!cur;
 
 export function openShell({ label, color, on = '#fff', hash = '', onClose, more, track = true }) {
+  moved();
   if (cur) shut(cur, true);
   else { scrollWas = scrollY; history.pushState({ over: 1 }, '', hash ? '#' + hash : location.hash || '#open'); }
   if (hash && location.hash !== '#' + hash) history.replaceState({ over: 1 }, '', '#' + hash);
@@ -36,7 +37,7 @@ function shut(s, keep) {
   document.body.classList.remove('over'); $('#tabs').inert = false; scrollTo(0, scrollWas);
 }
 addEventListener('popstate', () => {
-  closeSheet();
+  closeSheet(); moved();
   if (cur) { shut(cur); dispatchEvent(new CustomEvent('closed')); }
 });
 

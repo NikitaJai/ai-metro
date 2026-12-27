@@ -1,5 +1,5 @@
 // Starts the app: loads the course, draws the tabs, opens lessons, keeps the saved copy up to date.
-import { $, $$, el, esc, icon, getJSON, toast, two, closeSheet, plural } from './util.js';
+import { $, $$, el, esc, icon, getJSON, toast, two, closeSheet, plural, moved } from './util.js';
 import * as store from './store.js';
 import * as audio from './audio.js';
 import * as lesson from './lesson.js';
@@ -95,6 +95,7 @@ function bar() {
   });
 }
 export function show(id, tapped) {
+  if (tapped) moved();
   const same = id === tab && $('#page').childElementCount > 0;
   if (tapped && same) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (!same) scrolls[tab] = scrollY;
