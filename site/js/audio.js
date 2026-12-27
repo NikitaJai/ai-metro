@@ -75,7 +75,7 @@ function go(card = null) {
   const mine = token, { id, auto } = st; watch();
   A.play().catch(e => {
     if (mine !== token || e.name === 'AbortError') return;
-    if (document.hidden && e.name === 'NotAllowedError') { st.on = st.load = false; wake = true; emit('pause'); } else fail(id, card, auto);
+    if (document.hidden) { st.on = st.load = false; wake = true; emit('pause'); } else fail(id, card, auto);
   });
 }
 // Gets the next lesson while this one is still speaking …
@@ -129,6 +129,7 @@ let utter = null;
 function say(k, mine) {
   if (mine !== token) return;
   if (k >= words.length) { ended(); return; }
+  if (st.sleep && Date.now() > st.sleep) { st.sleep = 0; st.u = k; pause(); return; }
   st.u = k; st.t = words.slice(0, k).join(' ').split(' ').filter(Boolean).length / 2.6; emit('unit');
   utter = new SpeechSynthesisUtterance(spoken(words[k]));
   const v = myVoice(); if (v) { utter.voice = v; utter.lang = v.lang; } else utter.lang = 'en-US';
@@ -151,7 +152,7 @@ export function pause() {
 }
 export function resume() {
   if (!st.id) return;
-  if (st.kind === 'file' && A.src) { st.on = true; wake = false; session('playback'); go(); emit('start'); }
+  if (st.kind === 'file' && A.src) { st.on = true; wake = false; session('playback'); if (A.error) { A._from = st.t; A.load(); } go(); emit('start'); }
   else { const mine = ++token; st.on = true; emit('start'); if (words.length) say(st.u, mine); else phone(st.id, null, st.auto, mine); }
 }
 export const toggle = () => (st.on ? pause() : resume());
@@ -202,7 +203,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { away = Date.now(); return; }
   const long = Date.now() - away > 10 * 60e3;
   if (wake) { wake = false; if (!long && st.id && !st.on) resume(); }
-  else if (long && st.on && st.load && st.kind === 'file') pause();          // never begin to talk an hour later
+  else if (st.kind === 'phone') { if (st.on && long) pause(); else if (st.on && !speechSynthesis.speaking) toUnit(st.u); }      // the phone's own voice stops in a locked pocket
+  else if (long && st.on && st.load) pause();          // never begin to talk an hour later
 });
 
 function remember() { if (st.id) { store.get().at = { id: st.id, t: st.kind === 'file' ? A.currentTime : 0 }; store.save(); } }
