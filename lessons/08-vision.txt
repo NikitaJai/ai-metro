@@ -1,0 +1,439 @@
+@line CV | Vision | #E9B200 | #14171c | How machines see | eye
+
+# pixels | How a computer sees
+goal Say what a photo is for a computer.
+
+## No cat, only numbers
+You look at a photo and see a cat. The computer sees a table of numbers. Each number says how bright one tiny square is. 0 is black, 255 is white. Each square is called a **pixel**.
+!w pixels
+!say On the screen is a small face made of eight times eight squares. Each square shows its number. Tap a square, and the number and the picture change together. They are the same thing.
+
+## Colour: three tables
+A colour photo has three such tables on top of each other: one for red, one for green, one for blue. These are the **channels**. Yellow is a lot of red, a lot of green, and no blue.
+A photo with 224 × 224 pixels in colour has the shape **(224, 224, 3)**.
+
+?num A tiny colour photo has 10 × 10 pixels. How many numbers is that? | 300 | 0 | 600 | 50 | numbers
+= 10 × 10 × 3 channels.
+
+?match Which colour is it? (red, green, blue) | 255, 0, 0 = Red | 255, 255, 0 = Yellow | 0, 0, 0 = Black | 255, 255, 255 = White
+= Screens mix light, not paint. All colours together give white.
+
+## Why seeing is hard
+The same cat can sit on the left or on the right. It can be big, small, dark, upside down or half behind a sofa. Each time, **all** the numbers are different. Only the meaning is the same.
+Nobody can write rules like "if pixel 512 is brown". So the machine must learn from many examples what stays the same.
+
+?mc You move a photo one pixel to the right. What happens to the table of numbers?
++ Almost every number changes its place
+- Nothing changes at all
+- Only one number changes
+- All numbers become zero
+= For you it is the same photo. A naive program sees something completely new.
+
+## Why not a normal network?
+You could put all pixels into one long list. For a photo with 224 × 224 × 3 numbers, and 1,000 neurons in the first layer, you need **150 million** weights. For one layer! And the network would have to learn "cat on the left" and "cat on the right" separately. There must be a smarter way. It is the next station.
+
+?tf For a computer, a photo is a table of numbers. | yes
+= Or three tables, if it has colour. Everything on this line starts there.
+
+!recap
+- A pixel is a number from 0 (black) to 255 (white).
+- Colour photos have three channels: red, green, blue.
+- The same object gives totally different numbers when it moves.
+- A normal network would need far too many weights.
+
+!iv How is an image represented for a neural network?
+As a tensor with height, width and channels, for example 224 by 224 by 3. The pixel values from 0 to 255 are usually scaled to about 0 to 1, or standardised with the mean and spread of the training data.
+PyTorch puts the channels first, so a batch has the shape batch, channels, height, width. TensorFlow usually puts them last. Mixing these up is a common bug.
+
+!term Pixel = One tiny square of a picture. For the computer it is one number, or three for colour.
+!term Channel = One layer of a picture, like its red part.
+
+
+# convolution | The sliding window
+goal Explain a convolution with a small window that slides.
+
+## Look through a keyhole
+You search for a coin on a carpet, in the dark, with a small torch. You move the light step by step, and always look for the same thing. A **convolution** does the same. A small window with nine weights slides over the whole picture. At each place it asks: is what I am looking for here?
+
+## Try the filters
+!w conv
+!say On the screen, a window of three by three pixels slides over the picture of a house. At each place, nine pixels are multiplied with nine weights and added up. One filter finds upright edges, another finds flat edges, another only blurs. The result is a new picture that shows where the filter found something.
+
+## The calculation
+The nine weights are called a **filter** or **kernel**. The result is a **feature map**: a map of all the places where this feature was found.
+
+?num The nine pixels under the window are all 10. The weights are −1, 0, 1 in each row. What is the sum? | 0 | -30 | 90 | 10 |
+= Each row gives −10 + 0 + 10 = 0. A flat area has no edge, so the filter stays silent.
+
+?mc Who decides what the filters look for?
++ The network learns the weights of its filters itself
+- An engineer writes all of them by hand
+- They are the same in each network in the world
+- The camera sends them together with the photo
+= In the example you saw classic hand-made filters. In a real network, they start random and are learned.
+
+## Two brilliant savings
+- **Look near.** A neuron looks at 9 pixels, not at 150,000. Edges are local.
+- **Share.** The same 9 weights are used everywhere. A cat's ear looks the same on the left and on the right.
+Instead of 150 million weights, one filter for a grey picture needs **9, plus a bias**.
+
+?num A layer has 32 filters of size 3 × 3 on a colour photo (3 channels). How many weights, without biases? | 864 | 0 | 1500 | 1 | weights
+= 3 × 3 × 3 = 27 per filter, times 32 = 864.
+
+## Many filters, many layers
+One layer has many filters, for example 64. So 64 feature maps come out. The next layer looks at these maps and finds combinations: two edges that make a corner. This is a **CNN**, a convolutional neural network.
+
+?order From pixels to meaning in a CNN | Edges | Corners and textures | Parts, like an eye or a wheel | Whole things, like a cat
+= Each layer sees a bit more of the picture, because it builds on windows of windows.
+
+?tf The same filter uses different weights in each corner of the picture. | no
+= It shares the same weights everywhere. That is the main idea.
+
+!recap
+- A small window slides over the picture: multiply, add, write down.
+- The weights of the window are learned.
+- Near and shared: very few weights, and a cat is found anywhere.
+- Many filters give many feature maps.
+
+!iv Why do CNNs work better for images than fully connected networks?
+For two reasons. Local connections: a filter looks only at a small area, which fits images, because nearby pixels belong together. And weight sharing: the same filter is used at all positions, so a pattern learned in one place is found everywhere.
+Both reduce the number of parameters enormously, so the network needs less data and overfits less. Stacking layers lets it combine edges to parts and parts to objects.
+
+!term Convolution = Sliding a small window of weights over a picture to find a pattern everywhere.
+!term Filter = The small window of learned weights, for example 3 × 3. Also called kernel.
+!term Feature map = The result of one filter: a map that shows where its pattern was found.
+!term CNN = Convolutional neural network: a network built from convolution layers, mostly for pictures.
+
+
+# pooling | Smaller and smarter: stride and pooling
+goal Calculate the size of a feature map.
+
+## You do not need every detail
+To recognise a friend from far away, you do not count eyelashes. A network also throws details away, step by step, and keeps what matters. So the maps get **smaller**, and there are **more** of them.
+
+## Pooling
+!w pool
+!say On the screen, sixteen numbers are cut into four blocks. Max pooling keeps only the largest number of each block. So sixteen numbers become four. The strongest hint survives. Exactly where it was no longer matters.
+
+?num A 2 × 2 block has the values 3, 9, 1 and 4. What does max pooling keep? | 9 | 0 | 12 | 1 |
+= The largest one. Average pooling would give 17 / 4 = 4.25.
+
+## Stride and padding
+- **Stride**: how many pixels the window jumps. Stride 2 makes the map half as wide and half as high.
+- **Padding**: a frame of zeros around the picture, so that the window also fits at the border and the size stays the same.
+!formula new size = (size − filter + 2 × padding) / stride + 1
+!say The new size is: the old size minus the filter size, plus two times the padding, divided by the stride, plus one. Round down if needed.
+
+?num Input 32 × 32, filter 3, padding 1, stride 1. How wide is the result? | 32 | 0 | 64 | 1 | pixels
+= (32 − 3 + 2) / 1 + 1 = 32. This is why "3 × 3 with padding 1" is so popular.
+
+?num Input 28 × 28, filter 5, no padding, stride 1. How wide is the result? | 24 | 0 | 32 | 1 | pixels
+= 28 − 5 + 1 = 24. This little formula is asked in many interviews.
+
+## The receptive field
+How much of the photo can one number in a deep layer see? In the first layer, 3 × 3 pixels. In the second, 5 × 5. After pooling, it grows much faster. This area is called the **receptive field**. To recognise a whole cat, it must be about as large as the cat.
+
+?mc What makes the receptive field larger?
++ More layers and pooling
+- A higher learning rate
+- More colours in the photo
+- A smaller batch
+= Each layer looks at windows of windows.
+
+## A classic CNN
+!flow Photo > Convolution + ReLU > Pooling > again, a few times > Average of each map > Class
+!say A classic network goes like this. Photo, convolution with ReLU, pooling, and again a few times. At the end, take the average of each map, and one last layer chooses the class.
+
+?tf Modern networks often use convolutions with stride 2 instead of pooling. | yes
+= Both make the map smaller. With stride 2 the network learns how to do it.
+
+!recap
+- Pooling keeps the strongest hint of each block.
+- Stride jumps, padding adds a frame.
+- Size = (n − f + 2p) / s + 1.
+- Maps get smaller but there are more of them, and each number sees more of the photo.
+
+!iv Why do we use pooling?
+It makes the feature maps smaller, which saves calculation, and it increases the receptive field of the later layers. Max pooling also makes the network a little robust against small shifts, because only the strongest response in a small area counts.
+The price is lost position information, which hurts for tasks like segmentation. Many modern networks use strided convolutions instead, and global average pooling at the end.
+
+!term Pooling = Making a feature map smaller by keeping the maximum or the average of each small block.
+!term Stride = How many pixels the window moves at each step.
+!term Padding = A frame of extra values, mostly zeros, around the picture.
+!term Receptive field = The part of the input that one neuron in a deep layer can see.
+
+
+# famous-cnns | Famous networks and what they taught us
+goal Tell the story from LeNet to EfficientNet with one idea each.
+
+## Why know old networks?
+Interviewers like to ask about them, and each one has one good idea that is still in use. You do not need to know the numbers. Remember the idea.
+!time 1998 = LeNet reads digits on bank cheques | 2012 = AlexNet wins ImageNet with GPUs | 2014 = VGG and GoogLeNet go deeper | 2015 = ResNet: shortcuts, up to 152 layers | 2017 = MobileNet: small enough for phones | 2019 = EfficientNet scales everything together | 2020 = Vision transformers arrive
+!say In 1998, LeNet read digits on bank cheques. In 2012, AlexNet won the ImageNet contest by a wide margin and started the boom. In 2014, VGG and GoogLeNet went deeper. In 2015, ResNet used shortcuts and reached 152 layers. In 2017, MobileNet became small enough for phones. In 2019, EfficientNet scaled depth, width and picture size together. And in 2020, vision transformers arrived.
+
+## ImageNet, the big exam
+**ImageNet** is a collection of over a million photos in 1,000 classes. Each year, teams competed on it. In 2012, AlexNet cut the error from about 26% to about 15%. Suddenly everyone believed in deep learning.
+
+?match One idea for each | AlexNet = Deep CNN on GPUs with ReLU and dropout | VGG = Only small 3 × 3 filters, but many | ResNet = Shortcuts around the layers | MobileNet = Cheap convolutions for phones
+= If you can say one sentence for each, that is enough for most interviews.
+
+## Why only 3 × 3?
+Two layers with 3 × 3 filters see an area of 5 × 5. But they need 2 × 9 = 18 weights instead of 25, and you get one more bend in between. Small and deep beats large and flat. That was VGG's lesson.
+
+?num Three layers of 3 × 3 filters, one after the other. How wide is the area that one number sees? | 7 | 1 | 15 | 2 | pixels
+= 3, then 5, then 7. Each layer adds one pixel on both sides.
+
+## The strange 1 × 1 filter
+A window of one single pixel? It does not look at neighbours. It **mixes the channels** and can turn 256 maps into 64. That makes the following layers much cheaper. GoogLeNet and ResNet use it a lot.
+
+?mc What is a 1 × 1 convolution good for?
++ It mixes channels and changes how many there are
+- It finds very small objects in the photo
+- It makes the photo smaller in width and height
+- It has no effect at all, it is only a joke
+= Think of it as a small fully connected layer for each pixel.
+
+## Which one today?
+For a normal project you do not build your own. You take a finished network, ResNet, EfficientNet or a vision transformer, and adapt it. That is the next station.
+
+?tf A deeper network was always better, even before ResNet. | no
+= Without shortcuts, very deep networks got worse, even on the training data.
+
+!recap
+- AlexNet: deep learning wins, thanks to GPUs, ReLU and dropout.
+- VGG: many small filters. ResNet: shortcuts. MobileNet: small and fast.
+- 1 × 1 filters mix channels.
+- Take a finished network, do not build your own.
+
+!iv What was the key idea of ResNet?
+Residual connections. Each block learns only a correction, and its input is added to its output. So a block can easily do nothing, and gradients flow directly to early layers.
+Before, networks with more than about 20 to 30 layers got worse, even on the training set. ResNet made more than 100 layers trainable and won ImageNet in 2015. The idea is used today in nearly every deep architecture, including transformers.
+
+!term ImageNet = A famous collection of over a million labelled photos. The yearly contest on it started the deep learning boom.
+
+
+# transfer-learning | Transfer learning: stand on shoulders
+goal Build a good image model with only a few hundred photos.
+
+## You can already ride a bicycle
+If you can ride a bicycle, you learn to ride a scooter in an hour. You do not start from zero. Networks can do the same. A network that has seen a million photos already knows edges, textures, eyes and wheels. You only teach it the last bit: **your** classes.
+
+## Two ways
+!vs Feature extraction: freeze the old layers; train only a new last layer; good for a few hundred photos | Fine-tuning: train old layers too, with a tiny learning rate; better if you have a few thousand photos
+!say There are two ways. Feature extraction: freeze the old layers and train only a new last layer. Fine-tuning: also train the old layers, but with a tiny learning rate.
+
+?order Your first image project | Take a network trained on ImageNet | Replace the last layer with one for your classes | Freeze the rest and train the new layer | Unfreeze and fine-tune with a tiny learning rate
+= This recipe works for plant diseases, bags, damaged roads and dogs.
+
+?mc Why is the learning rate for fine-tuning so small?
++ So that the good old weights are not destroyed
+- Because the photos are small
+- To make the training look slower
+- Because the last layer has no weights
+= Typical is ten to a hundred times smaller than for training from scratch.
+
+## In code
+```py
+import torch
+from torch import nn
+backbone = nn.Sequential(nn.Conv2d(3, 8, 3), nn.ReLU(), nn.AdaptiveAvgPool2d(1), nn.Flatten())
+for p in backbone.parameters():
+    p.requires_grad = False
+model = nn.Sequential(backbone, nn.Linear(8, 5))
+n = sum(p.numel() for p in model.parameters() if p.requires_grad)
+print(n)
+```
+```out
+45
+```
+!say We freeze the old part by saying that it needs no gradient. Then we add a new last layer for five classes. Only forty-five numbers are left to learn: eight times five weights, plus five biases. With a real network from torchvision it works the same way.
+
+?num The frozen network gives 512 numbers for each photo. You add a last layer for 2 classes. How many weights, without biases? | 1024 | 0 | 2000 | 1 | weights
+= 512 × 2. You can learn that from a few hundred photos.
+
+## When does it fail?
+If your pictures are very different from normal photos, like X-rays or satellite pictures. Even then it usually helps, because edges are edges. But you should fine-tune more layers, or look for a network that was trained on similar pictures.
+
+?sort How would you use a ready-made network? | Only a new last layer: 300 photos of cats and dogs; You need a result in one hour | Fine-tune more layers: 20,000 X-rays; Pictures from a microscope
+= The more data and the more different the pictures, the more layers you train.
+
+?tf Large language models are used in the same way: trained once on a lot of text, then adapted. | yes
+= Transfer learning is the main reason why AI became useful for small teams.
+
+!recap
+- Take a trained network, change the last layer, train a little.
+- Few photos: freeze. More photos: fine-tune with a tiny learning rate.
+- It works even with a few hundred pictures.
+
+!iv You have 500 labelled images. How do you build a classifier?
+I take a network pre-trained on ImageNet, or a CLIP-style model, replace the last layer and train only that one, with strong augmentation. I split by object or person, so near copies are not in both parts.
+Then I unfreeze the last blocks and fine-tune with a much smaller learning rate, if the validation score improves. I look at the mistakes, clean the labels, and collect more examples of the classes that fail. With 500 images I would never train a deep network from scratch.
+
+!term Transfer learning = Using what a model learned on one task as the start for another task.
+!term Fine-tuning = Training a finished model a bit more on your own data, usually with a small learning rate.
+
+
+# object-detection | Object detection: what and where
+goal Explain boxes, IoU and how a detector works.
+
+## One word is not enough
+"There is a dog" does not help a self-driving car. It must know **where**. Object detection gives a box, a class and a confidence for every object: "dog, 94%, here".
+
+## How good is the box?
+!w iou
+!say On the screen, a dashed box shows where the dog really is. You drag your own box over it. The score is the shared area divided by the total area that both boxes cover. It is called intersection over union, IoU. One is perfect. From zero point five on, a box usually counts as a hit.
+!formula IoU = shared area / total area covered by both
+
+?num Two boxes share an area of 30. Together they cover 60. What is the IoU? | 0.5 | 0 | 1 | 0.1 |
+= 30 / 60 = 0.5. Just enough for the usual limit.
+
+## Two families
+- **Two steps**: first find interesting regions, then look at each one closely. Exact, but slower. Example: Faster R-CNN.
+- **One look**: a single network predicts all boxes at once. Very fast, good for video. Example: **YOLO**, "you only look once".
+
+?sort Which one fits? | One look (YOLO): Count cars in live video; Run on a small camera | Two steps: Find tiny defects in a factory, one second per photo is fine
+= The gap has become small. Many teams simply start with a YOLO model.
+
+## Ten boxes for one dog
+A detector often finds the same dog ten times, with slightly different boxes. **Non-maximum suppression** cleans up: keep the best box, throw away all others that overlap strongly with it, and repeat.
+
+?order Non-maximum suppression | Sort the boxes by confidence | Keep the best one | Remove boxes that overlap a lot with it | Go on with the next best that is left
+= Danger: if two dogs stand very close together, one may be removed by mistake.
+
+## The score: mAP
+For each class, you measure precision and recall at all confidence levels and take the area under this curve. The average over all classes is the **mAP**, mean average precision. If you read "mAP@50", it means that an IoU of 0.5 was enough for a hit.
+
+?mc A detector has a high recall and a low precision. What do you see on the photo?
++ It finds nearly all objects, but also many boxes where nothing is
+- It misses most of the objects, but the few boxes it draws are right
+- Every box fits perfectly and nothing is missing
+- It finds only one class and never sees the others
+= Raise the confidence limit, and the empty boxes disappear. But then you will also lose some real ones.
+
+?tf Image classification tells you where the object is. | no
+= Classification gives one label for the whole photo. Detection adds the place.
+
+!recap
+- Detection: class, box and confidence for each object.
+- IoU: shared area divided by total area. 0.5 is the usual minimum.
+- One-step detectors like YOLO are fast, two-step ones exact.
+- Non-maximum suppression removes doubles. Score: mAP.
+
+!iv What is IoU, and where is it used in object detection?
+Intersection over union is the shared area of two boxes divided by the area they cover together. It says how well a predicted box fits the true one.
+It is used in three places. In evaluation, to decide if a prediction counts as correct, for example from 0.5. In training, to match predicted boxes with true ones. And in non-maximum suppression, to remove boxes that show the same object.
+
+!term Object detection = Finding what is on a picture and where, as boxes with a class.
+!term IoU = Intersection over union: how well two boxes overlap, from 0 to 1.
+!term Non-maximum suppression = Keeping only the best of many overlapping boxes.
+!term mAP = Mean average precision, the usual score for object detectors.
+
+
+# segmentation | Segmentation: every pixel counts
+goal Tell the three kinds of segmentation apart and explain U-Net.
+
+## Colour inside the lines
+A box around a tumour is not enough for a surgeon. They need its exact shape. **Segmentation** gives a class to **every single pixel**, like a colouring book.
+!w segment
+!say On the screen you see the same photo with three kinds of answers. Boxes around two dogs. Then every pixel coloured by its class, so both dogs have the same colour. Then every dog in its own colour.
+
+?match Which answer is it? | Classification = "There is a dog" | Detection = A box around each dog | Semantic segmentation = All dog pixels, one colour | Instance segmentation = Each dog in its own colour
+= If you want both, single objects and also sky and road, it is called panoptic segmentation.
+
+## The problem of going small
+A normal CNN makes the picture smaller and smaller. At the end it knows **what** is there, but no longer exactly **where**. For segmentation we need both.
+
+## U-Net: down and up again
+**U-Net** has the shape of the letter U. On the left it goes down: smaller maps, more meaning. On the right it goes up again to full size. And there are **bridges** from left to right, which bring back the fine details that were lost.
+!flow Photo > down: smaller, more meaning > bottom: what is it? > up: larger again + details over the bridges > a class for each pixel
+
+?mc What do the bridges in a U-Net do?
++ They bring the fine details back to the way up
+- They make the network much smaller
+- They choose the learning rate
+- They connect two different photos
+= You know this idea from residual connections: let information walk around the narrow part.
+
+U-Net was made for cell pictures under a microscope, with very few training photos. Later the same shape became the heart of image generators. You will meet it again on the Generative line.
+
+## How do you measure it?
+Again with IoU, now for pixels. Or with the **Dice score**, which is popular in medicine. Do not use pixel accuracy: if a tumour covers 1% of the picture, an empty answer is 99% right.
+
+?num The model marks 100 pixels, the truth has 100 pixels, 80 are shared. What is the IoU in percent, rounded? | 67 | 0 | 100 | 1 | %
+= 80 / (100 + 100 − 80) = 80 / 120 = 67%. The Dice score would be 2 × 80 / 200 = 80%.
+
+## Ready-made tools
+Today there are models like **Segment Anything**: you tap on an object, and it cuts it out, even if it has never seen such a thing before. They are a great way to make training labels quickly.
+
+?sort What do you need? | Segmentation: Cut out a person for a video call; Measure the size of a tumour; Free road surface for a car | Detection is enough: Count people in a shop; Check if a helmet is there
+= Labels for segmentation cost much more time. Do not ask for more than you need.
+
+?tf Semantic segmentation can count how many dogs are in the photo. | no
+= It gives all dogs the same colour. If two touch, they melt into one blob. For counting you need instances.
+
+!recap
+- Segmentation: a class for every pixel.
+- Semantic: all dogs one colour. Instance: each dog on its own.
+- U-Net: down for meaning, up for size, bridges for details.
+- Measure with IoU or Dice, never with pixel accuracy.
+
+!iv Why does U-Net have skip connections?
+On the way down, the network loses spatial detail, because the maps get smaller. On the way up it has to recover exact borders. The skip connections pass the high-resolution features from the encoder directly to the decoder at the same scale.
+So the output combines meaning from the deep layers with sharp edges from the early ones. They also help the gradients. That is why U-Net works well even with few training images.
+
+!term Segmentation = Giving a class to every pixel of a picture.
+!term U-Net = A network in the shape of a U: it shrinks the picture, grows it again, and has bridges for the details.
+
+
+# vit-clip | Vision transformers and CLIP
+goal Explain how a transformer reads a photo, and how CLIP links photos and words.
+
+## A photo as a sentence
+Transformers were made for text. How can they read a photo? The trick is simple: cut the photo into small squares, **patches**, and treat each one like a word.
+!w patches
+!say On the screen, a photo of a cat is cut into sixteen squares. Then the squares line up like the words of a sentence. A real model often uses fourteen times fourteen patches, that is one hundred and ninety-six words.
+This is a **vision transformer**, or ViT. Each patch can look at every other patch from the very first layer.
+
+?num A photo is cut into patches of 16 × 16 pixels. It is 224 pixels wide. How many patches fit side by side? | 14 | 1 | 32 | 1 | patches
+= 224 / 16 = 14. In total 14 × 14 = 196.
+
+## CNN or ViT?
+!vs CNN: knows from the start that neighbours belong together; good with little data; fast on small devices | ViT: must learn everything; needs a lot of data; often better when there is enough
+!say A CNN knows from the start that neighbouring pixels belong together. It is good with little data. A vision transformer has to learn everything from the data. It needs more, and is often better when there is enough.
+
+?mc Why does a ViT need more training data than a CNN?
++ It does not know from the start that nearby pixels belong together
+- It has no weights that could be learned
+- It can only read photos of written text
+- Its patches are always in black and white
+= CNNs have this knowledge built in. A ViT has to discover it. Starting from a pre-trained model solves the problem.
+
+## CLIP: photos meet words
+**CLIP** was trained on 400 million photos from the internet, each with its text. It has two networks: one for photos, one for text. Both give a vector. The training has one goal: a photo and **its** text should be close together, a photo and a wrong text far apart.
+
+?order How CLIP finds a "red bicycle" in your photos, with no training on bicycles | Turn each photo into a vector | Turn the words "a photo of a red bicycle" into a vector | Compare the vectors | Show the closest photo
+= This is called **zero-shot**: it can do a task without a single example of it.
+
+## Why it matters
+CLIP is the bridge between pictures and language. It is behind search in photo apps, it steers image generators, and models that can talk about pictures often use a vision part of this kind.
+
+?sort What can you do with CLIP without any training? | Yes: Search photos with words; Sort photos into classes you just invented | No: Draw exact boxes around objects; Write a long story about a photo
+= For boxes and stories, other models are built on top of it.
+
+?tf CLIP learned from pairs of a photo and its text. | yes
+= Nobody had to label classes by hand. The internet gave the captions.
+
+!recap
+- ViT: cut the photo into patches and read them like words.
+- CNNs need less data, ViTs shine with a lot.
+- CLIP puts photos and texts into the same space of vectors.
+- So you can search and classify with plain words.
+
+!iv How does CLIP work, and what is zero-shot classification?
+CLIP has an image encoder and a text encoder. In training, it sees a batch of image and text pairs and learns to give matching pairs a high similarity and all other combinations a low one. This is contrastive learning.
+For zero-shot classification I write a sentence for each class, like "a photo of a dog", encode all sentences and the image, and choose the closest one. So I can add new classes without training. It is weaker for fine details, counting, and special domains like X-rays.
+
+!term Vision transformer = A transformer that cuts a picture into patches and reads them like words.
+!term CLIP = A model that puts pictures and texts into the same vector space.
+!term Zero-shot = Doing a task without having seen any examples for it.
+!term Contrastive learning = Learning by pulling matching pairs together and pushing others apart.

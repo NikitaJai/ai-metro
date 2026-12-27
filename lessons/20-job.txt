@@ -1,0 +1,696 @@
+@line JB | Get the job | #14171C | #fff | From learning to earning | job
+
+# roles | Which job fits you?
+goal Know the six common AI jobs and pick a direction.
+
+## "AI expert" is not a job
+In job adverts there are many names, and each company means something else. So read what you would **do** there, not only the title. Six jobs appear again and again.
+
+!table Job ; What you do all day | AI engineer ; build apps with ready language models | ML engineer ; train models and bring them live | Data scientist ; answer questions with data and tests | Data analyst ; reports, SQL, dashboards | MLOps engineer ; pipelines, servers, monitoring | Research scientist ; invent new methods, write papers
+!say Six jobs. The AI engineer builds apps with ready language models. The ML engineer trains models and brings them live. The data scientist answers questions with data and tests. The data analyst makes reports with SQL and dashboards. The MLOps engineer looks after pipelines and servers. The research scientist invents new methods.
+
+?match Who is it? | "I improved our chatbot's answers with a better search" = AI engineer | "I trained the fraud model and put it live" = ML engineer | "The A/B test shows: the new price costs us customers" = Data scientist | "The model answers in 50 ms, also at night" = MLOps engineer
+= In small companies, one person does all of it. That is a great way to learn.
+
+## Where is the door open?
+Without a PhD, the way into research is hard. **AI engineer** is the youngest job: hardly anybody has ten years of experience, so good projects count a lot. **Data analyst** is a classic way in: from there, many move on to data science.
+
+?sort Who needs what most? | AI engineer: RAG, tools, evals; APIs and backend | Data scientist: Statistics and A/B tests; Telling a story with data | ML engineer: Training and serving models; Clean Python and data structures
+= Look at your favourite lines on the map. They tell you what fits you.
+
+?mc You like building things that people can use, and you find long proofs boring. What fits best?
++ AI engineer or ML engineer
+- Research scientist
+- Professor of statistics
+- None of them, because AI is only maths
+= You need to understand the maths, but you do not have to prove it.
+
+## Choose one direction
+Many people learn a bit of everything for a year and apply for everything. Better: choose **one** direction for the next three months. Then your projects, your CV and your profile tell the same story.
+> In the Job tab of this app, you can choose a role. Then it shows you which lines are most important for it.
+
+?order From adverts to a plan | Read 20 job adverts for your role | Count which skills appear most often | Compare with what you can do | Learn the top three gaps | Show them in a project
+= Two hours of work, and you know better than most what companies want.
+
+?num In 20 adverts, 14 ask for SQL. What share is that, in percent? | 70 | 0 | 100 | 5 | %
+= SQL is unglamorous and appears nearly everywhere. Do not skip it.
+
+?tf You should only apply if you fulfil 100% of the requirements in the advert. | no
+= Adverts are wish lists. With about 60%, and a project that fits, apply.
+
+!recap
+- Look at the daily work, not at the title.
+- AI engineer: young job, good projects count.
+- Choose one direction for three months.
+- With 60% of the wish list, apply.
+
+!iv What kind of role are you looking for, and why?
+Name one role and connect it with something you have done: "I am looking for a role as an AI engineer. In my last project I built a search assistant over 300 documents, and I enjoyed most the part of measuring and improving the answers."
+Then connect it with them: "Your team brings such systems to real customers, and I want to learn how that works at a larger scale." Do not say "anything with AI". That sounds as if you had not looked.
+
+!term AI engineer = Builds products with ready-made models, mostly language models.
+!term ML engineer = Trains models and brings them into real use.
+!term Data scientist = Answers questions with data, statistics and models.
+
+
+# interview-rounds | What awaits you: the rounds
+goal Know each round, so that nothing surprises you.
+
+## Fear comes from the unknown
+An interview process is like a game with levels. If you know the levels, it is only half as scary. Usually there are four to six rounds in two to six weeks.
+!stack 1. Recruiter call, 20 to 30 min: who are you, what do you want? | 2. Coding, 45 to 60 min: Python, SQL, data structures | 3. ML and LLM knowledge, 45 to 60 min | 4. System design, 45 to 60 min | 5. Projects and behaviour, 45 min: tell me about a time when … | 6. Offer
+!say Six levels. The call with the recruiter: who are you, what do you want? Coding: Python, SQL and data structures. Knowledge about machine learning and language models. System design. Your projects and how you work with others. And then the offer. Sometimes there is a task to do at home.
+
+?order The usual order | Call with the recruiter | Coding round | ML knowledge | System design | Behaviour and projects | Offer
+= It differs from company to company. So ask at the start: "What are the rounds, and what is important in each one?" That is allowed and looks good.
+
+## What each round wants to know
+- **Recruiter**: do you fit roughly? Can you explain simply?
+- **Coding**: do you think in a structured way, and is your code clean?
+- **ML**: do you understand it, or did you learn words by heart?
+- **Design**: do you see the whole?
+- **Behaviour**: do we want to work with you every day?
+
+?match The question comes in which round? | "Reverse this list without a library" = Coding | "When is precision more important than recall?" = ML knowledge | "Design a feed for videos" = System design | "Tell me about a conflict" = Behaviour
+= For each of these rounds, there is a station on this line.
+
+## Plan backwards
+You need about 6 to 12 weeks for good preparation if you also have a job. A bit each day beats one long Sunday.
+
+?num You learn 45 minutes a day, 6 days a week, for 10 weeks. How many hours are that? | 45 | 0 | 100 | 1 | hours
+= More than a whole working week. That is a lot, and it fits into the time between two episodes.
+
+?sort When do you do what? | Weeks before: Practise coding every day; Finish two projects; Do three practice interviews | The day before: Read about the company; Prepare your questions; Sleep
+= Learning new things the night before only makes you nervous.
+
+## A no is normal
+Even strong people get more refusals than offers. It often has nothing to do with you: the position was filled inside, or the money was cut. After each round, write down the questions you could not answer. That list is worth gold.
+
+?mc You did not know the answer to a question in the interview. What was the best reaction?
++ "I do not know exactly, but I would think about it like this …"
+- Say something in a sure voice, and hope that nobody notices
+- Stay silent until the next question comes
+- Say that this question is not important for the job
+= They know that nobody knows everything. They want to see how you deal with it.
+
+?tf One refusal means that you are not good enough for the field. | no
+= It means: not this job, not today. Note the questions and go on.
+
+!recap
+- Four to six rounds: recruiter, coding, ML, design, behaviour.
+- Ask at the start what the rounds are.
+- A bit each day, two to three months.
+- After each interview, write down the questions.
+
+!iv Do you have any questions for us?
+Always yes. Good ones are: "What would a successful first half-year in this role look like?", "How do you measure whether a model is good enough to go live?", "What is the biggest problem that the team is working on right now?"
+They show that you think about the work. Leave questions about holidays and salary for the recruiter or the offer. And one question at the very end: "Is there anything in my background that makes you hesitate?" Then you can answer it at once.
+
+!term Recruiter = The person who looks for candidates and leads you through the process.
+!term Onsite = The main interview day with several rounds, today often as video calls.
+
+
+# portfolio | A portfolio that opens doors
+goal Choose projects that nobody can overlook.
+
+## Not another Titanic
+Thousands of applicants show the same projects: Titanic survivors, house prices, digits. The recruiter has seen them a hundred times. A good project is like good street food: small, but **your own**, and people come back for it.
+
+## What makes a project strong?
+- A **real problem** that you or somebody you know has.
+- **Your own data**, or at least unusual ones.
+- **Live**: a link that one can click.
+- **Measured**: "87% of 120 test questions correct", not "works well".
+- **Honest**: what does not work yet?
+
+?sort Strong or weak project? | Strong: Assistant for the rules of your housing society, tested with 80 questions; App that recognises plant diseases from your own 600 photos | Weak: Titanic in a notebook; "ChatGPT clone" without anything of your own
+= The question is always: what did **you** decide, measure, solve?
+
+?mc Which sentence impresses a recruiter most?
++ "It answers 87% of 120 real questions correctly, up from 61% in the first version"
+- "I have used the newest and largest model that exists"
+- "The project has more than 5,000 lines of code"
+- "It works really well, and all my friends like it"
+= Before, after, how measured. Three things in one sentence.
+
+## Two or three are enough
+One **deep** project beats ten small ones. A good mix for an AI engineer:
+!stack 1. RAG assistant for a topic you know, with a test set and a table of improvements | 2. Classic ML project with your own data, as an API, with monitoring | 3. A small fine-tuned model, compared with a good prompt
+!say A good mix. One: a RAG assistant for a topic that you know well, with a test set and a table of improvements. Two: a classic ML project with your own data, as an API. Three: a small fine-tuned model, compared honestly with a good prompt.
+> In the Job tab you find project plans with every step.
+
+?order From idea to project | Find a problem that annoys you | Build the simplest version in one weekend | Build a test set and measure | Improve it three times and write down each step | Put it online with a good README | Write a short post about it
+= Most people stop after step two. So with step three you are already ahead.
+
+## Show the way, not only the goal
+The best part of a project is the table of attempts: "Larger chunks: +4 points. Reranker: +9. Other model: +1, but three times as expensive, so no." That is exactly the work of an engineer.
+
+?num The first version had 73 of 120 right, the last one 104 of 120. How many more questions are right now? | 31 | 0 | 60 | 1 | questions
+= From 61% to 87%. Always keep the first number. Without it there is no story.
+
+?tf Ten small projects are better than two deep ones. | no
+= In the interview, they ask 30 minutes about **one**. It must have depth.
+
+!recap
+- Your own problem, your own data, live, measured, honest.
+- Two or three deep projects.
+- Before and after with a number.
+- Write down your attempts. They are the story.
+
+!iv Walk me through a project that you are proud of.
+Use a clear order: the problem and for whom, your simplest first version, how you measured, two or three decisions with reasons, the result as a number, and what you would do differently.
+For example: "Parents in my building kept asking the same questions about the school bus. I built a small assistant over 40 documents. The first version got 61% of 120 test questions right. Most errors came from the search, so I changed the chunking and added keyword search, which brought it to 87%. Next time, I would build the test set on the first day."
+
+!term Portfolio = Your collection of projects that shows what you can do.
+!term README = The front page of a project: what, why, how, result.
+
+
+# github-profile | Your shop window: GitHub
+goal Make a repository that somebody understands in 30 seconds.
+
+## 30 seconds
+A recruiter opens your link. No README, 40 files, the last one is called "test2_new.ipynb". Closed. The next candidate has a picture, three sentences and a link to try it out. Guess who gets the call.
+
+## The perfect README
+!stack One sentence: what does it do, and for whom? | A picture or short film, and a link to try it out | The result as a number, and how it was measured | How to start it: three commands | What I tried, what worked, what did not | Limits and next steps
+!say From top to bottom. One sentence: what does it do, and for whom? A picture and a link. The result as a number. How to start it, in three commands. What you tried, what worked and what did not. And the limits.
+
+?order README from top to bottom | One sentence about what it does | Picture and link to try it | Result with number | How to start it | Attempts and decisions | Limits
+= The most important things first. Many read only the top half of the first screen.
+
+?mc Your project has an API key in an old commit. What do you do?
++ Lock the key at the provider, make a new one, then clean the history
+- Delete the line and save again, then it is gone
+- Make the project private for a week
+- Nothing, because old versions cannot be seen by anyone
+= You know this from the Backend line. Recruiters look for such mistakes too.
+
+## Clean, but not perfect
+- Clear folders: `src`, `tests`, `data` (only small examples!).
+- A `requirements.txt` with fixed versions.
+- Three or four **tests**. Few applicants have any.
+- Commit messages that say something: "Add reranker, recall@5 from 0.71 to 0.83" instead of "update".
+
+?sort Good or bad commit message? | Good: Fix crash when the PDF is empty; Add 40 test questions about refunds | Bad: update; asdf; final final version
+= Your Git history tells how you work. Many small steps look much better than one giant one.
+
+## The profile page
+Name, one sentence ("I build tools that answer questions from documents"), your three best projects **pinned** at the top, and a way to reach you. Never put your phone number or address there.
+
+?num Of 25 projects on your profile, you want to show only the best 3. How many do you hide or leave unpinned? | 22 | 0 | 25 | 1 |
+= Three strong ones look better than three strong ones between 22 leftovers.
+
+?tf It is a good idea to put your large training data and model files into the Git repository. | no
+= Git is made for text. Large files belong in file storage or on a model hub, with a link in the README.
+
+!recap
+- Understandable in 30 seconds: sentence, picture, link, number.
+- Few clean folders, some tests, fixed versions.
+- Talking commit messages.
+- Pin three projects. No keys, no private data.
+
+!iv How do you make sure that others can run your code?
+I write down the exact versions, for example with a lock file or a Docker image, and test the instructions on a clean machine or in CI. The README has at most three commands from cloning to the first result. Small example data are included, so that nobody has to search for a download.
+Configuration comes from environment variables, with an example file without secrets. Some tests run automatically with each push. A good check: a friend tries it without asking me anything.
+
+!term Repository = The folder of a project on GitHub with its whole history.
+!term Commit message = A short sentence that says what a change does.
+
+
+# resume | A CV that survives 10 seconds
+goal Write lines with a verb, a thing, a number.
+
+## Ten seconds
+A recruiter sees 200 CVs for one position. Yours gets about ten seconds at first. In this time they look for: the role, the skills from the advert, one or two results. So **one page**, clear words, no photo collage.
+
+## Make it strong
+!w bullet
+!say On the screen is a weak line: "Worked on machine learning things." Switch on the parts one by one: a strong verb, what exactly, the result in numbers, how big. Then it says: "Built a spam filter in Python that cut false alarms from nine percent to three percent, on forty thousand emails."
+
+?sort Strong or weak line? | Strong: Cut the answer time of the search from 4 to 1.2 seconds; Built a test set of 150 questions that found 12 errors before launch | Weak: Responsible for data; Team player with a passion for AI
+= "Responsible for" says what you should have done. A result says what you did.
+
+?match Weak verb, strong verb | Did = Built | Helped with = Tested and repaired | Worked on = Reduced from 9% to 3% | Was responsible for = Led a team of three
+= Only write what is true. Each number will be asked about.
+
+## The structure
+!stack Name, email, link to GitHub and LinkedIn | Two lines: who you are and what you look for | Projects: 2 or 3, each with 2 to 3 strong lines and a link | Work experience: what is useful for the new role | Skills: only what you can explain | Education
+!say The structure from top to bottom. Name and links. Two lines about who you are and what you look for. Projects with links. Work experience. Skills, only what you can explain. Education.
+If you change into AI from another field, put the **projects above** the work experience.
+
+?mc You have worked in accounting for five years and now want to become a data analyst. What do you do with these five years?
++ Show what fits: numbers, Excel, finding errors, explaining to bosses
+- Leave them out, because they have nothing to do with AI
+- Describe every single task of these years in detail
+- Write that you were a data analyst the whole time
+= Your old field is an advantage: you know the problems there. Never lie about titles.
+
+## The robot reads first
+Many companies let a program search for words. So use the **same words** as the advert, if they are true: "retrieval-augmented generation (RAG)", "PyTorch", "SQL". Simple layout, normal PDF, no text in pictures. For each application, adapt two or three lines. That takes ten minutes.
+
+?order An application in 30 minutes | Read the advert and mark the five most important words | Adapt the two lines at the top | Put the fitting project first | Check the words and spelling | Find a person in the company who can recommend you | Send
+= Ten good applications beat one hundred copies.
+
+?num The false alarms fell from 9% to 3%. By how many percent of the old value did they fall? | 67 | 0 | 100 | 1 | %
+= (9 − 3) / 9 = 67%. But write it clearly: "from 9% to 3%". That cannot be misunderstood.
+
+?tf You should list every technology that you have ever read about. | no
+= Each word on your CV is an invitation for a question. Only list what you can explain for two minutes.
+
+!recap
+- One page, ten seconds.
+- Verb + what + number + how big. And all of it true.
+- Career changers: projects first, old field as an advantage.
+- Use the words of the advert.
+
+!iv You come from another field. Why should we take you?
+Do not apologise. Show what you bring in addition: "For five years I have seen where the numbers in accounting go wrong. For the last eight months, I have learned to find such errors with models. My project finds double invoices, 34 of 40 in my test. I know the problem and the tool."
+Then show that you learn quickly, with proof: projects, dates, results. And say what you still have to learn, and how you do it. That sounds honest and strong.
+
+!term ATS = Applicant tracking system: a program that sorts and searches CVs.
+!term Bullet point (CV) = One line about what you did, with a result.
+
+
+# linkedin-referrals | People open doors
+goal Get recommendations without feeling strange about it.
+
+## The side entrance
+Everybody stands in the long line at the main entrance: "Apply now", 800 applications. At the side, there is a small door, and somebody opens it: "I know this person." That is a **referral**, a recommendation from inside. Recommended people get an interview many times more often.
+
+?mc Why do companies like recommendations?
++ Somebody they trust has already checked you a little
+- Because they do not have to read a CV at all then
+- Because recommended people always work for less money
+- Because the law requires it for technical jobs
+= Many companies even pay their people a bonus for a good recommendation. So you are not a burden when you ask.
+
+## Your profile as a magnet
+- **Headline**: not "Looking for opportunities", but "AI engineer | RAG, Python, FastAPI | built an assistant for …".
+- **About**: three short paragraphs: what I do, a result, what I look for.
+- **Featured**: your project with a picture.
+- Once a week, a small post: what I built, what went wrong, what I learned.
+
+?sort Which post works better? | Good: "My search found the right text in 71% of cases. With this one change it was 83%"; "Three mistakes I made with my first RAG app" | Rather not: "AI will change everything. Agree?"; "Humbled and honoured to have finished a course"
+= Useful beats loud. You write for the one person who has the same problem.
+
+## The first message
+Short, concrete, easy to answer:
+!chat you: Hi Meera, your talk about search quality helped me with my project: I got recall from 71% to 83%. I would like to apply for the AI engineer role in your team. May I ask you two short questions about it? | bot: Sure, go ahead!
+!say A good message: Hi Meera, your talk about search quality helped me with my project. I got recall from seventy-one to eighty-three percent. I would like to apply for the AI engineer role in your team. May I ask you two short questions about it?
+
+?match What makes the message good? | "your talk helped me with my project" = It is about her, and it is true | "recall from 71% to 83%" = Proof that you can do something | "two short questions" = A small wish, easy to say yes to | No CV attached, no "please give me a job" = No pressure
+= The Job tab has text templates that you can copy.
+
+?order From stranger to recommendation | Find people in your dream team | Read or watch something of theirs | Write a short, concrete message | Have a short talk and listen | Ask if they would recommend you | Say thank you, however it ends
+= Not every message gets an answer. One in five or ten is normal. Friendly remind once, then let go.
+
+?num You write 5 good messages a week, and 20% answer. How many answers in 6 weeks? | 6 | 0 | 30 | 1 | answers
+= 30 messages, 6 conversations. That can change a career.
+
+## Where to meet people
+Meetups in your city, online communities, Hugging Face, Kaggle, open source. Repairing one mistake in the documentation of a tool you use is a good start. You are helping, and people see your name.
+
+?tf Asking for a recommendation is impolite if you do not know the person well. | no
+= It is fine if you are concrete, polite, and make it easy to say no.
+
+!recap
+- Recommendations open the side door.
+- Headline with skill and proof, small useful posts.
+- First message: about them, a proof, a small wish.
+- Five good messages a week, and stay friendly.
+
+!iv How did you hear about us, and why do you want to work here?
+Show that you did real homework: "I read your engineering article about how you test your assistant. Building test sets was also the turning point in my own project, so I would like to learn how you do it at your size."
+One sentence about the product, one about the team, one about what you want to contribute. Avoid sentences that fit every company, such as "You are a leading company with a great culture."
+
+!term Referral = A recommendation by someone who works in the company.
+!term Networking = Getting to know people by being interested and useful.
+
+
+# coding-round | The coding round
+goal Solve a task aloud, in five calm steps.
+
+## It is not a race
+Many think: whoever writes the code fastest wins. Not true. They look at **how** you think: do you ask, do you test, do you stay calm? A solution that you can explain beats a perfect one that falls from the sky.
+
+## Five steps
+!stack 1. Understand: repeat the task, ask about special cases | 2. Example: go through a small one by hand | 3. Idea: say the simple solution aloud, and how slow it is | 4. Write: clean code, clear names | 5. Test: normal case, empty list, large numbers
+!say Five steps. Understand: repeat the task and ask about special cases. Example: go through a small one by hand. Idea: say the simple solution aloud, and how slow it is. Write clean code with clear names. Test: the normal case, the empty list, large numbers.
+
+?order Put the steps in order | Repeat the task and ask | Go through an example | Explain the idea and its speed | Write the code | Test it with special cases
+= If you get stuck, say what you are thinking. Then they can help. Nobody can help a silent person.
+
+## The most asked question of all
+"Find two numbers in a list that add up to a target." The simple solution tries all pairs: slow, n². Better: remember what you have seen.
+```run
+def two_sum(numbers, target):
+    seen = {}                               # number -> its place
+    for i, x in enumerate(numbers):
+        if target - x in seen:
+            return seen[target - x], i
+        seen[x] = i
+    return None
+
+print(two_sum([8, 3, 11, 7], 10))
+print(two_sum([5, 5], 10))
+print(two_sum([], 10))
+```
+```out
+(1, 3)
+(0, 1)
+None
+```
+!say The program goes through the list once. For each number it asks: have I already seen the partner that is missing to the target? If yes, done. If not, it remembers the number. So one pass is enough. The three tests: a normal list, two equal numbers, and an empty list.
+
+?mc How does the time of this solution grow with the length n of the list?
++ In step with n: twice as many numbers, twice the time
+- With n²: twice as many numbers, four times the time
+- With 2ⁿ: one number more, twice the time
+- Not at all, it always takes the same time
+= O(n). Looking something up in a dictionary takes almost no time.
+
+## Big O in one minute
+!table Notation ; Meaning ; Example | O(1) ; always the same ; look up in a dictionary | O(log n) ; hardly grows ; binary search | O(n) ; evenly ; go through once | O(n log n) ; a bit more ; sort | O(n²) ; dangerous ; two loops, one inside the other
+!say Big O says how the time grows. O of one: always the same, like looking up in a dictionary. O of log n: hardly grows, like binary search. O of n: evenly, going through once. O of n log n: sorting. O of n squared: dangerous, two loops, one inside the other.
+
+?num Two nested loops over 1,000 entries each. How many steps, in thousands? | 1000 | 0 | 2000 | 50 | thousand
+= 1,000 × 1,000 = one million. With a dictionary, it would be 1,000.
+
+## What comes up?
+For AI jobs, the tasks are mostly easy to medium: dictionaries, lists, strings, sorting, two pointers. Plus: write k-NN, softmax or precision by hand, a pandas task, and SQL with a join and GROUP BY.
+
+?match Which tool? | "Which word appears most often?" = Dictionary (Counter) | "Is this list of brackets correct?" = Stack | "Find a value in a sorted list" = Binary search | "The best 10 of 10 million" = Heap
+= In the Practice tab, under Code lab, you can train such tasks and run them on your phone.
+
+?tf In the coding round, you should stay silent so that you do not disturb the interviewer. | no
+= Think aloud. It is the most important part of the round.
+
+!recap
+- Understand, example, idea, write, test.
+- Think aloud.
+- Dictionaries turn many n² solutions into n.
+- Practise 20 minutes a day, better than five hours on Sunday.
+
+!iv What is the time complexity of your solution?
+Say it for time **and** memory, and give the reason: "I go through the list once, and each dictionary lookup takes constant time on average, so the time is O(n). In the worst case I store all numbers, so the memory is O(n) too."
+Then add the trade-off: "If memory is tight, I could sort the list and use two pointers. That is O(n log n) in time, but needs hardly any extra memory." With this second sentence, you show that you can weigh things up.
+
+!term Big O = Says how time or memory grows when the input gets larger.
+!term Edge case = A special case, like an empty list, in which programs often fail.
+
+
+# ml-round | The ML and LLM round
+goal Answer knowledge questions so that they believe you.
+
+## Three floors
+A question like "What is overfitting?" has three floors. **Floor 1**: one simple sentence. **Floor 2**: how you notice it and what you do. **Floor 3**: an example from your own work. Most people stop on floor 1. Go up to floor 3 without being asked.
+!stack Floor 3: "In my plant project, training was 99%, test 71%. With augmentation: 84%." | Floor 2: "You see it when training gets better and validation worse. Helps: more data, simpler model, early stopping." | Floor 1: "The model learns the training data by heart and fails on new ones."
+!say Floor one: the model learns the training data by heart and fails on new ones. Floor two: you see it when training gets better and validation worse. More data, a simpler model or early stopping help. Floor three: in my plant project, training was ninety-nine percent and test seventy-one. With augmentation, it was eighty-four.
+
+?sort Which floor is it? | Explain it: "Precision: how many of the alarms were right?" | Use it: "For spam I prefer precision, because a lost email hurts more" | Own experience: "In my project, I raised the threshold to 0.8 and lost 5 points of recall"
+= Three sentences, twenty seconds. That is a perfect answer.
+
+## The questions that nearly always come
+- Bias and variance? Overfitting?
+- Precision and recall: when is which more important?
+- How does gradient descent work? What if the loss does not fall?
+- Random forest against boosting?
+- How does attention work? Why divide by √d?
+- What is RAG? How do you test it?
+- Prompt, RAG or fine-tuning?
+- How do you reduce hallucinations?
+You have already answered all of them on the way here.
+
+?match Question and first keyword | "Why divide by √d in attention?" = So softmax does not get too extreme | "Why cross-entropy and not accuracy as loss?" = Accuracy has no useful slope | "Why validation AND test data?" = After tuning, validation is no longer unseen | "Why does boosting overfit?" = Too many trees fix even the noise
+= Practise them aloud. The interview room in the Practice tab asks you and shows good answers.
+
+## Practical cases
+"Your model has 95% in the test, but it is bad live. What could it be?"
+
+?order Look for the reason | Was the test split right, or is there leakage? | Are the live features calculated in the same way? | Has the world changed since the training? | Is it bad for one group only? | Is 95% a good number at all for these classes?
+= Do not give one answer, give a **search plan**. That is what they want to hear.
+
+?mc You are asked about something you have never heard of. What do you say?
++ "I do not know it. Is it related to …? Then I would expect that …"
+- "Yes, of course, that is quite similar to a transformer"
+- "That is not used any more today"
+- Nothing, and look at the floor
+= Honest, curious, thinking on. Bluffing is noticed after the second question.
+
+## Draw
+Take paper and pen, or the online board. Draw the U-shape of the error, the attention table, the RAG pipeline. Whoever draws speaks more clearly and stays calmer.
+
+?num You practise 5 questions a day aloud, for 4 weeks. How many are that? | 140 | 0 | 300 | 5 | questions
+= That covers almost everything that is ever asked.
+
+?tf The best preparation is to learn definitions by heart. | no
+= Definitions are floor 1. Practise explaining, using, and telling from your own work.
+
+!recap
+- Three floors: explain, use, own experience.
+- For problems, give a search plan.
+- Say honestly what you do not know, and think on.
+- Practise aloud, draw while you speak.
+
+!iv Your model is good in testing but bad in production. What do you check?
+First, the evaluation: leakage, a random split although the data are ordered in time, duplicates between training and test. Second, training-serving skew: I log the live features and compare them with the training features for the same cases.
+Third, drift: have the inputs or the meaning of the label changed? Fourth, segments: is it bad everywhere or only for new users? And fifth, feedback effects, for example the model influences which data we see. I start with the cheapest check, and roll back to the old model if users are harmed in the meantime.
+
+!term STAR = Situation, task, action, result: a structure for telling a story.
+!term Mock interview = A practice interview with a friend or with this app.
+
+
+# design-round | The design round
+goal Practise a full design answer with a clock.
+
+## You already know the recipe
+On the System design line, you learned the steps. Now it is about **doing** it: 45 minutes, one board, one person who asks. The most common reason for failing is not a lack of knowledge. It is getting lost in details and running out of time.
+
+## The clock
+!bars Your 45 minutes | Questions and goal = 6 | Estimates = 4 | Data and interfaces = 6 | Big picture = 9 | Two deep places = 14 | Weak spots and summary = 6 | max=15 | unit= min
+!say Your forty-five minutes. Six for questions and the goal, four for estimates, six for data and interfaces, nine for the big picture, fourteen for two deep places, and six for weak spots and a summary.
+
+?order Keep to the clock | Questions and goal | Estimates | Data and interfaces | Big picture | Deep places | Weak spots and summary
+= Put a watch on the table. After 25 minutes, the big picture must be there.
+
+## Practise with a real one
+"Design a system that suggests answers for the customer service of a bank."
+
+?sort Which questions do you ask first? | Important now: May the system answer by itself, or does it only suggest?; How many requests a day?; What does a wrong answer cost? | Later or never: Which colour do the buttons have?; Which cloud provider do you prefer?
+= The first question changes everything: suggesting is much less dangerous.
+
+?match Part of the system and reason | Search in the bank's own rules = Facts change and need a source | A person presses "send" = A wrong answer is expensive | Remove account numbers before the model = Private data | Save which suggestions were changed = Free training and test data
+= The last one is a point that strong candidates mention by themselves.
+
+!w estimate
+!say On the screen is the napkin calculator again. Set two hundred thousand users, five actions, four kilobytes. That makes about twelve requests per second. So this is not a problem of size. It is a problem of quality and safety. Say that aloud.
+
+?num 200,000 users with 5 requests a day each. How many requests per second on average, rounded? | 12 | 0 | 100 | 1 | per second
+= One million a day. You know the rule: 12 per second.
+
+## Sentences that help
+- "Let me first make sure that I understand the goal."
+- "I start with the simplest version that could work."
+- "There are two ways. I choose this one, because …"
+- "The weak spot here is … I would notice it by …"
+- "I have ten minutes left. Shall I go deeper into the search or into the testing?"
+
+?mc The interviewer says: "What if there are 100 times as many users?" What do they want?
++ That you find the first part that breaks, and repair that one
+- That you throw the whole design away and start again
+- That you defend your design, because it is already perfect
+- That you say how expensive it will be, and nothing more
+= Go through the parts one by one: what breaks first? Database, model, cost?
+
+?tf It is a good sign if the interviewer interrupts and asks questions. | yes
+= It is a conversation. Questions show you where they want to go. Follow them.
+
+!recap
+- Keep an eye on the clock: big picture after 25 minutes.
+- First ask about the goal and the cost of a mistake.
+- Simple first, then grow.
+- Two ways, one choice, one reason.
+
+!iv How would you know that your system works after launch?
+Name numbers on three levels. System: latency p95, error rate, cost per request. Model: a daily sample judged by people, accuracy on the fixed test set, share of answers with a correct source. Business: how many suggestions are used unchanged, time per customer request, satisfaction.
+Then say what happens if a number falls: an alarm, who looks, and how to go back to the last version. This shows that you have thought about life after the launch, and many candidates forget it.
+
+!term Whiteboard interview = An interview where you draw and explain your solution on a board.
+
+
+# behavioural-round | Stories about yourself
+goal Tell four stories with the STAR structure.
+
+## "Tell me about a time when …"
+… you failed. … you had a conflict. … you learned something quickly. Many people hate this round. But it is the only one for which you can prepare **everything** in advance. The questions are nearly always the same, and nobody knows the answers better than you.
+
+## STAR
+- **S**ituation: where, when, who? Two sentences.
+- **T**ask: what was your job?
+- **A**ction: what did **you** do? This is the longest part.
+- **R**esult: what came out, with a number? What did you learn?
+
+?order Tell it in this order | "In my last job, the monthly report took three days" | "I was asked to make it faster" | "I wrote a small program and tested it for a month next to the old way" | "Now it takes two hours, and we found 14 old mistakes"
+= Situation, task, action, result. About 90 seconds.
+
+?match Which part is it? | "We were four people and had two weeks" = Situation | "I was responsible for the data" = Task | "I first called three customers and listened" = Action | "Complaints fell from 40 to 12 a week" = Result
+= "I", not only "we". They want to know what **you** did.
+
+## Your 60 seconds
+!w pitch
+!say On the screen is a clock with four parts. Who are you now? What did you build? What was the result? Why this job? Press start and speak aloud. Do it five times, until it sounds like you and not like a text.
+
+?mc What is the best answer to "Tell me about a failure"?
++ A real one, what you did about it, and what you do differently today
+- "I work too much" or "I am too much of a perfectionist"
+- "I have never had a real failure in my career"
+- A story in which a colleague made all the mistakes
+= They do not look for perfect people. They look for people who learn.
+
+## Prepare four stories
+!stack A conflict that you solved | A failure and what you learned from it | Something difficult that you learned quickly | A result that you are proud of
+!say Four stories are enough for nearly all questions. A conflict that you solved. A failure and what you learned. Something difficult that you learned quickly. And a result that you are proud of.
+They do not have to come from IT. A family party for 200 people is also project management.
+
+?sort Good or bad in a conflict story? | Good: I asked why it was so important to them; In the end we tested both ideas | Bad: They were simply wrong and I was right; I told the boss at once
+= They ask themselves: do I want to sit next to this person?
+
+?num You prepare 4 stories, each takes 90 seconds. How many minutes of speaking is that in total? | 6 | 0 | 15 | 1 | minutes
+= Six minutes that you really know well. That is all there is to it.
+
+?tf In the behavioural round, you should mainly say "we" so that you seem modest. | no
+= Praise the team, but make clear what you did yourself.
+
+!recap
+- STAR: situation, task, action, result.
+- Four stories, 90 seconds each.
+- Say "I". Tell real mistakes and what you learned.
+- Practise your 60 seconds aloud.
+
+!iv Tell me about a conflict in a team.
+S: "Two of us wanted to use different models for the same task, and the deadline was in a week." T: "I had to get to a decision without a fight." A: "I suggested writing down first what 'better' means for our users. Then we tested both on the same 50 cases, one afternoon each." R: "His was better on 31 cases, mine was faster. We took his, and I learned to ask for the measure before arguing about the solution."
+Short, fair to the other person, with a lesson at the end. You do not have to win in the story.
+
+!term Behavioural interview = Questions about how you acted in real situations.
+
+
+# take-home | The task to do at home
+goal Hand in work that stands out, without losing a week.
+
+## A gift, if you use it
+"Here is a dataset. Build something. You have five days." That is stressful, but fair: no clock, your own computer, time to think. And at the next talk, you speak about **your** work.
+
+## Read it like a contract
+What exactly do they want? How long should it take? If it says "about four hours", do not spend forty. Ask at once if something is unclear. Questions are not a weakness, they show how you work.
+
+?mc The task says "about 4 hours". After 4 hours, you have a simple, clean solution. What do you do?
++ Hand it in, with a list of what you would do next
+- Work on it for four more nights and say nothing about it
+- Hand in nothing, because it is not perfect yet
+- Copy a larger solution from the internet
+= The list "next steps" is often more interesting for them than the code.
+
+## A plan for four hours
+!bars Four hours | Look at the data = 45 | Simple baseline = 30 | Improve once or twice = 75 | Test and errors = 40 | Clean up and README = 50 | max=80 | unit= min
+!say A plan for four hours. Forty-five minutes to look at the data. Thirty for a simple baseline. Seventy-five to improve it once or twice. Forty for testing and looking at the errors. And fifty for cleaning up and the README.
+
+?order Work through the task | Read it twice and ask questions | Look at the data | Simple baseline | One or two improvements, measured | Look at the errors by hand | README with results and next steps
+= The baseline comes early, so you always have something that you could hand in.
+
+?num The five parts take 45 + 30 + 75 + 40 + 50 minutes. How many minutes is that in total? | 240 | 0 | 400 | 10 | minutes
+= Exactly four hours. Almost an hour of it is for the README, and that is not too much.
+
+## What impresses
+- It **starts** at the first try. Test it in an empty folder.
+- You **looked at the errors**: "The model fails mostly on short texts. Here are five examples."
+- Decisions with reasons.
+- Honest limits.
+
+?sort What impresses, and what does not? | Impresses: A table with baseline and improvements; "This I would do with more time: …" | Does not: 14 models without explanation; A notebook with 300 cells and no text
+= They want to know what it would be like to read your code every day.
+
+## AI helpers allowed?
+Look at the rules or ask. If it is allowed, say what you used it for. And you must be able to explain **every line**. In the next talk they will point at one and ask: "Why this?"
+
+?match They ask in the next talk … | "Why this model?" = Your reason and the comparison | "What would you do with a week more?" = Your list of next steps | "What if the data were 100 times larger?" = Where it would break first | "Explain this line" = You must know it, even if a tool wrote it
+= Prepare for these four, and you are well armed.
+
+?tf It is better to show a complicated model than a simple one that is well tested. | no
+= Simple, tested, explained. That is what they want in daily work too.
+
+!recap
+- Read twice, ask early, respect the time.
+- Baseline early, improve with measurements.
+- Look at the errors by hand.
+- README with results, reasons, limits, next steps.
+
+!iv What would you improve with more time?
+Have three points ready, in order of value: "First, I would label 100 more examples of short texts, because most errors are there. Second, I would check whether the result is stable with another split by time. Third, I would pack it as an API with a small load test."
+With each one, say why, and how you would measure it. That shows that you know the difference between nice and important.
+
+!term Take-home assignment = A task that applicants solve at home within some days.
+
+
+# the-offer | The offer, and your first 90 days
+goal Compare offers calmly, ask for more politely, and start well.
+
+## Yes! … or wait a moment
+The phone rings: "We would like to make you an offer." Celebrate! But do not say yes at once. The best sentence is: "Thank you, I am very happy. Could you send it to me in writing? May I get back to you by Friday?" That is normal, and nobody will be angry.
+
+## More than the monthly salary
+!table Part ; Ask about it | Fixed salary ; before or after deductions? | Bonus ; sure or only possible? | Shares ; when do they become yours (vesting)? | Learning ; who is there to learn from? | Work ; what exactly will I do in the first months?
+!say More than the salary. The fixed part: before or after deductions? The bonus: sure or only possible? Shares: when do they really become yours? Learning: who is there to learn from? And the work: what exactly will I do in the first months?
+In India, look at the difference between **CTC** (all costs of the company for you) and what arrives in your account each month.
+
+?num Offer: 12 lakh a year fixed, plus a possible bonus of up to 3 lakh. How many lakh are safe? | 12 | 0 | 20 | 1 | lakh
+= "Up to 15 lakh" sounds better, but only 12 are safe.
+
+## Asking for more
+- First find out what is usual: friends in the field, websites with salaries.
+- Say a number, with a reason, in a friendly voice.
+- Then be quiet and wait.
+!chat you: I would love to join. Based on the role and my experience with RAG systems, I was hoping for 14 lakh fixed. Is there room for that? | bot: Let me check with the team.
+!say You could say: I would love to join. Based on the role and my experience with RAG systems, I was hoping for fourteen lakh fixed. Is there room for that? And then wait. The worst answer is: no, this is our final number.
+
+?mc What usually happens if you ask for more in a polite way and with a reason?
++ They check it, and say yes, a little, or no. The offer stays.
+- They take the offer back at once
+- They are insulted and tell other companies about it
+- You always get exactly what you ask for
+= Recruiters expect it. It is part of their job.
+
+?sort What helps in the talk? | Helps: A second offer; Numbers from the market; A friendly voice | Hurts: "My rent is so high"; Threats; Inventing an offer that does not exist
+= Never lie. The field is smaller than you think.
+
+## Which one, if there are two?
+For your **first** AI job: take the place where you learn the most. A good team and real data are worth more in three years than ten percent more salary today. But the salary must be fair, of course.
+
+## The first 90 days
+!stack Days 1 to 30: listen, ask, understand the product and the data. Write everything down | Days 31 to 60: a small, visible improvement | Days 61 to 90: your own project with a number at the end
+!say The first thirty days: listen, ask, understand the product and the data. Days thirty-one to sixty: a small, visible improvement. Days sixty-one to ninety: your own small project with a number at the end.
+
+?order A good start | Get to know people and the product | Read the data and the old code | Repair something small | Ask for honest feedback | Lead your own small project
+= In the first weeks, you are allowed to ask everything. Use this time.
+
+?match The feeling in week two | "Everybody knows more than I do" = Normal, it is called impostor syndrome | "I do not understand the code" = Draw it, and ask one good question a day | "I broke something" = Say it at once, help to repair it | "I have no task" = Ask for a small one, or improve the documentation
+= Every person there had their first week too.
+
+?tf You must accept or refuse an offer on the phone at once. | no
+= Ask for it in writing and for a few days. That is completely normal.
+
+## Last stop
+You started with "What is AI?" and now you are here. The line does not end: new stations are built every week. But you have the map, and you know how to read it. All the best!
+
+!recap
+- Say thank you, ask for it in writing, take some days.
+- Look at the safe part, the team and what you will learn.
+- Ask politely, with a number and a reason.
+- First 90 days: understand, improve something small, lead something small.
+
+!iv What are your salary expectations?
+Early in the process, you may first ask back: "What range have you planned for this role?" If they insist, give a range that you have researched, with the lower end being a number that you would really accept: "From what I have seen for this role in this city, I am thinking of 12 to 15 lakh fixed, depending on the whole package."
+Speak calmly and in one sentence, and do not apologise. Do not name your old salary if you do not want to. Say that the work and the team are important to you too, but only if it is true.
+
+!term CTC = Cost to company: everything a company pays for you in a year. More than what arrives in your account.
+!term Vesting = Shares that become yours step by step over some years.
+!term Impostor syndrome = The feeling that everybody else can do more than you. Very common, usually wrong.

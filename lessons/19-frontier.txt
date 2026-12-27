@@ -1,0 +1,390 @@
+@line FR | The frontier | #6B2C62 | #fff | Ideas that may matter tomorrow | scope
+
+# graph-networks | Networks that learn from networks
+goal Explain a graph neural network with friends and gossip.
+
+## Not everything is a table
+Friends, streets, molecules, payments between accounts: here the **connections** are the important thing. In a table, you would lose them. In mathematics, points with connections are called a **graph**. Points are **nodes**, lines are **edges**.
+
+?match What are the nodes and the edges? | Metro map = Stations and tracks | Social network = People and friendships | Molecule = Atoms and bonds | Payments = Accounts and transfers
+= Once you look for them, you see graphs everywhere.
+
+## Gossip
+How do you find out what kind of person someone is? Look at their friends. A **graph neural network**, GNN, does just that: each node collects news from its neighbours, mixes it with its own, and gets a new vector. This is called **message passing**.
+!w gnn
+!say On the screen are eight people and their friendships. One of them knows some news. In each round, everybody takes the average of themselves and their friends. After three rounds, almost everyone knows something. After many rounds, all are nearly the same.
+
+?mc What happens in one layer of a graph neural network?
++ Each node mixes its own vector with those of its neighbours
+- Each node is connected with all the other nodes of the graph
+- The graph is turned into a picture and then into a table
+- Nodes without any friends are deleted from the graph
+= Two layers: friends of friends. Three layers: one step further.
+
+?num In a chain A – B – C – D, news start at A. How many rounds until D has heard something? | 3 | 1 | 6 | 1 | rounds
+= One edge in each round.
+
+## Not too deep
+With an image network, more layers were better. Here, after five or six rounds, everybody has mixed with everybody, and all vectors look the same. This is called **over-smoothing**. So GNNs usually have only two to four layers.
+
+?sort What do you predict? | For a single node: Is this account a fraudster?; Which topic is this paper about? | For an edge: Will these two become friends?; Will this person buy that product?
+= For whole graphs too: is this molecule poisonous?
+
+## Where they are used
+Arrival times in map apps, new medicines, groups of fraudsters, recommendations. And: a transformer is, in a way, a GNN in which every word is a friend of every other word.
+
+?order Find fraud rings with a GNN | Make accounts to nodes and shared phones to edges | Give each node some features | Let two or three rounds of messages run | Predict for each account: suspicious or not
+= One account alone looks harmless. Forty accounts with the same phone do not.
+
+?tf The more layers a graph network has, the better it gets. | no
+= After a few layers, all nodes become alike.
+
+!recap
+- Graph: nodes and edges. Connections matter.
+- Message passing: mix yourself with your neighbours.
+- Two to four layers. More leads to over-smoothing.
+- Good for maps, molecules, fraud, recommendations.
+
+!iv What is a graph neural network, and when would you use one?
+A GNN learns vectors for nodes by message passing: in each layer, a node aggregates the vectors of its neighbours, for example with a mean or with attention, and combines them with its own. After k layers, it has seen its k-hop neighbourhood.
+I use it when relations carry the signal: fraud rings, molecules, road networks, recommendations. Limits are over-smoothing with many layers, and scaling to huge graphs, which is solved by sampling neighbours, as in GraphSAGE. As a baseline, I first try graph features, such as the number of shared devices, in a boosted tree model.
+
+!term Graph = Points (nodes) with connections (edges), like a metro map.
+!term GNN = Graph neural network: nodes learn from their neighbours.
+!term Message passing = Each node collects vectors from its neighbours and mixes them with its own.
+
+
+# beyond-attention | Beyond attention: Mamba and friends
+goal Explain why people look for something other than attention.
+
+## The price of looking at everything
+Attention is wonderful, but it compares every word with every other one. Twice the text, four times the work.
+!w growth
+!say On the screen: from one thousand to sixteen thousand tokens, the text is sixteen times longer. Attention needs two hundred and fifty-six times more comparisons. A state space model only sixteen times more steps.
+
+?num The text gets 10 times longer. How many times more comparisons does normal attention need? | 100 | 0 | 200 | 10 | times
+= 10 × 10.
+
+## A diary instead of a camera
+An RNN reads word by word and keeps a small memory. Cheap, but it forgot, and it was slow to train. **State space models**, SSMs, revive this idea with clever maths: the memory is updated in a way that you **can** calculate in parallel. The best-known one is **Mamba**, from 2023. It also decides at each word what is worth remembering.
+
+?mc What is the main advantage of state space models like Mamba?
++ The work only grows in step with the length of the text
+- They do not need any training data at all
+- They always give better answers than a transformer
+- They can only be used for short texts
+= And while writing, the memory stays small: no KV cache that grows and grows.
+
+?sort Camera or diary? | Attention (looks at everything again): Finds an exact detail from page 3; Gets expensive with long texts | State space model (keeps a summary): Memory stays the same size; May lose an exact phone number from page 3
+= So many new models **mix** both: mostly Mamba layers, with a few attention layers in between.
+
+## Make attention itself cheaper
+- **Sliding window**: only look at the last 4,000 tokens.
+- **Sparse attention**: only at some chosen ones.
+- **FlashAttention**: the same calculation, but clever use of the memory. Exact, only faster. Today it is standard.
+
+?match What does it do? | FlashAttention = Same result, better use of memory | Sliding window = Only the nearest words | Mamba = Carries a fixed memory along | Hybrid = A few attention layers among many cheap ones
+= FlashAttention is what you use every day in PyTorch, without noticing it.
+
+## Text by diffusion?
+Some researchers let a model write **all** words at once: first noise, then clearer and clearer, as with pictures. It can be very fast. Whether it will replace writing word by word, nobody knows yet.
+
+?order A sensible way to judge a new architecture | Read what problem it wants to solve | See if it was compared fairly, at the same cost | Look for results from other groups | Try it on your own small task | Only then change your system
+= Every year, several things are called "the transformer killer". The transformer is still alive.
+
+?tf Mamba has already replaced the transformer in most products. | no
+= Most large models still use attention, some mix it with other layers.
+
+!recap
+- Attention: the work grows with the square of the length.
+- State space models: a memory of fixed size, the work grows evenly.
+- Hybrids mix both. FlashAttention speeds up the original.
+- Judge new ideas calmly, by fair tests.
+
+!iv What are state space models, and how do they compare with transformers?
+They process a sequence with a hidden state that is updated linearly at each step, so the cost is linear in length, and memory during generation is constant. Mamba adds selective updates that depend on the input, and an algorithm that runs well on GPUs.
+Transformers have quadratic attention and a growing KV cache, but they can look up any earlier token exactly, and they have a mature ecosystem. SSMs are attractive for very long sequences like audio or genomes. In practice, hybrid models with a few attention layers are a good compromise. I would compare them at equal compute on my own task.
+
+!term State space model = A model that reads step by step and carries a memory of fixed size.
+!term Mamba = The best-known state space model, which chooses what to remember.
+!term Hybrid model = A model that mixes attention layers with cheaper ones.
+
+
+# self-supervised-world-models | Learning like a baby
+goal Explain self-supervised learning and the idea of world models.
+
+## Nobody labels the world for a baby
+A baby sees a ball roll behind the sofa and looks at the other side: it should come out there! Nobody has explained that. The baby has watched and **predicted**. Labels are expensive, but the world is free. **Self-supervised learning** uses this: hide a part, and let the model guess it.
+
+## Hide and guess
+!w masked
+!say On the screen is a picture of which three quarters are covered. What is it? You guess from a few squares. A model that plays this game a billion times learns what the world looks like.
+
+?match What is hidden? | GPT = The next word | BERT = Some words in the middle | Masked autoencoder = 75% of a picture | Audio model = Short pieces of a recording
+= One idea, four senses.
+
+?mc Why do you hide 75% of a picture, but only about 15% of the words in a text?
++ Neighbouring pixels are very similar, so the task would be too easy
+- Pictures are less important than words for a model
+- The computer has not enough memory for whole pictures
+- People cannot see more than a quarter of a picture
+= If one sky pixel is missing, you copy its neighbour. You learn nothing from that.
+
+## Same or not the same?
+The other way: take one photo, crop it in two ways. Both belong together. All others do not. Pull the pair together and push the others away. This is **contrastive learning**. You know it from CLIP.
+
+?sort Which kind? | Hide and guess: Cover a part of the picture; Predict the next word | Compare: Two crops of the same photo belong together; Photo and matching caption belong together
+= Both work without a single label.
+
+## World models
+If a model can predict what happens next in a video, it must know something about gravity, doors and people. Such a **world model** can **dream**: a robot tries something 1,000 times in its head, and only the best way in reality.
+Does a chatbot already have a world model? Researchers argue about it. Some, like Yann LeCun, say: text is not enough, a machine must see and act. Others say: a lot of the world is already in the text.
+
+?order A robot with a world model | It looks at the scene | It imagines several actions | It predicts what would happen | It does the best one | It compares prediction and reality and learns
+= Predict, act, compare. Like the baby.
+
+?num In reality, one try takes 10 seconds. In the head of the model, 0.01 seconds. How many tries in the head fit into one real try? | 1000 | 0 | 2000 | 100 |
+= That is the dream of robotics.
+
+?tf Self-supervised learning needs people who write a label for each example. | no
+= The label is hidden in the data themselves.
+
+!recap
+- Self-supervised: hide a part and guess it. No labels.
+- Contrastive: what belongs together?
+- World model: predict what happens next, and practise in your head.
+- Open question: is text enough?
+
+!iv What is self-supervised learning, and why was it so important?
+The model creates its own task from raw data, such as predicting the next token or a masked patch, or matching two views of the same image. So it can use huge amounts of unlabelled data and learns general representations.
+Afterwards, a small labelled dataset is enough to fine-tune it for a task. That changed the field: GPT, BERT, wav2vec, CLIP and DINO all work like this. In a company, it means: start from a pretrained model, and spend the labelling budget on evaluation and the last bit of fine-tuning.
+
+!term Masked autoencoder = A model that learns by filling in the covered parts of pictures.
+!term Pretext task = A made-up exercise, like guessing a hidden part, that teaches a model about the world.
+
+
+# robots | Robots: AI with hands
+goal Explain why folding a shirt is harder than playing chess.
+
+## The strange paradox
+In 1997, a computer beat the chess world champion. To this day, hardly any robot can clear a table in a strange kitchen. What is hard for us is easy for machines, and the other way round. This is called **Moravec's paradox**. Our hands have hundreds of millions of years of practice. Chess has only 1,500.
+
+?sort What is harder for a machine? | Rather easy: Multiply large numbers; Play chess | Rather hard: Fold a shirt; Open an unknown door; Pick up a raw egg
+= Reality has no "undo" button.
+
+## See, think, act
+!w arm
+!say On the screen, drag the cup. The robot arm must find two angles for its joints, so that its hand reaches the cup. For two joints, there is a formula. Real arms have six or seven, fingers on top, and the cup may slip.
+!loop See > Think > Act
+Many times per second. And each action changes what it sees next.
+
+?mc Why is it dangerous if a robot has a delay of half a second?
++ It reacts to a world that has already changed
+- It uses more electricity when it waits
+- Its joints get stiff when they are not moved
+- It forgets which robot it is
+= Try to catch a ball with your eyes half a second behind.
+
+## Where does it learn?
+- **In simulation**: 10,000 robots at the same time, nobody gets hurt. But the real floor is more slippery. This is the **sim-to-real gap**. The trick: change friction, light and weight at random in the simulation. Then reality is just one more variation.
+- **By copying**: a person guides the arm, the robot imitates. This is **imitation learning**.
+- **From language and pictures**: new models read a sentence, see the camera picture, and put out movements. They are called **VLA**, vision-language-action models.
+
+?match Which way of learning? | A person guides the arm 200 times = Imitation learning | 10,000 virtual robots stumble and learn = Simulation with RL | "Put the red cup next to the plate" = Vision-language-action model | Random friction and light in the simulation = Domain randomisation
+= Today's best systems combine all of them.
+
+?num In the simulation, 4,000 robots practise at the same time for 1 hour. How many hours of practice is that? | 4000 | 0 | 10000 | 500 | hours
+= Almost half a year, day and night, in one hour.
+
+## Self-driving cars
+Cameras and sensors, a map in the head, a forecast of what the others will do, a plan. The normal day is solved. Hard are the rare cases: a cow on the motorway, a child in a dinosaur costume. This is the **long tail**.
+
+?order What a self-driving car does | Look with cameras and sensors | Recognise people, cars and signs | Predict where they will go | Plan a safe path | Steer and brake
+= Perception, prediction, planning, control.
+
+?tf A robot that works perfectly in the simulation will also work perfectly in the real world. | no
+= Friction, light and loose screws are different there. This is the sim-to-real gap.
+
+!recap
+- Moravec: what is easy for us is hard for robots.
+- See, think, act, many times per second.
+- Learning in simulation, by copying, and with language.
+- The rare cases are the hard ones.
+
+!iv What is the sim-to-real gap, and how do you reduce it?
+Policies trained in simulation often fail on real robots, because physics, sensors and looks differ. Domain randomisation varies friction, mass, lighting and delays during training, so the policy becomes robust. System identification makes the simulator closer to reality, and a small amount of real data is used for fine-tuning.
+I would also add safety limits below the learned policy, test in steps, and measure success with real trials. Newer vision-language-action models use large robot datasets and pre-trained vision-language models, so they generalise better to new objects and instructions.
+
+!term Moravec's paradox = What is easy for people is hard for machines, and the other way round.
+!term Sim-to-real gap = The difference between the simulation and the real world.
+!term Imitation learning = Learning by copying what a person shows.
+!term VLA model = Vision-language-action: sees, understands a sentence, and moves.
+
+
+# causal-ml | Why? Cause and effect
+goal Tell correlation from cause, and find the hidden third.
+
+## Ice cream is dangerous!
+On days when a lot of ice cream is sold, more people have accidents while swimming. So should we forbid ice cream? Of course not. It is the **heat**: it brings people to the ice cream and into the water. A hidden third thing that causes both is called a **confounder**.
+!w causal
+!say On the screen, each dot is one day: ice cream sales and swimming accidents. All days together show a strong link. Now look only at days with the same temperature. The link disappears. It was the heat all the time.
+
+?match What is the hidden third? | Ice cream and swimming accidents = Heat | Large feet and good reading, in children = Age | Many firefighters and large damage = Size of the fire | Coffee drinkers and lung cancer = Smoking
+= Learn to ask "what else could cause both?" It is the most useful question in data science.
+
+## Three floors
+!stack Seeing: people who take the medicine are healthier | Doing: what happens if I give it to people? | Imagining: would this person have recovered without it?
+!say The ladder of Judea Pearl. First floor, seeing: people who take the medicine are healthier. Second floor, doing: what happens if I give it to people? Third floor, imagining: would this person have recovered without it?
+Normal machine learning lives on the first floor. It predicts well, but it does not know what happens when you **act**.
+
+?mc A model predicts well who will cancel a contract. Whom should you call with an offer?
++ Those whose decision will change because of the call
+- Those with the highest risk, no matter why they leave
+- All customers, to be sure that nobody is forgotten
+- Those who would never cancel, because they are friendly
+= Some leave anyway. Some only remember through your call that they wanted to cancel. This is **uplift modelling**.
+
+## How do you find a cause?
+The best way: an **experiment** with chance, the A/B test. If that is not possible or not decent, you can look for a natural experiment: two neighbouring towns, only one of them has the new rule.
+!formula effect = (after − before here) − (after − before there)
+!say This is called difference in differences: the change here, minus the change in the comparison town.
+
+?num Your town: accidents fall from 100 to 70. The neighbour, without the new rule: from 100 to 90. How many accidents did the rule prevent? | 20 | 0 | 40 | 1 | accidents
+= (70 − 100) − (90 − 100) = −30 + 10 = −20. Ten would have gone away anyway.
+
+?sort Can you conclude a cause? | Yes, fairly safe: An A/B test with 50,000 people; A medicine trial with groups chosen by chance | No: People who read more earn more; Countries with more televisions live longer
+= Without chance or a very good comparison, be careful with "because".
+
+?order Answer a "why" question | Draw what could influence what | Look for hidden third things | Make an experiment if you can | Otherwise compare similar groups | Say honestly how sure you are
+= The drawing with arrows is called a causal graph.
+
+?tf If a model predicts something very well, it also knows the cause. | no
+= Wet streets predict rain very well. But they do not make it.
+
+!recap
+- Correlation is not cause. Look for the confounder.
+- Seeing, doing, imagining: three floors.
+- Best proof: an experiment with chance.
+- Uplift: act where your action changes something.
+
+!iv How do you estimate the effect of a campaign if you cannot run an A/B test?
+I draw a causal graph and list the confounders. If I have a comparison group with a similar trend, I use difference in differences. If people were treated above a threshold, regression discontinuity. Otherwise I balance the groups with propensity scores or regression on the confounders that I can measure.
+I check the assumptions, for example parallel trends before the campaign, run placebo tests, and report the uncertainty. Unmeasured confounders remain a risk, and I say so. For the next time, I suggest holding back a small random control group.
+
+!term Confounder = A hidden third thing that causes both others.
+!term Uplift modelling = Predicting whose behaviour will change because of an action.
+!term Difference in differences = Compare the change here with the change in a similar place.
+
+
+# ai-for-science | AI as a scientist's helper
+goal Tell the story of AlphaFold and what comes after it.
+
+## A 50-year-old puzzle
+Proteins are the machines of life. Each one is a long chain of small parts that folds into a certain shape. The shape decides what it can do. Finding the shape of **one** protein took a researcher months or years. In 2020, the program **AlphaFold** by DeepMind predicted many shapes almost as well as the experiments. Later, more than 200 million were published for free. In 2024, there was a Nobel Prize in Chemistry for it.
+
+## Fold one yourself
+!w fold
+!say On the screen is a chain of ten beads. The filled ones hate water and want to sit next to each other. Tap a bead, and the chain behind it turns. How many contacts can you make? Four are possible, and only one single fold reaches them.
+
+?mc Why was the folding of proteins so hard to calculate?
++ A chain can fold in an unimaginably large number of ways
+- Proteins are too small to exist on a computer
+- Nobody knew what proteins are made of
+- The proteins change their parts each morning
+= Even our ten beads can fold in more than two thousand different ways. A real protein has hundreds of parts.
+
+?num A chain of 6 beads: the last 4 can each go in 3 directions. How many ways are that at most? 3 × 3 × 3 × 3 = … | 81 | 0 | 200 | 1 | ways
+= With 100 beads, it would be a number with 47 digits.
+
+## Why did it work here?
+Three things came together: a clear question, **a large, clean collection of data** (shapes that people had measured for 50 years), and a fair competition where everybody was tested on unknown proteins. Remember these three. They tell you where AI can succeed next.
+
+?sort Good field for AI? | Good conditions: Weather: decades of measurements everywhere; New materials with simulated data | Hard: A disease with 12 known cases; A question that nobody can measure
+= No data, no luck.
+
+## More stories
+- **Weather**: models calculate the forecast in a minute that needed a supercomputer for hours.
+- **Medicine**: finding antibiotics among millions of substances.
+- **Mathematics**: programs that find proofs which a computer can check line by line.
+- **Physics**: neural networks that know the laws of nature as part of their loss.
+
+?match What did AI do? | AlphaFold = Shape of proteins | Weather models = Forecast in minutes | Search for antibiotics = Sort millions of substances | Proof programs = Steps that a computer can check
+= In each case the AI **suggests**, and an experiment or a proof **decides**.
+
+?order From an idea to a medicine | The model sorts 10 million substances | People choose 100 of them | The laboratory tests them | A few go into trials with patients | Years later there is a medicine
+= AI makes the first step much faster. The later ones still take time.
+
+?tf Since AlphaFold, no more experiments are needed in biology. | no
+= The model predicts. Experiments must confirm, and many questions are still open.
+
+!recap
+- AlphaFold solved a 50-year-old puzzle and was honoured with a Nobel Prize.
+- Success needs a clear question, clean data and a fair test.
+- AI suggests, the experiment decides.
+- Weather, medicine, mathematics, materials: much is still open.
+
+!iv Why was AlphaFold successful, and what can we learn from it for other fields?
+There was a precise goal, a large public database of measured structures, a fair blind competition called CASP, and related sequences that hold evolutionary information. The architecture combined attention with knowledge about geometry, and it also predicts how sure it is.
+For other fields I ask the same: is the target well defined, are there enough good data, can results be checked cheaply? If so, ML can narrow the search enormously. The confidence estimate matters, because scientists must know where to trust the prediction and where to run an experiment.
+
+!term AlphaFold = A program that predicts the shape of proteins from their building plan.
+
+
+# reading-papers | How to read a research paper
+goal Read a paper in 30 minutes and know what is important.
+
+## Not from start to end
+A paper is not a novel. If you start at the top and read each word, you will be asleep on page 3. Experts read in **three rounds**, like looking at a flat: first from the street, then a quick walk through, and only if you like it, you check the pipes.
+
+?order Three rounds | Title, summary, pictures, conclusion: 5 minutes | Main idea and results, skip the maths: 15 minutes | Decide: is it worth more? | Every detail, and try the code: hours
+= Most papers deserve only the first round. That is normal.
+
+## Five questions
+After each paper, answer these in one sentence each:
+!stack What problem do they solve? | What is the new idea? | How do they prove it? | What did they not show? | What can I use?
+!say Five questions. What problem do they solve? What is the new idea? How do they prove it? What did they not show? And what can I use from it?
+
+?match "Attention is all you need", 2017 | Problem = RNNs are slow and forget | New idea = Only attention, no recurrence | Proof = Better translation, much less training time | Not shown = Very long texts: the work grows with the square
+= You already know the content of this famous paper. You learned it on the Transformer line.
+
+## Read the results like a detective
+- Is the **comparison fair**? Same data, same computing power?
+- Is the comparison method old or badly tuned?
+- Is the difference larger than chance? Several runs?
+- The **ablation table**: they remove one part after another. It shows what really brought the gain.
+
+?mc A paper says: "Our model is 0.3% better." It was run once. What do you think?
++ It could be luck, I want to see several runs with different seeds
+- 0.3% is always a great step for science
+- The paper must be wrong, because the number is small
+- One run is enough, computers do not make mistakes
+= Different seeds alone can easily make 0.3%.
+
+?sort Good or bad sign? | Good sign: Code and data are public; An ablation table; They write about weak spots | Bad sign: Only compared with methods from 2015; Only the best run is shown
+= "Limitations" is one of the most useful chapters.
+
+## Where to find them
+**arXiv** is the free library for new papers. But careful: nobody has checked them yet. Conferences like NeurIPS, ICML, ICLR and ACL have checked theirs. In the beginning, a good blog post about the paper helps more than the paper.
+
+## One paper a week
+Choose one topic, not ten. Write half a page about each paper. After half a year, you have 25 pages that hardly anyone else has. And in the interview you can say: "I recently read …". That makes an impression.
+
+?num One paper a week, 45 minutes each. How many hours in 20 weeks? | 15 | 0 | 40 | 1 | hours
+= Two working days. For a real advantage, that is cheap.
+
+?tf A paper on arXiv has always been checked by independent experts. | no
+= Anyone in the field can upload there. Checking happens later, at conferences and journals.
+
+!recap
+- Three rounds: overview, idea, details.
+- Five questions, one sentence each.
+- Check: fair comparison, several runs, ablation.
+- One topic, one paper a week, half a page of notes.
+
+!iv Tell me about a paper that you have read recently.
+Prepare one paper really well. A good structure: the problem in one sentence, the idea in two, the most important result with a number, one weakness, and what you would try next or have used yourself.
+For example: "LoRA solves the problem that fine-tuning large models needs a lot of memory. It freezes the weights and learns two small matrices. The quality is close to full fine-tuning with less than one percent of the parameters. A weak point is that a small rank may not be enough for big changes. I used it in my project to teach a small model our answer style."
+
+!term arXiv = A free online library for new research papers, before experts have checked them.
+!term Ablation study = Removing one part after another to see what really helps.
+!term Peer review = Independent experts check a paper before it is published.

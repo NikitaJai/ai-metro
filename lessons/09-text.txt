@@ -1,0 +1,309 @@
+@line TX | Text | #8B5A36 | #fff | Teaching machines to read | speech
+
+# bag-of-words | Counting words: TF-IDF
+goal Turn a text into numbers in the simplest useful way.
+
+## A bag of words
+Take a text, cut it into words, throw them all into a bag and count. The order is lost. "Dog bites man" and "man bites dog" look the same. It sounds stupid, but it works surprisingly well for finding the **topic** of a text.
+
+## The problem with "the"
+!w tfidf
+!say On the screen are four small texts. If you only count, the word "the" always wins, and it says nothing. If you also ask how rare a word is in the other texts, then "the" gets zero, and words like "metro" or "tea" rise to the top.
+
+## TF-IDF
+- **TF**, term frequency: how often is the word in this text?
+- **IDF**, inverse document frequency: how rare is it in all texts?
+!formula TF-IDF = count in this text × log(all texts / texts with this word)
+!say Multiply the count in this text by the logarithm of: number of all texts, divided by the number of texts that contain the word.
+
+?num A word appears in all 1,000 texts. What is log(1000 / 1000)? | 0 | 0 | 10 | 1 |
+= log(1) = 0. A word that is everywhere is worth nothing.
+
+?mc Which word gets the highest TF-IDF in an article about the metro?
++ "platform": often here, rare elsewhere
+- "and": often here, often everywhere
+- "today": once here, often elsewhere
+- "zebra": never here, rare elsewhere
+= Often here **and** rare elsewhere. Both must be true.
+
+## Big and empty
+Each word in the language gets its own column. With 50,000 words, each text is a row of 50,000 numbers, and nearly all are zero. This is called a **sparse** vector.
+
+?sort Where is TF-IDF good enough? | Good: Sort emails into topics; Search for an exact product number; A quick first model | Not enough: Is this joke ironic?; "Car" should also find "vehicle"
+= For TF-IDF, "car" and "vehicle" have nothing in common. The next station solves that.
+
+## Still alive
+Search engines used it for decades. Its better brother **BM25** is still a standard for keyword search today, also inside modern AI search. And TF-IDF plus logistic regression is a baseline that has embarrassed many a big neural network.
+
+?tf In a bag of words, "not good, bad" and "not bad, good" look the same. | yes
+= The same words, the same counts, the opposite meaning. That is the price for losing the order.
+
+!recap
+- Bag of words: count the words, forget the order.
+- TF-IDF: often here and rare elsewhere means important.
+- Simple, fast, a strong baseline. BM25 is its better version for search.
+- It does not know that two different words mean the same.
+
+!iv What is TF-IDF, and what are its limits?
+It weights each word by how often it appears in a document and how rare it is in the whole collection. So common words like "the" get almost no weight, and topical words stand out.
+Its limits: it ignores the order of words, it knows no synonyms, and the vectors are very large and sparse. For meaning-based search I use embeddings, but I often combine them with BM25, because exact names and codes are where keyword search is stronger.
+
+!term Bag of words = Describing a text by how often each word appears, without the order.
+!term TF-IDF = A weight that is high for words that are frequent in this text but rare in others.
+!term BM25 = An improved version of TF-IDF, the classic for keyword search.
+
+
+# word-embeddings | Embeddings: words as places
+goal Explain how a word becomes a point on a map.
+
+## Tell me who you walk with
+You do not know the word "tezgüino". Now read: "A bottle of tezgüino is on the table. Everybody likes tezgüino. Tezgüino makes you drunk." Now you know: it is an alcoholic drink. You learned it from the **neighbours**. That is the idea of embeddings: a word is known by the company it keeps.
+
+## A place for each word
+Every word gets a list of, say, 300 numbers. You can think of it as its address on a big map. Words that appear in similar sentences get addresses close together. Monday lives next to Tuesday. Tea lives next to coffee.
+!plot cosine Similar words point in a similar direction
+!say Picture arrows. Tea and coffee point in almost the same direction, tea and tyre do not. We measure this with cosine similarity, the angle between the arrows.
+
+## Calculate with meaning
+!w embed
+!say On the screen you can calculate: king minus man plus woman. The closest word is queen. Take away what makes a man, add what makes a woman, and the royal part stays.
+
+?mc What could "Paris − France + Italy" give?
++ Rome
+- Pizza
+- Berlin
+- London
+= The step from a country to its capital is about the same everywhere. It does not always work so nicely, but often.
+
+## How is it learned?
+**Word2vec** (2013) plays a simple game with billions of sentences: here is a word, guess its neighbours. Each time it is wrong, the numbers move a bit. In the end, nobody cares about the game. We keep the numbers.
+
+?order How word2vec learns | Give every word random numbers | Take a word and guess its neighbours | Compare with the real neighbours | Move the numbers a little
+= Self-supervised learning. The text itself has all the answers.
+
+?num Two arrows point in exactly the same direction. What is their cosine similarity? | 1 | -1 | 1 | 0.5 |
+= 1 means same direction, 0 means nothing in common, −1 the opposite direction.
+
+## Its weak spot
+Each word has only **one** address. "Bank" by the river and "bank" with money share the same place. That is wrong. Transformers fix this: there, a word gets a new vector in each sentence, depending on its neighbours.
+
+?tf In word2vec, the word "bat" has different vectors for the animal and for the cricket bat. | no
+= One word, one vector. This is called a static embedding. Transformers give contextual ones.
+
+!recap
+- An embedding is a list of numbers, like an address on a map of meaning.
+- Similar company, similar place. Measure with cosine similarity.
+- Learned by guessing neighbours, without labels.
+- Old embeddings have one vector per word, transformers one per word and sentence.
+
+!iv What is a word embedding, and how is it different from one-hot encoding?
+One-hot gives each word its own column, so all words are equally far apart, and the vectors are as long as the vocabulary. An embedding is a short, dense vector, for example 300 numbers, which is learned so that words used in similar contexts are close together.
+So a model can use what it learned about "tea" also for "coffee". Static embeddings like word2vec have one vector per word. Contextual embeddings from transformers depend on the sentence.
+
+!term Word2vec = A method from 2013 that learns word vectors by guessing neighbouring words.
+!term Contextual embedding = A vector for a word that depends on its sentence, so "bank" can mean two things.
+
+
+# n-grams | N-grams: the first language models
+goal Understand what a language model is, with nothing but counting.
+
+## What comes next?
+"Good …" You think: morning. Or luck, or night. You do not think "Good refrigerator". You have a **language model** in your head: it knows how likely each next word is. The simplest machine for this only counts.
+!w bigram
+!say On the screen, a tiny model has read thirty-six short sentences. It only counts which word came after which. After the word "hot", tea came most often. If you let it write, it makes sentences that sound almost right. With more words of memory, it gets better, but starts to repeat what it has read.
+
+## Counting is enough
+- **Bigram**: looks at 1 word before.
+- **Trigram**: looks at 2 words before.
+- **N-gram**: looks at n − 1 words before.
+
+?num After "hot" the text has "tea" 6 times and "samosa" 2 times. How likely is "tea", in percent? | 75 | 0 | 100 | 5 | %
+= 6 of 8. That is all the maths in an n-gram model.
+
+?mc Why not simply look at the last ten words?
++ Most combinations of ten words never appeared in the text
+- The computer cannot count to ten
+- Long sentences are not allowed
+- It would make the model too friendly
+= This is the problem of **sparsity**. Real language is always new. You need a model that understands similar sentences, not only the same ones.
+
+## How good is a language model?
+Give it a real text and see how surprised it is by each next word. This is measured as **perplexity**. A perplexity of 10 means: on average, it is as unsure as if it had to choose between 10 equally likely words. Lower is better.
+
+?sort Which perplexity is it? | Low: "Happy birthday to …"; A model that has seen similar texts | High: A random list of words; A text in a language it does not know
+= Perplexity is e to the power of the cross-entropy. The same loss that trains every LLM.
+
+## The same game, a bigger player
+ChatGPT, Claude and the others do exactly this: predict the next piece of text. The difference is that they do not count. They have a huge neural network that has learned what sentences **mean**, so it can continue sentences that nobody has ever written.
+
+?tf A large language model also predicts the next piece of text, again and again. | yes
+= The game is the same as in this tiny example. The player is a billion times bigger.
+
+!recap
+- A language model says how likely each next word is.
+- N-grams only count. More memory helps, until everything is new.
+- Perplexity: how surprised the model is. Lower is better.
+- LLMs play the same game with a neural network.
+
+!iv What is perplexity?
+It measures how well a language model predicts a text. Technically it is the exponential of the average cross-entropy per token. You can read it as the number of equally likely choices the model feels it has at each step.
+Lower is better. But I only compare models with the same tokeniser and the same test text. And a low perplexity does not mean that a model is helpful or tells the truth, so for real use I need other tests too.
+
+!term Language model = A model that says how likely each next word or token is.
+!term N-gram = A group of n words in a row. An n-gram model only counts such groups.
+!term Perplexity = How surprised a language model is by a text. Lower is better.
+
+
+# rnn | RNNs: reading with a memory
+goal Explain how a network can read a sentence word by word.
+
+## One word at a time
+You read this sentence word by word, and keep in mind what came before. A **recurrent neural network**, RNN, does the same. It has a small memory. It takes a word, mixes it into the memory, takes the next word, and so on.
+!flow memory + "the" > memory + "film" > memory + "was" > memory + "boring" > answer
+!say Memory plus "the", then plus "film", then plus "was", then plus "boring". At the end, the memory holds the whole sentence, and the network gives its answer.
+It is always the **same** small network, used again and again. So a sentence can have any length.
+
+## The memory fades
+!w memory
+!say On the screen, the network reads a long sentence: the film that my friend from Pune showed me last night was boring. With each new word, the older ones fade. At the end, almost nothing is left of the word "film". So what was boring?
+
+?num In each step, 70% of the old memory stays. How much of the first word is left after 2 more words, in percent? | 49 | 0 | 100 | 1 | %
+= 0.7 × 0.7 = 0.49. After 10 words it is less than 3%.
+
+?mc Why do simple RNNs learn long connections badly?
++ The learning signal shrinks with every step back in time
+- They cannot read more than ten letters
+- They read the sentence from right to left
+- They have too many layers of pixels
+= A sentence of 50 words is like a network with 50 layers. You know this from vanishing gradients.
+
+## One after the other
+There is a second problem. Word 50 must wait for word 49, which waits for word 48. A GPU could do thousands of things at the same time, but it has to wait. Training on the whole internet would take forever.
+
+?sort Good or bad in RNNs? | Good: Sentences of any length; Few weights; Small memory use | Bad: Forgets early words; Cannot work in parallel
+= Transformers solve both bad points. But let us first see how people repaired the memory.
+
+## Where they are still used
+Small devices, sensor data, sometimes speech. And the idea came back in a modern form: **state space models** like Mamba also carry a memory from step to step. You find them on the Frontier line.
+
+?tf An RNN uses the same weights for every word of the sentence. | yes
+= Weight sharing over time, like a CNN shares weights over the picture.
+
+!recap
+- An RNN reads word by word and keeps one memory.
+- The memory fades, and gradients vanish over long sentences.
+- It must read one after the other, so it is slow to train.
+
+!iv What are the main weaknesses of RNNs?
+First, long-range dependencies: the gradient passes through each time step, so it vanishes or explodes, and early words are forgotten. LSTM and GRU soften this with gates, but do not fully solve it.
+Second, they are sequential: step t needs step t minus 1, so training cannot use the parallel power of GPUs along the sequence. Transformers replaced them because attention connects any two positions directly and processes all positions at the same time.
+
+!term RNN = Recurrent neural network: reads step by step and carries a memory along.
+!term Hidden state = The memory of an RNN: a list of numbers that is updated with each word.
+
+
+# lstm | LSTM: memory with doors
+goal Explain what the gates in an LSTM do.
+
+## A notebook with rules
+You listen to a long talk. You cannot remember everything. So you have a notebook. For each sentence you decide: what do I cross out? What do I write down? What do I need right now? The **LSTM**, long short-term memory, does the same with three **gates**.
+- **Forget gate**: what can go?
+- **Input gate**: what is new and worth keeping?
+- **Output gate**: what do I need for the answer now?
+
+## See the difference
+!w memory {"gates": true}
+!say On the screen is the same long sentence. The simple network forgets the word "film". The LSTM has protected it, because it decided that it is important. At the end it still knows what was boring.
+
+?match Which gate? | Forget gate = A new sentence starts, the old subject can go | Input gate = Here is a new name, write it down | Output gate = Now I need the verb form for "she" | Cell state = The notebook itself
+= A gate is a sigmoid: 0 is closed, 1 is open, and anything in between is possible.
+
+## Why it helps
+The notebook, called the **cell state**, runs straight through all steps, and things are only added or removed. You know this trick: it is like the plus sign in a residual connection. The learning signal can walk back without fading. LSTM is from 1997, eighteen years before ResNet.
+
+?mc What does a forget gate value of 0.95 mean?
++ Keep 95% of this part of the memory
+- Forget 95% of this part of the memory
+- The answer is 95% right
+- 95 words have been read
+= A confusing name. "Forget gate = 1" means: keep everything.
+
+## GRU, the small sister
+The **GRU** has only two gates and no separate notebook. Fewer weights, faster, often just as good.
+
+?num A forget gate stays at 0.99. How much of the memory is left after 2 steps, in percent, rounded? | 98 | 50 | 100 | 1 | %
+= 0.99 × 0.99 = 0.98. A simple RNN with 0.7 would have 49% left.
+
+## Its time is over, mostly
+From about 2014 to 2018, LSTMs ran translation apps, voice assistants and keyboards. Then transformers took over. Today you need the idea for interviews, for small devices and for some time series.
+
+?sort What is true? | LSTM: Three gates and a cell state; Remembers longer than a simple RNN | GRU: Two gates; Fewer weights
+= Both still read one word after the other. That slow point stayed.
+
+?tf An LSTM can read all words of a sentence at the same time. | no
+= It still goes step by step. Only attention removed that limit.
+
+!recap
+- LSTM: a notebook (cell state) and three gates: forget, input, output.
+- Gates decide what stays, so memory lasts longer.
+- GRU: simpler, two gates.
+- Still one word after the other. Transformers replaced both.
+
+!iv How does an LSTM solve the vanishing gradient problem?
+It has a cell state that is changed by adding and by gates, instead of being multiplied by a weight matrix at each step. If the forget gate is close to one, the gradient passes through many steps almost unchanged.
+So it can keep information over long distances much better than a simple RNN. It does not remove the problem completely, and it is still sequential. A GRU does nearly the same with two gates and fewer parameters.
+
+!term LSTM = A recurrent network with gates that decide what to forget, to store and to use.
+!term Gate = A number between 0 and 1 that decides how much information may pass.
+!term GRU = A simpler version of the LSTM with two gates.
+
+
+# seq2seq | Translation, and the birth of attention
+goal Say which problem attention was invented for.
+
+## Two networks, one narrow bottle
+To translate, people used two networks. The **encoder** reads the English sentence and squeezes it into one vector. The **decoder** takes this vector and writes the French sentence. This is called **sequence to sequence**.
+!flow English sentence > Encoder > one vector > Decoder > French sentence
+!say An English sentence goes into the encoder, becomes one single vector, and the decoder writes the French sentence from it.
+Now imagine you read a whole page, close the book, and translate it from memory. Impossible. But this is what the decoder had to do. All meaning had to fit through one **bottleneck**.
+
+?mc What was the problem with one single vector for the whole sentence?
++ Long sentences lose details, because everything must fit into it
+- A vector cannot be sent to another network
+- French words have no numbers
+- The encoder was too fast for the decoder
+= Translations got clearly worse for longer sentences.
+
+## Open the book again
+In 2014, a simple idea changed everything: let the decoder **look back** at all English words while it writes. For each new word it decides which ones matter right now. This is **attention**.
+!w align
+!say On the screen, "the red car is fast" becomes French, word by word. For each French word, lines show which English words the network looks at. For "car" and "red" the order is swapped, because in French the colour comes after the thing. Attention finds the right word anyway.
+
+?order How attention helps with each new word | Compare the current state with all English words | Turn the scores into shares with softmax | Mix the English words with these shares | Write the next French word
+= Score, softmax, mix. Exactly these three steps are in every transformer today.
+
+?num The shares for three words are 0.7, 0.2 and one more. How big must the third one be? | 0.1 | 0 | 1 | 0.05 |
+= Softmax makes them add up to 1.
+
+## From helper to hero
+At first, attention was only a helper for RNNs. Three years later, a team at Google asked: if attention is so good, do we need the RNN at all? They threw it out. The paper was called "Attention Is All You Need". That is the next line of our metro: Transformers.
+
+?match Put the pieces together | Encoder = Reads the input | Decoder = Writes the output | Bottleneck = One vector for everything | Attention = Look back at all words
+= Encoder and decoder still exist, for example in translation and speech recognition models.
+
+?tf Attention was invented together with the transformer in 2017. | no
+= It came in 2014, for translation with RNNs. The transformer made it the main thing.
+
+!recap
+- Sequence to sequence: an encoder reads, a decoder writes.
+- One vector for all was a bottleneck.
+- Attention lets the decoder look back at every input word.
+- Score, softmax, mix: the core of every transformer.
+
+!iv What problem did attention originally solve?
+In encoder-decoder models with RNNs, the whole input had to be squeezed into one fixed vector. For long sentences, information got lost.
+Attention lets the decoder look at all encoder states at every step and take a weighted average, with weights that depend on what it needs right now. That removed the bottleneck, improved long translations, and gave a nice picture of which words belong together. The transformer then used attention alone, without recurrence.
+
+!term Encoder = The part of a model that reads the input and turns it into vectors.
+!term Decoder = The part of a model that writes the output step by step.
+!term Attention = Looking at all words and mixing them, with more weight on the ones that matter now.

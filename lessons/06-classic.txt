@@ -1,0 +1,756 @@
+@line CL | Classic ML | #0E9AA0 | #fff | The tools that still win on tables | tree
+
+# knn | Nearest neighbours
+goal Explain the simplest classifier in the world and its two weak spots.
+
+## Tell me who your friends are
+You move to a new city and want to know if a street is expensive. You ask the five nearest houses. Four say "expensive", one says "cheap". So you guess: expensive. That is **k-nearest neighbours**, or kNN. The k is the number of neighbours you ask.
+
+## Let them vote
+!w knn
+!say On the screen is a map with blue and orange points. You put a new point anywhere, and its nearest neighbours vote. If only one neighbour votes, the map is full of tiny islands. With more voters, the border becomes calm.
+
+?num You use k = 5. Three neighbours are orange, two are blue. How many votes does the winner have? | 3 | 0 | 5 | 1 | votes
+= Orange wins 3 to 2. For two classes, take an odd k, so there is never a tie.
+
+?mc What happens if k is 1?
++ The model follows every odd point and overfits
+- The model becomes very simple
+- It always picks the most common class
+- It needs no data
+= A single wrong label then decides over its whole surroundings. With a very large k it is the opposite: the biggest class wins everywhere.
+
+## It never studies
+kNN has no training. It simply keeps all examples. This is why it is called a **lazy** learner. The work comes later: for every new point, it has to measure the distance to all stored points.
+!vs kNN: training takes no time; each answer is slow; needs all the data in memory | Linear model: training takes time; each answer is very fast; needs only the weights
+
+## Two weak spots
+- **Different scales.** Income in rupees drowns the age in years. Always scale the features first.
+- **Too many columns.** With hundreds of features, all points are about equally far apart. "Near" loses its meaning. This is the **curse of dimensionality**.
+
+?sort Good or bad for kNN? | Good: 5 scaled features; A few thousand rows; Similar things get similar labels | Bad: 500 raw columns; Features with very different units; Millions of rows and answers in 1 ms
+= For the last one there are clever indexes that find almost the nearest points very fast.
+
+## Why it is modern again
+When an AI searches your documents, it turns every text into a list of numbers and looks for the **nearest** ones. That is kNN. You will meet it again as vector search on the line Apps with LLMs.
+
+?tf Searching for the most similar documents by their vectors is a nearest neighbour search. | yes
+= The oldest idea in this list is at the heart of the newest apps.
+
+!recap
+- kNN: ask the k nearest examples and let them vote. For numbers, take their average.
+- Small k: overfitting. Large k: too simple.
+- No training, but slow answers.
+- Scale the features, avoid too many columns.
+
+!iv How does kNN work, and how do you choose k?
+For a new point I find the k closest training points and take the majority class, or the average for regression. There is no real training, so prediction is the expensive part.
+I choose k with cross-validation. A small k has low bias and high variance, a large k the opposite. I scale the features first, because the distance would otherwise be dominated by the feature with the largest numbers.
+
+!term k-nearest neighbours = A method that looks at the k most similar known examples and copies their answer.
+!term Curse of dimensionality = With very many features, all points are about equally far apart, so distance stops being useful.
+
+
+# naive-bayes | Naive Bayes: the spam fighter
+goal Understand how counting words can beat spam.
+
+## Counting words
+Take a thousand old emails. In spam, the word "free" appears often. In normal mail, the word "meeting" does. For a new email, look at each word and ask: does this word look more like spam or more like normal mail? Then combine all the hints.
+
+## Build a message
+!w nb
+!say On the screen you write a message from single words. It starts at forty percent, because forty percent of all mail is spam. The word "free" pushes the chance up. The word "meeting" pulls it down. Every word gives its own push.
+
+?mc Why does the calculation not start at 0% or 50%?
++ Because we already know how much of all mail is spam
+- Because 40 is a lucky number
+- Because the first word is always spam
+- Because of rounding
+= This is the prior from the station about Bayes. Before you read anything, you know the base rate.
+
+## Why "naive"?
+The method pretends that all words are **independent**. As if "machine" and "learning" had nothing to do with each other. That is clearly wrong. But it makes the calculation very easy, and the final decision is often still right.
+!formula score of spam = P(spam) × P(word 1 given spam) × P(word 2 given spam) × …
+!say You take the share of spam, and multiply it by how often each word appears in spam. You do the same for normal mail. The bigger score wins.
+
+?num 20% of spam mails contain "win", and 2% of normal mails do. How many times more typical for spam is this word? | 10 | 1 | 40 | 1 | times
+= 20 / 2 = 10. One word can move the chance a lot.
+
+## Two small tricks
+**A word never seen before** has a probability of zero. Zero times anything is zero, and the whole score dies. So we pretend that we saw every word once more than we did. This is called **Laplace smoothing**.
+**Many small numbers** multiplied become so tiny that the computer rounds them to zero. So we add their logarithms instead.
+
+?match Which trick for which problem? | Laplace smoothing = A word was never seen in spam | Logarithms = The product gets too tiny | Prior = Most mail is normal | Independence = Makes the calculation easy
+= All four together are the complete method.
+
+## Where it is still used
+Spam filters, sorting support tickets, a quick first model for any text. It trains in seconds, needs little data and runs on anything. Its probabilities are often too extreme, though. Trust the order, not the exact percentages.
+
+?tf Naive Bayes is useless, because words are never really independent. | no
+= The assumption is wrong, but the decision often stays right. In ML, "wrong but useful" is a compliment.
+
+!recap
+- Naive Bayes counts how typical each word is for each class.
+- "Naive": it pretends the features are independent.
+- Smoothing saves you from zeros, logs from tiny numbers.
+- Fast, small, a great first model for text.
+
+!iv What is naive about Naive Bayes, and why does it still work?
+It assumes that the features are independent of each other, once you know the class. For words that is false. But to classify, only the order of the class scores matters, not their exact values, and the order is often still correct.
+It is very fast, needs little data and works well as a baseline for text. I would add Laplace smoothing for unseen words and calculate with log probabilities.
+
+!term Naive Bayes = A fast classifier that multiplies the evidence of every feature as if they were independent.
+!term Laplace smoothing = Adding a small count to everything, so that an unseen word does not make the whole result zero.
+
+
+# decision-trees | Decision trees: 20 questions
+goal Read a decision tree and say why it overfits.
+
+## The guessing game
+You know the game: think of an animal, and I ask yes or no questions. "Can it fly?" "Does it live in water?" A good first question cuts the possibilities in half. A **decision tree** plays this game with data.
+!flow More than 3 complaints? > Yes: no login for 10 days? > Yes: will cancel
+!say For example: does the customer have more than three complaints? If yes: no login for ten days? If yes again: this customer will probably cancel.
+
+## Cut the picture
+!w tree
+!say On the screen, blue points are customers who stay, orange ones cancel. One question makes one straight cut through the picture. With two or three questions in a row you get sensible areas. With eight, there are tiny boxes around single points: the tree has learned by heart.
+
+?mc How does the tree choose its next question?
++ It tries all cuts and takes the one that makes the two sides purest
+- It takes the columns in alphabetical order, one after the other
+- A person writes all the questions down before the training
+- It chooses a random column and a random border each time
+= "Pure" means: mostly one class on each side.
+
+## How pure is a group?
+A common measure is **Gini impurity**. Take two points by chance. How likely do they belong to different classes?
+!formula Gini = 1 − (share of class A)² − (share of class B)²
+!say Gini is one minus the share of class A squared, minus the share of class B squared. If all points have one class, it is zero. If it is half and half, it is zero point five, the worst case for two classes.
+
+?num A group has 5 blue and 5 orange points. What is its Gini impurity? | 0.5 | 0 | 1 | 0.05 |
+= 1 − 0.25 − 0.25 = 0.5, as mixed as it gets with two classes.
+
+## Loved and hated
+!vs Loved: anyone can read it; no scaling needed; numbers and categories | Hated: overfits easily; ten changed rows can give a different tree; only straight cuts
+Against overfitting: limit the depth, ask for a minimum number of points in each leaf, or cut weak branches off afterwards. That last one is called **pruning**.
+
+?sort Does it help against overfitting? | Helps: Maximum depth 4; At least 20 points per leaf; Pruning | Makes it worse: Unlimited depth; One point per leaf is fine
+= A tree without limits gets 100% on the training data. Now you know what that means.
+
+?tf Before training a decision tree you must scale all features. | no
+= The question "is income over 50,000?" works in any unit. Scaling changes nothing.
+
+!recap
+- A tree asks one yes or no question after the other.
+- Each question should make the groups as pure as possible (Gini or entropy).
+- Easy to read, no scaling, but overfits quickly.
+- Limit depth and leaf size, or prune.
+
+!iv How does a decision tree decide where to split?
+At each node it tries all features and many thresholds and takes the split that lowers the impurity the most. For classification that is Gini impurity or entropy, for regression the variance.
+It is greedy: it takes the best split now and never looks back. That makes it fast, but not always the best tree overall. Without limits it grows until every leaf is pure and overfits, so I limit the depth or the leaf size.
+
+!term Decision tree = A model that asks a series of yes or no questions and ends in an answer.
+!term Gini impurity = How mixed a group is. 0 means only one class.
+!term Pruning (trees) = Cutting off branches of a tree that do not help on new data.
+
+
+# random-forest | Random forest: ask many trees
+goal Explain why many weak opinions make one strong one.
+
+## The jar of sweets
+At a fair, people guess the number of sweets in a jar. Most are far off. But the **average** of all guesses is often surprisingly close. The mistakes go in different directions and cancel out. One condition: people must not copy from each other.
+
+## Many different trees
+A single deep tree is clever but nervous. So we grow a few hundred of them and let them vote. To make them different, we use two tricks:
+- Each tree gets its own **random sample of the rows**, drawn with repetition. This is called **bagging**.
+- At each question, a tree may only look at a **random part of the columns**.
+!w forest
+!say On the screen, one tree draws hard edges and strange islands. Add more trees, and the border gets soft and calm. Pale areas mean: the trees do not agree here.
+
+?mc Why may each tree only see a part of the columns at each question?
++ Otherwise all trees would look almost the same
+- To save electricity
+- Because trees cannot count further
+- To make every tree better
+= If one column is very strong, every tree would start with it. The same mistakes would not cancel out.
+
+?tf Every single tree in the forest must be excellent. | no
+= They should be better than guessing, and different from each other. The vote does the rest.
+
+## Free extras
+**Out-of-bag score.** Each tree misses about a third of the rows, just by chance. Test it on these rows and you get an honest score without a validation set.
+**Feature importance.** You see which columns helped the most. Handle it with care: columns with many different values look more important than they are.
+
+?num A forest has 300 trees. 210 vote "cancel". What probability does it give, roughly? | 70 | 0 | 100 | 5 | %
+= 210 of 300. In scikit-learn the forest averages the probabilities of the trees, which is nearly the same idea.
+
+## In code
+```py
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.datasets import load_iris
+X, y = load_iris(return_X_y=True)
+model = RandomForestClassifier(n_estimators=200, oob_score=True, random_state=0)
+model.fit(X, y)
+print(model.oob_score_ > 0.9)
+```
+```out
+True
+```
+!say With scikit-learn it takes three lines. Two hundred trees, trained on the famous iris flowers, are right on more than ninety percent of the rows they did not see.
+
+?sort What is typical for a random forest? | True: Works well without much tuning; More trees do not make it overfit; Trees can be trained at the same time | False: Easy to read like one tree; Needs scaled features
+= More trees only make the vote calmer. After a few hundred, it stops helping and only costs time.
+
+!recap
+- Average many different trees: the random mistakes cancel out.
+- Different by random rows (bagging) and random columns.
+- Strong without much tuning, hard to break.
+- You lose the easy reading of a single tree.
+
+!iv How does a random forest reduce overfitting compared to a single tree?
+A single deep tree has low bias but high variance. The forest trains many deep trees on bootstrap samples and lets each split see only a random subset of features, so the trees are less correlated. Averaging them lowers the variance, while the bias stays about the same.
+More trees do not cause overfitting, but very deep trees on noisy data still can. I tune the depth or leaf size and the number of features per split.
+
+!term Random forest = Many different decision trees that vote together.
+!term Bagging = Training each model on its own random sample of the data and averaging the answers.
+!term Ensemble = Several models that decide together.
+
+
+# boosting | Boosting: learn from mistakes
+goal Explain gradient boosting, the champion on tables.
+
+## A team that repairs
+A random forest asks many experts at the same time. **Boosting** works one after the other. The first small tree makes a rough guess. The second one looks only at what is **still wrong** and repairs a part of it. Then the third. Each one is weak. Together they are very strong.
+
+## Watch it work
+!w boost
+!say On the screen are dots that make a wave. We start with the average, a flat line. Orange lines show what is still wrong. Each new tree makes one small step in the right place. After twenty steps, the curve follows the wave. After sixty, it starts to copy the noise.
+
+?order How gradient boosting learns | Start with the average | Calculate what is still wrong | Train a small tree on these errors | Add a part of its answer to the total
+= Then go back to the second step. "Gradient" is in the name because the errors are the slope of the loss.
+
+## Small steps
+We do not add the full answer of each tree, only a part, for example 10%. This part is the **learning rate**. Small steps need more trees but give a better model.
+
+?num The model says 100, the truth is 140. A new tree predicts the whole error, 40. The learning rate is 0.1. What is the new guess? | 104 | 90 | 150 | 1 |
+= 100 + 0.1 × 40 = 104. The next tree will work on the remaining 36.
+
+## Forest or boosting?
+!say A random forest grows big trees at the same time and lowers the variance. It is hard to break. Boosting grows small trees one after the other and lowers the bias. It is often better, but it needs some tuning.
+!vs Random forest: trees at the same time; big trees; lowers variance; hard to break | Boosting: trees one after the other; small trees; lowers bias; often better, needs tuning
+
+?sort Bagging or boosting? | Bagging: Each tree has its own random sample; Trees do not know each other; Random forest | Boosting: Each tree repairs the last ones; Too many trees can overfit; XGBoost
+= This comparison is one of the most common interview questions on classic ML.
+
+## The famous three
+- **XGBoost**: made boosting famous, strong regularisation.
+- **LightGBM**: very fast on big data.
+- **CatBoost**: handles categories well by itself.
+They handle missing values, need no scaling, and are still very hard to beat on business tables. Always use **early stopping**: when the validation error stops falling, stop adding trees.
+
+?mc You have a table with 200,000 customers and 60 columns. What is a strong first serious model?
++ Gradient boosting
+- A large language model
+- A convolutional network
+- k-means
+= After a simple baseline, like logistic regression. Neural networks rarely win here.
+
+!recap
+- Boosting: small trees, one after the other, each repairs the rest of the error.
+- The learning rate decides how much of each tree counts.
+- XGBoost, LightGBM, CatBoost: the first choice for tables.
+- Use early stopping, because too many trees overfit.
+
+!iv What is the difference between bagging and boosting?
+Bagging trains many models independently on random samples and averages them. It mainly lowers variance. Random forest is the best example.
+Boosting trains models one after the other, and each one focuses on the errors of the ones before. It mainly lowers bias and often gives better accuracy on tables, but it can overfit, so I use a small learning rate and early stopping. Bagging is easy to run in parallel, boosting is sequential by nature.
+
+!term Gradient boosting = Many small trees trained one after the other, each repairing the errors of the ones before.
+!term XGBoost = A very popular library for gradient boosting. LightGBM and CatBoost are similar.
+
+
+# svm | SVM: the widest street
+goal Explain margin, support vectors and the kernel trick.
+
+## Keep your distance
+Two villages, and you must build a road between them. You could pass right next to the houses of one village. Wiser: build the **widest possible street**, so both sides have space. That is a **support vector machine**, SVM.
+!w margin
+!say On the screen you turn and move a street between two groups of houses. The street should be as wide as possible. At the best position, a few houses stand exactly at its edge.
+
+## The houses at the edge
+Only the points at the edge of the street decide where it goes. They are called **support vectors**. You can remove all other points, and the answer stays the same.
+
+?tf If you remove a point far away from the border, the SVM changes. | no
+= Only support vectors hold the street. The others could move to the moon.
+
+?mc Why do we want the widest street and not just any line that separates?
++ New points near the border are then more often on the right side
+- Because wide lines look better in a presentation
+- Because the model then needs much less memory
+- Because training is always faster with a wide street
+= A line that just squeezes by one house fails with the next small surprise.
+
+## When a house stands on the street
+Real data overlaps. So we allow some points to be on the street or on the wrong side, but for a price. The setting **C** is this price.
+- Small C: relaxed, wide street, a few mistakes are fine.
+- Large C: strict, narrow street, can overfit.
+
+## The kernel trick
+Blue dots in the middle, orange dots all around. No straight line can separate them. Now imagine that you lift the middle dots up, like pulling a cloth from below. Suddenly a flat sheet fits between them. A **kernel** does that without really calculating the new dimension. It only calculates how similar two points are.
+
+?match What does it mean? | Margin = The width of the street | Support vectors = Points at the edge of the street | C = Price for mistakes | Kernel = Makes curved borders possible
+= The most used kernel is called RBF. It measures how close two points are.
+
+## Where it stands today
+In the 1990s and 2000s SVMs were the stars. Today boosting wins on tables and neural networks on images and text. SVMs are still good for small, clean datasets with many features. In interviews they appear because they test if you understand margins.
+
+?sort Good case for an SVM? | Good: 2,000 rows, clean labels; More features than rows | Bad: 50 million rows; Raw photos in full size
+= Training a kernel SVM gets very slow with many rows, much worse than proportional.
+
+!recap
+- SVM: find the border with the widest street.
+- Only the support vectors decide.
+- C: how strict. Kernel: curved borders.
+- Scale your features. Good for small data, slow for big data.
+
+!iv Explain the kernel trick simply.
+Some data cannot be separated by a straight line. If we map it into a space with more dimensions, a flat border can separate it. Calculating this mapping would be expensive.
+But the SVM only needs dot products between pairs of points. A kernel function gives the dot product in the bigger space directly from the original points. So we get a curved border at the cost of a simple calculation. RBF is the usual choice, and I would tune C and gamma with cross-validation.
+
+!term Support vector machine = A classifier that looks for the border with the widest free space on both sides.
+!term Support vector = A training point at the edge of the margin. Only these points decide where the border is.
+!term Kernel = A function that measures how similar two points are and makes curved borders possible.
+
+
+# k-means | K-means: find the groups
+goal Run k-means in your head and know its limits.
+
+## Nobody gave you labels
+You have 10,000 customers and no idea what types there are. Maybe there are bargain hunters, weekend shoppers and night owls. **Clustering** finds such groups without any labels.
+
+## Two steps, again and again
+!w kmeans
+!say On the screen, three big crosses start at random places. Step one: every point goes to its nearest cross. Step two: every cross walks to the middle of its points. Repeat until nothing changes any more.
+!loop Every point chooses the nearest centre > Every centre moves to the middle of its points
+
+?order One full round of k-means | Place k centres | Give each point to its nearest centre | Move each centre to the average of its points | Check if anything changed
+= If something changed, go back to step two. It always stops after some rounds.
+
+?num A group has the values 2, 4 and 9. Where does its centre move? | 5 | 0 | 10 | 1 |
+= (2 + 4 + 9) / 3 = 5. This is where the word "means" comes from.
+
+## How many groups?
+You must choose k. Two helpers:
+- **Elbow**: plot the total distance for k = 1, 2, 3 and so on. Where the curve bends, extra groups stop helping.
+- **Silhouette**: is each point closer to its own group than to the next one? 1 is great, 0 means between two groups, below 0 is probably wrong.
+And ask people: can the marketing team do something useful with these groups?
+
+?mc With each extra group, the total distance to the centres gets smaller. Why not take k = 10,000?
++ Then every customer is a group of one, and you learned nothing
+- The computer cannot count that far
+- The distance would grow again
+- That is indeed the best choice
+= The distance is then zero. A perfect score and no insight at all.
+
+## Its limits
+- It looks for **round** groups of similar size.
+- **Bad luck at the start** can give a bad result. So it runs several times, and a smart start called k-means++ spreads the first centres out.
+- Extreme points pull the centres away.
+- Scale the features, because it uses distances.
+
+?sort Can k-means find it well? | Yes: Three round clouds of points; Customers by two scaled numbers | No: Two half moons; A small ring inside a big ring
+= For moons and rings there is DBSCAN. That is the next station.
+
+?tf If you run k-means twice, you may get two different results. | yes
+= It depends on the random start. Set a random seed and let it try several starts.
+
+!recap
+- Choose the nearest centre, move the centre, repeat.
+- You must choose k: elbow, silhouette and common sense.
+- Finds round groups only. Sensitive to the start, to outliers and to scaling.
+
+!iv How do you choose the number of clusters?
+I look at the elbow of the within-cluster distance and at the silhouette score for several values of k. Often there is no sharp elbow, so I also check if the clusters are stable when I use another random seed or a sample of the data.
+Most important is the use: I describe each group in words and ask if the team would treat them differently. Three groups that you can act on are better than nine that look nice in a chart.
+
+!term Clustering = Finding groups of similar things without given labels.
+!term K-means = A method that finds k groups by moving k centres to the middle of their points.
+!term Silhouette score = Says how well a point fits its own group compared with the next one. 1 is best.
+
+
+# more-clustering | Groups of any shape
+goal Choose between k-means, hierarchical clustering and DBSCAN.
+
+## When groups are not round
+Think of houses along a river. They form a long, curved group. K-means would cut it into round pieces. You need a method that follows the crowd.
+
+## DBSCAN: follow the crowd
+**DBSCAN** says: a group is a place where points stand close together. Start at one point. Are there enough others within arm's length? Then they belong together. Go on from each of them. If a point has almost nobody nearby, it is **noise** and belongs to no group.
+!w dbscan
+!say On the screen are two half moons and some lonely points. K-means cuts straight through both moons. DBSCAN finds each moon and leaves the lonely points out. With too short an arm, everything falls apart. With too long an arm, everything melts together.
+
+?mc What does DBSCAN do that k-means cannot?
++ It can say "this point belongs to no group"
+- It works without any settings
+- It is always faster
+- It needs labels
+= K-means forces every point into a group, even the strangest one.
+
+?match Its two settings, and more | eps = How far the arm reaches | min_samples = How many neighbours make a crowd | Noise = Points in no group | Core point = A point with enough neighbours
+= You do not have to choose the number of groups. But the length of the arm needs some trying.
+
+## Hierarchical: a family tree
+Start with every point alone. Join the two closest. Again and again, until there is only one big group. If you draw it, you get a tree, the **dendrogram**. Then you cut the tree at the height you like and get 3 groups, or 10.
+!flow Each point alone > Join the closest two > Join again and again > One big family
+
+?order Hierarchical clustering from the bottom up | Every point is its own group | Find the two closest groups | Join them | Repeat until one group is left | Cut the tree where it makes sense
+= Beautiful for a few hundred things. For a million points it needs far too much memory.
+
+## Which one?
+!table Your data ; Take | Round groups, big data ; k-means | Strange shapes, outliers ; DBSCAN | Small data, you want a tree ; hierarchical | Groups with different density ; HDBSCAN
+!say For round groups and big data take k-means. For strange shapes and outliers DBSCAN. For small data, where you want to see a family tree, hierarchical clustering. If some groups are dense and others thin, take HDBSCAN, a newer version.
+
+?sort Which method? | k-means: 5 million customers in simple groups | DBSCAN: Taxi pick-up spots on a map; Find unusual GPS points | Hierarchical: Family tree of 60 languages; Group 200 genes and show how they relate
+= Look at your data first. The picture usually tells you.
+
+## How do you know it is good?
+There are no labels, so there is no accuracy. Look at examples from each group. Can you give each group a name? Does the result stay about the same with slightly different data?
+
+?tf A clustering always has one right answer. | no
+= You can sort books by colour, size or topic. All are correct. The goal decides.
+
+!recap
+- DBSCAN: groups are crowded places, lonely points are noise.
+- Hierarchical: join the closest again and again, then cut the tree.
+- K-means for round and big, DBSCAN for strange shapes.
+- Check groups by looking at examples and naming them.
+
+!iv When would you use DBSCAN instead of k-means?
+When the groups can have any shape, when there are outliers that should belong to no group, and when I do not know the number of groups. A typical example is finding hotspots on a map.
+K-means is faster, scales better and gives simple centres that I can describe. DBSCAN struggles if groups have very different densities or if there are many dimensions. Then I would try HDBSCAN or reduce the dimensions first.
+
+!term DBSCAN = A clustering method that finds crowded areas and marks lonely points as noise.
+!term Hierarchical clustering = Joining the closest things step by step, which gives a family tree of groups.
+
+
+# pca | PCA: the best photo
+goal Explain how to squeeze many columns into a few.
+
+## From 3D to 2D
+You take a photo of a bicycle. From the side, you see everything: wheels, frame, seat. From the front, you see only a thin line. A photo squeezes three dimensions into two, and the **angle** decides how much you keep. **PCA**, principal component analysis, finds the best angle.
+
+## Turn the line
+!w pca
+!say On the screen, a cloud of points looks like a long cigar. You turn a line, and all points fall onto it. If the line follows the cigar, the points stay well spread out. If it goes across, they are squashed together.
+
+?mc Which direction does PCA choose first?
++ The one where the points are most spread out
+- The one where all points fall together
+- Always from left to right
+- A random one
+= Spread is information. If all points land on the same spot, you can no longer tell them apart.
+
+## Components
+The first **principal component** is the direction with the most spread. The second one is at a right angle to it and takes the most of what is left. And so on. If the first three keep 95% of the spread, you can replace 50 columns with 3.
+
+?num The first components keep 60%, 25%, 10% and 3% of the spread. How many do you need to keep at least 90%? | 3 | 1 | 4 | 1 | components
+= 60 + 25 = 85, that is not enough. With the third you have 95.
+
+## What for?
+- **See**: draw data with 50 columns as a 2D picture.
+- **Speed**: fewer columns, faster training.
+- **Clean**: the last components are often only noise.
+- **Untangle**: columns that say almost the same become one.
+
+?sort Good reason for PCA? | Yes: 200 sensors that all move together; You want a 2D picture; Distances get useless with too many columns | No: You must explain each column to a customer; You only have 4 columns
+= A component is a mix, like "0.4 × size + 0.3 × rooms − 0.2 × age". Nobody can explain that to a customer.
+
+## Two warnings
+**Scale first.** PCA looks for spread. A column in rupees has a huge spread only because of its unit.
+**Straight only.** PCA can turn and flatten, but it cannot unroll a curved shape. For that there are t-SNE and UMAP, the next station.
+
+?tf PCA uses the labels to find the best direction. | no
+= It is unsupervised. The direction with the most spread is not always the one that separates your classes.
+
+!recap
+- PCA finds the directions where the data is most spread out.
+- Keep the first few, drop the rest: fewer columns, little loss.
+- Scale the features first.
+- The new columns are mixes and hard to explain.
+
+!iv What does PCA do, and when would you not use it?
+It finds new axes, each at a right angle to the others, ordered by how much variance of the data they capture. Technically they are the eigenvectors of the covariance matrix. Keeping the first few gives a smaller dataset with most of the information.
+I would not use it if I have to explain the features, if the structure is strongly non-linear, or before tree-based models, which rarely benefit. I always standardise first and fit the PCA on the training data only.
+
+!term PCA = Principal component analysis: turns many columns into a few new ones that keep most of the spread.
+!term Principal component = A new axis that follows the direction with the most spread.
+!term Dimensionality reduction = Squeezing many columns into fewer ones while losing as little as possible.
+
+
+# tsne-umap | Maps of data: t-SNE and UMAP
+goal Read those pretty clouds of dots without being fooled.
+
+## A city map of everything
+Imagine a map of all songs, where similar songs are neighbours. Rock in one corner, lullabies in another. Each song has hundreds of numbers, but your screen has only two directions. **t-SNE** and **UMAP** draw such maps.
+
+## Keep the neighbours together
+PCA keeps the big picture. t-SNE does something else. It only cares about one thing: **who was a neighbour before should be a neighbour on the map**. Think of guests at a party. Nobody has a seat number, but friends pull each other closer and strangers push each other away, until everything is calm.
+!w tsne
+!say On the screen, four groups of points from eight dimensions start as one random cloud. Friends pull, strangers push, and slowly four islands appear. Run it again, and the islands lie in other places. Change the number of neighbours, and the shapes change too.
+
+?mc What does t-SNE try to keep?
++ Who is close to whom
+- The exact distances between all groups
+- The names of the columns
+- The size of each group
+= Everything else on the map can be misleading. That is the most important sentence of this lesson.
+
+## How people get fooled
+- **The distance between two islands** says almost nothing.
+- **The size of an island** says almost nothing.
+- **Another random start** gives another map.
+- With bad settings, islands appear in pure noise.
+!table On the map ; Can you trust it? | Two points are close together ; mostly yes | Island A is far from island B ; no | Island A is bigger ; no | There are clear islands ; check with other settings
+
+?sort You see a t-SNE map. Which sentence is fair? | Fair: These points are similar to each other; There seem to be groups, let us check | Not fair: Group A is twice as different as group B; Group C is larger, so it varies more
+= Treat the map as a hint for your next question, not as proof.
+
+## The main setting
+**Perplexity** in t-SNE, or **n_neighbors** in UMAP, says roughly how many friends each point has. Small numbers show fine details, large ones the bigger picture. Try several.
+UMAP is faster, handles millions of points and often keeps a bit more of the big picture. In practice many teams use PCA first (down to about 50 columns) and then UMAP.
+
+?match Which tool? | PCA = Fast, straight, keeps the big picture | t-SNE = Beautiful maps of a few thousand points | UMAP = Maps of millions of points | None of them = Four columns: just plot them
+= For a model's input you would use PCA. t-SNE is for your eyes only.
+
+## Where you meet these maps
+In every article about embeddings: words, songs, cells, news. If a language model gives each word 1,000 numbers, such a map shows that Monday and Tuesday are neighbours.
+
+?tf You can use the t-SNE map as input for your next model. | no
+= t-SNE cannot place new points without starting again, and the distances are bent. It is a picture, not a feature.
+
+!recap
+- t-SNE and UMAP draw 2D maps that keep neighbours together.
+- Trust closeness. Do not trust distances between islands or their sizes.
+- Try several settings and several starts.
+- PCA for models, t-SNE and UMAP for eyes.
+
+!iv What are the limits of t-SNE?
+It keeps local neighbourhoods but not global distances, so the gaps between clusters and their sizes have no clear meaning. The result depends on the perplexity and on the random start, and it can show clusters that do not exist.
+It is slow for large data, and the standard version cannot transform new points. So I use it only for exploring, compare several settings, and confirm every group with another method.
+
+!term t-SNE = A method that draws many-dimensional data as a 2D map and keeps close points close.
+!term UMAP = Like t-SNE, but faster and better for large data.
+!term Perplexity (t-SNE) = About how many neighbours each point pays attention to.
+
+
+# anomaly-detection | Finding the odd one out
+goal Detect strange things when you have almost no examples of them.
+
+## The guard at the door
+A good guard does not have photos of all thieves. The guard knows how **normal** looks. Whoever carries a ladder at 3 at night is worth a second look. **Anomaly detection** works the same way: learn what is normal, and ring when something is different.
+
+## Ring the bell
+!w anomaly
+!say On the screen are the payments of a shop over sixty days. A blue band shows what is normal. Make the band narrow, and you catch all frauds, but you also annoy honest customers. Make it wide, and you miss some.
+The simplest rule: more than three standard deviations away from the average is strange. This is called the **z-score** rule.
+
+?num The average is 50, the standard deviation 10. From which value upwards does the 3-standard-deviations rule ring? | 80 | 50 | 120 | 5 |
+= 50 + 3 × 10 = 80. Values below 20 ring as well.
+
+## Why not a normal classifier?
+Because strange things are rare and always new. You may have 20 frauds among a million payments. And tomorrow's trick will look different from yesterday's. "Normal" is much easier to learn.
+
+?sort Classifier or anomaly detection? | Classifier: 50,000 examples of each kind of email; Known types of damage with many photos | Anomaly detection: A machine that has never failed before; New kinds of attack on a network
+= If you have enough labelled cases, a classifier is usually better. In practice, banks use both.
+
+## Three useful tools
+- **Isolation forest**: cut the data with random questions. A strange point stands alone after very few cuts.
+- **Autoencoder**: a neural network learns to copy normal data. If it copies something badly, that thing is strange.
+- **Time patterns**: 10,000 visitors are normal at noon and strange at 4 in the morning. Compare with the same hour last week.
+
+?mc Why does an isolation forest find outliers quickly?
++ A lonely point is separated from the others by only a few random cuts
+- It knows all kinds of outliers from an earlier training
+- It looks at every single point for a very long time
+- It uses labels that experts have written by hand
+= In the middle of a crowd, you need many cuts until a point is alone.
+
+## The hard part: too many alarms
+If one in 100,000 payments is fraud and your system rings for 1 in 1,000, then 99 of 100 alarms are false. People stop looking. So collect feedback for each alarm, and rank alarms by how strange **and** how expensive they are.
+
+?tf Every anomaly is a problem. | no
+= A record day of sales is an anomaly too. Strange means "look at it", not "bad".
+
+!recap
+- Learn what is normal, ring when something is different.
+- Simple start: z-score. Then isolation forest or autoencoder.
+- Useful when strange cases are rare and new.
+- Too many false alarms kill the best system.
+
+!iv How would you detect fraud if you have almost no fraud examples?
+I start with rules and with unsupervised methods. I build features, like the amount compared to the user's usual amount, a new device, or many payments within an hour. An isolation forest then ranks the payments by how strange they are.
+Analysts check the top of the list, and their decisions become labels. When there are enough, I train a gradient boosting classifier and keep the anomaly detector for new tricks. I measure precision at the number of alarms the team can really check per day.
+
+!term Anomaly detection = Learning what is normal and marking everything that is very different.
+!term Isolation forest = A method that finds strange points because a few random cuts are enough to separate them.
+
+
+# recommenders | Recommenders: you may also like
+goal Explain how a shop or a video app knows what you want.
+
+## The friend with your taste
+You both loved the same five films. Now your friend raves about a sixth one, which you have not seen. You will probably like it. **Collaborative filtering** does this with millions of people.
+
+## Try it
+!w recsys
+!say On the screen you give stars to four films. The system compares your stars with those of four other people, finds the one most like you, and guesses how you would rate two films you have not seen.
+
+?mc What does collaborative filtering need to know about the films?
++ Nothing. It only needs to know who liked what
+- The genre and all actors
+- The script
+- The price of the ticket
+= That is the magic. It does not know that a film is a love story. It only sees that the same people like it.
+
+## Two families
+!say There are two families. Collaborative filtering says: people like you liked this. It needs many users, and it can surprise you. Content-based filtering says: this is similar to what you already liked. It needs facts about each thing, and tends to show more of the same.
+!vs Collaborative: people like you liked this; needs many users; can surprise you | Content-based: this is similar to what you liked; needs facts about the thing; tends to show more of the same
+
+?sort Which idea is it? | Collaborative: Customers who bought this also bought …; Users with your taste love this song | Content-based: More articles about cricket; Another blue shirt in your size
+= Real systems mix both. That is called a **hybrid**.
+
+## Hidden tastes
+Put all users in rows and all films in columns. Most cells are empty, because nobody has seen everything. **Matrix factorisation** gives each user and each film a short list of hidden numbers, for example "how much action", "how funny". Nobody names them, the machine finds them. Multiply the two lists, and you get the missing stars.
+!formula your stars for a film ≈ your vector · the film's vector
+!say Your rating for a film is roughly the dot product of your vector and the film's vector.
+
+?num Your vector is (2, 0), the film's vector is (2, 1). What is the dot product? | 4 | 0 | 10 | 1 |
+= 2×2 + 0×1 = 4. You love action, and this film has a lot of it.
+
+## The hard parts
+- **Cold start**: a new user has liked nothing yet. Show popular things, or ask for three favourites.
+- **Silent signals**: hardly anyone gives stars. Watch time, clicks and skips tell more.
+- **The bubble**: if you only show what people already like, they never see anything new. So mix in some surprises.
+
+?tf Someone who did not click on a video surely does not like it. | no
+= Maybe the video was never seen, too far down the page. A missing click is weak evidence.
+
+!recap
+- Collaborative: people with similar taste. Content-based: similar things.
+- Matrix factorisation gives users and items hidden vectors. Their dot product is the guess.
+- Problems: cold start, silent signals, filter bubble.
+- Real apps first collect a few hundred candidates and then rank them.
+
+!iv How do you solve the cold start problem?
+For a new user I show popular items, by region or by time of day, ask for a few favourites when they sign up, and use the first clicks quickly. For a new item I use its content: text, image, category. From these I can calculate a vector that places it near similar items.
+I also keep a small share of the traffic for exploration, for example with a bandit, so that new items get a fair chance to collect feedback.
+
+!term Collaborative filtering = Recommending what people with similar taste liked.
+!term Cold start = The problem that you know nothing about a new user or a new product.
+!term Matrix factorisation = Giving each user and each item a short hidden vector, so that their dot product predicts the rating.
+
+
+# time-series | Time series: predict tomorrow
+goal Forecast sales without fooling yourself.
+
+## Order matters
+For photos of cats, the order does not matter. For daily sales, it is everything. Data with a time order is called a **time series**: temperature, share prices, steps per day, visitors per hour.
+
+## What is inside the curve?
+- **Trend**: the slow way up or down. The shop is growing.
+- **Season**: a pattern that repeats. Ice cream in May, fireworks at Diwali, traffic at 9 am.
+- **Noise**: the rest, which nobody can predict.
+!w forecast
+!say On the screen are three years of ice cream sales, and you predict the fourth. "Same as last month" is a poor guess. "Same month last year" knows the summer. Season plus growth is the best of the four.
+
+?match What is it? | Trend = More users every year | Season = Umbrellas sell in July | Noise = Someone bought 40 cones by chance | Special event = A cricket final on Sunday
+= Special days need their own column, "is there a final today?". The model cannot guess them.
+
+## Start with a stupid forecast
+"Tomorrow will be like today", or "like the same day last week". This is called a **naive forecast**. It is hard to beat. If your clever model is not better, throw it away.
+
+?num Sales on the last four Mondays: 100, 110, 120, 130. A naive forecast "same as last Monday" says what for next Monday? | 130 | 90 | 150 | 5 |
+= Just the last value. A model that sees the trend would say about 140.
+
+## Never shuffle
+With a random split, the model learns from June and is tested on May. It has seen the future. Train on the past, test on the future. Then move forward and repeat. This is called **backtesting**.
+!flow Train Jan–Jun, test Jul > Train Jan–Jul, test Aug > Train Jan–Aug, test Sep
+
+?mc Why is a random split wrong for sales data?
++ The model would learn from days that come after the test days
+- Random numbers are not allowed in business data
+- Sales are the same on each day, so it makes no sense
+- The test set would always be empty after the split
+= In real life nobody gives you next week's data for training.
+
+## The tools
+!table Tool ; Good for | Exponential smoothing, ARIMA ; one series, short history | Prophet ; seasons and holidays, quick start | Gradient boosting with lag columns ; many series, extra facts | Deep learning ; thousands of series
+**Lag columns** turn a series into a normal table: "sales yesterday", "sales 7 days ago", "average of the last 28 days". Then any model from this line can do the work.
+
+?tf With lag columns you can use gradient boosting for forecasting. | yes
+= This is one of the most successful recipes in forecasting competitions.
+
+!recap
+- A series has trend, season and noise.
+- Always compare with a naive forecast.
+- Train on the past, test on the future.
+- Lag columns turn a forecast into a normal ML problem.
+
+!iv How do you validate a forecasting model?
+With backtesting: I train on data up to a date, predict the next period, move the date forward and repeat. So I never use the future. The length of the test period is the same as in real use, for example four weeks.
+I compare with a naive seasonal forecast and report MAE, or a percentage error if the values are not close to zero. I also check that all features would be known at that time. The weather of tomorrow, for example, is only known as a forecast.
+
+!term Time series = Data with a time order, like sales per day.
+!term Seasonality = A pattern that repeats every day, week or year.
+!term Lag feature = An older value used as a column, like "sales 7 days ago".
+!term Backtesting = Testing a forecast on the past, always training only on what came before.
+
+
+# choose-a-model | Which model should I take?
+goal Pick a sensible first model for any problem, and defend it.
+
+## There is no best model
+A hammer is not better than a spoon. It depends on what you want to do. There is even a theorem about it, with a nice name: **no free lunch**. No model is the best for all problems.
+
+## Three questions
+!w pickmodel
+!say On the screen you answer three questions, as in a real project. What is your data: a table, images or text? What do you want: a number, a class or groups? And what matters more: the best score, or being able to explain it? The app then suggests a first model.
+
+?match Which first serious choice? | Table, predict yes or no = Gradient boosting | Photos of products = A pre-trained vision model | Very few rows, must be explained = Logistic regression | Find customer groups = k-means
+= For all of them: build a simple baseline first.
+
+## Always start simple
+A simple model takes an hour. It tells you if there is any signal in the data, and gives you a number to beat. Often it is already good enough.
+
+?order A good way to work | Predict with a simple rule, like the average | Try a simple model | Look at the errors | Improve the data and the features | Try a stronger model
+= Many beginners start with the last step and lose two weeks.
+
+## More than the score
+- **Speed**: must it answer in 10 milliseconds?
+- **Cost**: who pays for the GPU?
+- **Explaining**: does a law or a doctor ask why?
+- **Care**: who repairs it next year?
+A model that is 1% better but needs a GPU and three engineers often loses.
+
+?sort What speaks for the simple model? | For simple: A judge wants to know why; It must run on an old phone; Only 300 rows | For complex: 10 million labelled photos; Each 0.1% saves a crore
+= Good engineers choose the simplest thing that solves the problem.
+
+## Mix them
+You can let several different models vote, or feed their answers into one more model. The second is called **stacking**. It wins competitions. In real products it is rare, because you have to run and repair all of them.
+
+?tf In most companies, the best model is always the one with the highest accuracy. | no
+= Speed, cost, explaining and maintenance count too. Say this in an interview, and you sound like someone who has worked on real projects.
+
+!recap
+- No model is best for everything.
+- Look at: type of data, goal, size, need to explain.
+- Baseline first, then errors, then better data, then stronger models.
+- Tables: boosting. Images and text: pre-trained neural networks.
+
+!iv You get a new prediction problem. How do you choose the model?
+First I clarify the goal, the metric, and the limits: speed, cost, and if decisions have to be explained. Then I build a simple baseline, for example the average or logistic regression.
+For tables my next step is gradient boosting. For images and text I fine-tune a pre-trained model. I compare with cross-validation, look at the errors, and usually gain more from better features and cleaner labels than from a more exotic model. I choose the simplest model that reaches the goal.
+
+!term No free lunch = The rule that no single model is the best for every problem.
+!term Stacking = Training one more model on the answers of several other models.

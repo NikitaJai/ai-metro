@@ -1,0 +1,318 @@
+@line ST | Start here | #DB2B26 | #fff | What AI is, in plain words | flag
+
+# what-is-ai | What is AI?
+goal Say in one sentence what AI is, and spot it in your day.
+
+## You already use it
+Your phone opens when it sees your face. YouTube knows what you want to watch next. Your bank stops a strange payment at night.
+Nobody sits there and decides these things. A computer does it.
+That is **artificial intelligence**, or AI: computers doing tasks that normally need human thinking.
+
+## What "thinking" means here
+AI does not think like you. It has no feelings and no wishes. It takes something in, works on it with maths, and gives something out.
+!flow Something goes in > The AI works on it > An answer comes out
+!say Picture three boxes. Something goes in, the AI works on it, and an answer comes out.
+A photo goes in, a name comes out. A question goes in, an answer comes out. A payment goes in, "fine" or "strange" comes out.
+
+?sort Is there AI inside? | Yes, AI: Face unlock; YouTube suggestions; Voice typing; Spam filter in email | No AI needed: A light switch; A calculator; An alarm clock
+= A calculator follows exact steps that a person wrote. Face unlock has to recognise something it has never seen exactly like that before.
+
+## Four things AI does well
+Almost every AI product does one of these four jobs.
+- **Predict**: Will it rain? What will this flat cost?
+- **Sort**: Is this email spam or not? Is this a cat or a dog?
+- **Suggest**: Which song should come next?
+- **Create**: Write a letter, draw a picture, speak a sentence.
+
+?match Which job is it? | Predict = Guess tomorrow's taxi price | Sort = Is this mole harmless or not? | Suggest = "You may also like" | Create = Write a birthday poem
+= Most real products mix them. A food app predicts the delivery time, suggests dishes and sorts out fake reviews.
+
+## Narrow, not magic
+Today's AI is good at the tasks it was built or trained for. A chess program cannot drive a car. Even a chatbot that can talk about everything is still a tool that predicts words.
+> When someone says "we use AI", ask: what goes in, and what comes out? You will understand most AI products with that one question.
+
+?mc A shop app shows "customers like you also bought". What goes in, and what comes out?
++ In: what people bought before. Out: products to suggest
+- In: the price list. Out: a new price
+- In: your photo. Out: your name
+- Nothing goes in, the shop owner picks them by hand
+= The input is shopping history, the output is a suggestion. You will learn to build this on the Classic ML line.
+
+?tf AI understands and feels things the way people do. | no
+= It works with numbers and patterns. It can write about sadness without ever being sad.
+
+!recap
+- AI means computers doing tasks that normally need human thinking.
+- Something goes in, maths happens, something comes out.
+- The four big jobs: predict, sort, suggest, create.
+
+!iv What is artificial intelligence? Explain it to someone who does not know computers.
+AI is when a computer does a task that normally needs a person's thinking, like recognising a face, understanding speech or suggesting a film.
+It does this by finding patterns in lots of examples and using them on something new. For example, a bank's AI has seen millions of payments, so it can say when a new one looks strange.
+
+!term AI = Computers doing tasks that normally need human thinking, such as seeing, reading, deciding or writing.
+
+
+# ai-family | AI, ML, deep learning: the family
+goal Explain how AI, machine learning, deep learning and generative AI fit together.
+
+## Four words, one family
+People mix these words up all the time. In an interview, you should not. Think of boxes inside boxes.
+!nest AI: anything that seems smart > Machine learning: learns from examples > Deep learning: uses big neural networks > Generative AI: makes new things
+!say The biggest box is AI. Inside it is machine learning. Inside that is deep learning. And inside that is generative AI.
+
+## Play with the family
+!w nest
+!say On the screen there are four circles, each inside the next. Tap them to see what belongs where.
+
+## AI and machine learning
+**AI** is the goal: make a machine act smart. How you do it does not matter. A chess program from the 1980s with thousands of fixed rules is AI too.
+**Machine learning**, or ML, is the most successful way to reach that goal. You do not write the rules. You show examples, and the machine finds the rules itself.
+
+?mc A program checks "if the temperature is over 38, say fever". What is it?
++ A fixed rule, so not machine learning
+- Machine learning
+- Deep learning
+- Generative AI
+= A person wrote the number 38. If the machine had found that number itself from many patients, it would be machine learning.
+
+## Deep learning
+**Deep learning** is machine learning with large neural networks. A neural network is a big stack of simple calculations. "Deep" only means many layers.
+Older methods work well on tables, like a list of customers. Deep learning is best at messy things: photos, sound and language.
+
+## Generative AI and LLMs
+**Generative AI** makes something new: text, pictures, music, code. Most of it is built with deep learning.
+An **LLM**, a large language model, is generative AI for text. ChatGPT, Claude and Gemini are chat apps with an LLM inside.
+
+?order Put them from the biggest box to the smallest | AI | Machine learning | Deep learning | Generative AI
+= Each one is a special kind of the one before. Every LLM is AI, but most AI is not an LLM.
+
+?match Match the example to the best word | Classic AI with rules = Old chess computer | Machine learning = House price from a table | Deep learning = Reading a number plate in a photo | Generative AI = Drawing a logo from a sentence
+= The price model could also use deep learning, but on tables simpler methods usually win.
+
+!recap
+- AI is the goal, machine learning is the main way to reach it.
+- Deep learning is machine learning with many-layered neural networks.
+- Generative AI makes new content. LLMs are generative AI for text.
+
+!iv What is the difference between AI, machine learning and deep learning?
+They sit inside each other. AI is the wide goal of making machines act smart, even with fixed rules.
+Machine learning is a part of AI where the system learns patterns from data and nobody writes the rules by hand.
+Deep learning is a part of machine learning that uses neural networks with many layers. It is strong with images, sound and text, but it needs more data and computing power. For a normal table with some thousand rows I would first try a simpler ML model.
+
+!term Machine learning = A way to build AI: the computer learns patterns from examples, and nobody writes the rules by hand.
+!term Deep learning = Machine learning with neural networks that have many layers.
+!term Generative AI = AI that makes new content such as text, pictures, sound or code.
+
+
+# rules-vs-learning | Rules or learning?
+goal Decide when to write rules and when to use machine learning.
+
+## Two ways to teach a computer
+Say you want to stop spam messages. There are two ways.
+!vs Write rules: You think of the rule; "If it says FREE, block it"; You fix it by hand | Let it learn: You collect examples; The machine finds the pattern; You give more examples
+!say In the first way you write the rules yourself. If a message says free, block it. In the second way you collect many messages, mark which ones are spam, and the machine finds the pattern.
+
+## Try to catch the spam
+!w rules
+!say On the screen you can switch rules on and off, and see that every rule also blocks a good message.
+
+## Why rules break
+The spammer writes "FR3E", and your rule is dead. Your friend writes "free for lunch?", and your rule blocks a friend.
+The world has too many small exceptions. For spam, faces or speech, nobody can write them all down.
+Machine learning turns it around.
+!table ; Goes in ; Comes out | Normal program ; Data + rules ; Answers | Machine learning ; Data + answers ; Rules
+!say A normal program takes data and rules, and gives answers. Machine learning takes data and answers, and gives you the rules. This is the most important sentence of this lesson.
+
+?fill In machine learning, you give the computer data and [answers], and it finds the rules. | rules | code | more computers
+= The answers are the marked examples: this one was spam, this one was not.
+
+## When rules are better
+Machine learning is not always the right choice. Use plain rules when:
+- the rule is clear, like tax: 18% GST is 18%
+- a mistake is not allowed
+- you have no examples yet
+> A good engineer asks first: can I solve this without ML? Interviewers love that answer.
+
+?sort Rules or learning? | Write rules: Add 18% GST to a bill; Block a card after 3 wrong PINs; Send a birthday SMS | Let it learn: Recognise a voice; Guess who will cancel; Find tumours in scans
+= If you can write the rule in one clear sentence, write the rule. If you would need thousands of "except when", let it learn.
+
+?mc You start a new shop and want to find fake orders. You have 12 orders so far. What first?
++ A few simple rules, and save every order
+- A deep learning model with 12 examples
+- Wait until you have a million orders
+- Buy the biggest computer you can
+= Without examples there is nothing to learn from. Start with rules, collect data, switch to ML when you have enough.
+
+!recap
+- Normal program: data and rules in, answers out.
+- Machine learning: data and answers in, rules out.
+- Clear rule or no data: write rules. Too many exceptions and many examples: use ML.
+
+!iv When would you not use machine learning?
+When a simple rule solves it, when there is not enough good data, or when every decision must be exact and easy to explain, like calculating tax.
+ML also costs more to build and to look after, because models get worse when the world changes. So I start with the simplest solution, measure it, and only move to ML if it clearly does better.
+
+!term Rule-based system = A program where people wrote every rule by hand, like "if it says FREE, block it".
+
+
+# how-machines-learn | How a machine learns
+goal Describe the learning loop: guess, check, correct, repeat.
+
+## Like learning to cook dal
+The first time you guess the salt. You taste it. Too little. Next time you add a bit more. After ten times it is right, and you no longer think about it.
+A machine learns in exactly this way: guess, check, correct a little, and again. Only it does this millions of times.
+!loop Guess > Check how wrong it was > Correct a little
+
+## The three things you need
+- **Data**: the examples. Photos of fruit, each with its name.
+- **A model**: a formula with numbers inside that can be turned, like the knobs on a radio.
+- **A score**: one number that says how wrong the guess was.
+Learning means: turn the knobs until the score is as good as possible. The knobs are called **parameters**. A small model has two, a large language model has billions.
+
+?match What is it in the kitchen? | Data = All the times you cooked | Model = Your recipe | Parameters = How much of each spice | Score = How the family likes it
+= Training changes the amounts, not the idea of the recipe.
+
+## Teach one yourself
+!w teach
+!say On the screen you can teach a tiny machine. You tap to show it mangoes and lemons, and it colours the area where it would say mango or lemon.
+
+## Learning is not remembering
+A student who learns old exam papers by heart fails when the questions change. It is the same with a machine.
+So we hide some examples while it learns, and test it on those. If it also does well on examples it has never seen, it has really learned. We say it **generalises**.
+
+?mc A model gets 100% on the photos it learned from, and 60% on new photos. What happened?
++ It remembered the photos, not the pattern
+- It is a very good model
+- The new photos are broken
+- It needs fewer examples
+= This is called overfitting. You meet it again on the First models line. It is the most common problem in machine learning.
+
+## Training and using
+A model has two lives. First **training**: the slow and expensive part, where it learns. Then **inference**: using it on something new, which should be quick and cheap.
+!flow Training: learn from many examples > Finished model > Inference: answer for one new case
+!say First comes training. The model learns from many examples. Then comes inference. That is the word for using the finished model on one new case.
+
+?order What happens in one round of learning? | The model makes a guess | We compare it with the right answer | We get one number: how wrong it was | The knobs are turned a little
+= Then the next round starts. This loop is the heart of almost everything on this map, up to the largest language models.
+
+?tf When you ask a chatbot a question, it is trained again on the whole internet first. | no
+= Training was finished before. Your question only uses the finished model. That is inference.
+
+!recap
+- Learning is a loop: guess, check, correct a little, repeat.
+- You need data, a model with knobs (parameters), and a score.
+- Good models work on new examples. Test on data the model has never seen.
+- Training is learning, inference is using.
+
+!iv What is the difference between training and inference?
+Training is when the model learns: it sees many examples, makes guesses, measures the error and changes its parameters. It is slow and expensive and happens once in a while.
+Inference is when the finished model gives an answer for new input. The parameters do not change. It happens all the time in the product, so it has to be fast and cheap.
+
+!term Model = A formula with adjustable numbers inside. Training sets those numbers.
+!term Parameters = The numbers inside a model that are changed during training. Also called weights.
+!term Training = The phase where a model learns from examples by changing its parameters.
+!term Inference = Using a finished model to get an answer for new input.
+
+
+# ai-history | A short history of AI
+goal Tell the story of AI in one minute, and say why it exploded now.
+
+## An old dream
+In 1950 Alan Turing asked: can machines think? He suggested a test. If you chat with a machine and cannot tell that it is not a person, it passes.
+In 1956 a group of researchers met for a summer in the USA and gave the field its name: artificial intelligence. They were sure that big progress would come quickly.
+
+## Big hopes, cold winters
+It took much longer. Twice, the promises were too big, the money stopped, and people left. These times are called **AI winters**.
+!time 1950 = Turing asks if machines can think | 1956 = The name "artificial intelligence" | 1958 = First learning neuron, the perceptron | 1970s = First AI winter | 1997 = Deep Blue beats chess champion Kasparov | 2012 = AlexNet: deep learning wins at images | 2016 = AlphaGo beats Go champion Lee Sedol | 2017 = The transformer is invented | 2022 = ChatGPT comes out
+!say Here is the story in a few dates. In 1958 came the first learning neuron, the perceptron. In the seventies, the first winter. In 1997 the computer Deep Blue beat the chess champion Kasparov. In 2012 a network called AlexNet showed that deep learning wins at recognising images. In 2017 the transformer was invented. And in 2022 ChatGPT came out.
+
+?order From oldest to newest | Turing asks if machines can think | Deep Blue wins at chess | AlexNet wins at images | The transformer | ChatGPT comes out
+= 1950, 1997, 2012, 2017, 2022. For interviews, 2012 and 2017 are the two years to remember.
+
+## Why now?
+Neural networks are an old idea. So why did they only take off around 2012? Three things came together.
+- **Data**: the internet gave us billions of texts and photos.
+- **Computing power**: graphics cards (GPUs), made for games, turned out to be perfect for this maths.
+- **Better ideas**: small tricks made it possible to train networks with many layers.
+
+?fill Graphics cards, made for video games, turned out to be perfect for training neural networks. They are called [GPUs]. | CPUs | LLMs | APIs
+= A GPU does thousands of small calculations at the same time. A neural network needs exactly that.
+
+## The year 2017
+Researchers at Google published a paper with the title "Attention Is All You Need". It described the **transformer**, a new way to build networks for language.
+Almost every big language model today is a transformer. You will build one step by step on the Transformers line.
+> The T in ChatGPT stands for transformer.
+
+?mc Which three things made deep learning take off?
++ Much data, fast GPUs and better training ideas
+- Cheaper phones, 5G and social media
+- New laws, more programmers and faster internet
+- One secret formula found in 2012
+= The basic idea was decades old. Data, computing power and small improvements made it work.
+
+!recap
+- The name AI is from 1956. The idea is as old as the first computers.
+- After big promises came two "winters" with little money.
+- 2012: deep learning breaks through. 2017: the transformer. 2022: ChatGPT.
+- Data, GPUs and better ideas came together.
+
+!iv Why did deep learning become successful only in the last years, when neural networks are so old?
+Three things came together. First, data: the internet and phones created huge labelled collections of images and text.
+Second, computing: GPUs made training many times faster.
+Third, better methods, for example the ReLU activation, dropout, better starting weights and later the transformer. AlexNet in 2012 was the moment when all three showed their power together.
+
+!term AI winter = A time when AI did not keep its promises, so money and interest went away.
+!term GPU = A chip made for graphics that does thousands of small calculations at once. It makes training neural networks fast.
+
+
+# can-and-cannot | What AI can and cannot do
+goal Judge quickly if a task is a good fit for AI.
+
+## Strong and weak at the same time
+AI can beat the world champion at chess, and still fail at things a child can do. If you know where the line is, you will save your future company a lot of money.
+
+## What it is good at
+- Finding patterns in more data than a person could ever read
+- Doing the same small decision a million times without getting tired
+- Turning one form into another: speech into text, Hindi into English, a sentence into a picture
+- Writing a first version: an email, a summary, some code
+
+## Where it fails
+- **Something completely new.** It learned from the past. A new kind of fraud can fool it.
+- **Being sure and wrong.** A chatbot can invent a book that does not exist. This is called a hallucination.
+- **Unfair data.** If a company mostly hired men before, a model that learns from those decisions will prefer men too.
+- **Why.** It sees that two things happen together. It does not know which one caused the other.
+!big Bad data in, bad answers out | the oldest rule of machine learning
+!say Remember the oldest rule of machine learning: bad data in, bad answers out.
+
+?sort A good task for AI today? | Good fit: Sort 1 lakh photos by content; Write a first draft of an email; Turn a call into text | Bad fit: Decide alone if someone goes to prison; Guess lottery numbers; Know a secret nobody wrote down
+= Lottery numbers have no pattern, so there is nothing to learn. And hard decisions about people need a person who is responsible.
+
+## Three questions before you build
+Ask these for every AI idea.
+!flow Is there a pattern? > Do we have examples? > What does a mistake cost?
+!say First: is there a pattern at all? Second: do we have enough examples? Third: what does a mistake cost? If a film suggestion is wrong, nobody is hurt. If a medical answer is wrong, someone is.
+When a mistake is expensive, keep a person in the loop: the AI suggests, the person decides.
+
+?mc A hospital wants AI to read X-rays. What is the best first version?
++ The AI marks suspicious spots, the doctor decides
+- The AI decides alone, to save time
+- No AI, because it can make mistakes
+- The AI decides at night, the doctor during the day
+= The AI is quick and never tired. The doctor sees the whole patient and takes the responsibility. Together they are better.
+
+?tf If a chatbot gives an answer in a very confident tone, the answer is probably checked. | no
+= The confident tone is only style. Check important facts, numbers, names and laws yourself.
+
+!recap
+- AI is strong with patterns, repetition, translation between forms and first drafts.
+- It is weak with completely new things, facts it was never shown, fairness and causes.
+- Ask: is there a pattern, do we have examples, what does a mistake cost?
+
+!iv How do you decide if a business problem is right for machine learning?
+I check four things. Is there a pattern that could be learned, and is a simple rule not enough? Do we have enough good examples, or can we collect them? What does a wrong answer cost, and can a person check the risky cases?
+And last: how will we measure success in business terms, for example fewer returns or minutes saved. If I cannot name that number, I would not start yet.
+
+!term Hallucination = When a language model says something false in a confident way, like a book or a law that does not exist.
+!term Human in the loop = A setup where the AI suggests and a person checks or decides, used when mistakes are expensive.

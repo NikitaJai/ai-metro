@@ -1,0 +1,484 @@
+@line DA | Data | #F0821E | #14171c | Good data beats clever models | table
+
+# rows-features-labels | Rows, features and labels
+goal Read any dataset with three words: row, feature, label.
+
+## Data is the food
+A great cook with rotten vegetables makes a bad dinner. A great model with bad data gives bad answers. In real jobs, most of the time goes into data and not into models.
+
+## Three words for every table
+!table size ; rooms ; area ; price | 60 ; 2 ; Baner ; 72 lakh | 85 ; 3 ; Kothrud ; 98 lakh | 45 ; 1 ; Baner ; 51 lakh
+!say Imagine a table of flats. Each row is one flat that was sold. It has a size, a number of rooms, an area of the city, and a price.
+- **Row** (also example or sample): one flat.
+- **Features**: what we know about it: size, rooms, area.
+- **Label** (also target): what we want to predict: the price.
+In code, features are called **X** and the label is called **y**.
+
+?match You predict if a customer will cancel | Row = One customer | Feature = Number of complaints last month | Label = Cancelled: yes or no | Useless column = A random customer number
+= The customer number tells nothing about the future. Drop it, or the model may learn nonsense from it.
+
+## What does one row mean?
+This is the first question to ask. One customer? One order? One customer per month? If you get it wrong, everything after it is wrong.
+> Say it aloud: "Each row is one ... at the time of ...". If you cannot finish that sentence, stop and ask.
+
+?mc You want to predict tomorrow's sales for each shop. What should one row be?
++ One shop on one day
+- One customer
+- One product in the whole year
+- One city
+= The row must match the question. "For each shop, tomorrow" means one row per shop and day.
+
+## Two kinds of columns
+- **Numbers**: size, age, price. You can calculate with them.
+- **Categories**: city, colour, phone brand. Only names.
+Careful: a PIN code looks like a number but is a category. The average of two PIN codes means nothing.
+
+?sort Number or category? | Number: Temperature; Salary; Distance in km | Category: PIN code; Blood group; Phone brand
+= Test: does the average make sense? The average blood group does not exist.
+
+## Tables are not everything
+Data without a table is called **unstructured**: photos, sound, text, video. Most data in the world is like this. Deep learning turns it into numbers. The words row, feature and label still work: one photo is a row, its pixels are the features, "cat" is the label.
+
+?tf For a photo, the pixels are the features. | yes
+= Every pixel is one number the model can use. A small phone photo already has millions of them.
+
+!recap
+- Row: one example. Features (X): what we know. Label (y): what we predict.
+- First question: what does one row mean?
+- Numbers can be averaged, categories cannot.
+
+!iv What are features and labels? Give an example from a real product.
+Features are the inputs that describe an example, the label is the answer we want to predict.
+For a food app that predicts delivery time, one row is one order. Features are the distance, the hour, the rain, how busy the restaurant is. The label is the real delivery time in minutes. At prediction time I only have the features, so every feature must be known at the moment of the order.
+
+!term Feature = One piece of information the model gets as input, like the size of a flat.
+!term Label = The right answer the model should learn to predict. Also called target.
+!term Unstructured data = Data that is not in a table: text, pictures, sound, video.
+
+
+# cleaning | Cleaning messy data
+goal Find the usual dirt in a table and decide what to do with it.
+
+## Real data is dirty
+People make typing mistakes. Sensors break. Two systems write the same city in two ways. If you do not look, your model will learn the dirt.
+!w spot
+!say On the screen is a small customer table with six problems. A double row. An empty city. The same city written in two ways. A person who is two hundred and thirty years old. Another one with a negative age. And a date with month thirteen.
+
+## The five usual suspects
+- **Missing values**: empty cells.
+- **Duplicates**: the same row twice.
+- **Impossible values**: age 230, price −5.
+- **Different spelling**: "Delhi", "delhi ", "New Delhi".
+- **Wrong type**: numbers stored as text, like "1,200".
+
+?order You get a new file. What is a good order? | Look at some rows | Remove exact duplicates | Fix types and spelling | Decide about impossible and missing values | Write down what you changed
+= Writing it down sounds boring. In three months you will be thankful.
+
+## Empty cells: three choices
+!table Choice ; When | Drop the row ; few are empty, by chance | Fill it ; median or most common value | Keep it as a fact ; "missing" may mean something
+!say If only a few rows are empty, and by chance, you can drop them. Often you fill the gap: the median for numbers, the most common value for categories. And sometimes missing is a fact in itself. If someone does not tell their income, that may say something. Then add a column: income was missing, yes or no.
+
+?mc 40% of the customers left the field "income" empty. What is the best idea?
++ Fill with the median, and add a column "income was missing"
+- Delete 40% of the customers
+- Write 0 everywhere
+- Fill in your own guess for each person
+= Zero would mean "earns nothing", which is false. The extra column lets the model learn if the silence means something.
+
+## Outliers: wrong or just rare?
+An **outlier** is a value far away from the others. Before you delete it, ask: is it a mistake, or is it real? An order of 5 lakh rupees may be a typing error, or your best customer.
+
+?sort Delete, or keep and check? | Clearly wrong: Age 230; Order date in 2099; Weight −4 kg | Maybe real: A very big order; A customer with 90 orders; A film with 3 hours 40
+= Never delete a value only because it is inconvenient. In fraud detection the strange ones are exactly what you look for.
+
+## In code
+```py
+import pandas as pd
+df = pd.DataFrame({"city": ["Delhi", "delhi ", None], "age": [34, 230, 29]})
+df["city"] = df["city"].str.strip().str.title().fillna("Unknown")
+df.loc[df["age"] > 110, "age"] = None
+df["age"] = df["age"].fillna(df["age"].median())
+print(df)
+```
+```out
+      city   age
+0    Delhi  34.0
+1    Delhi  31.5
+2  Unknown  29.0
+```
+!say In pandas it is a few lines. Strip and title make the city names equal. Empty cities become unknown. Impossible ages become empty, and then get the median age.
+
+?tf The best way to handle missing values is always to delete those rows. | no
+= You lose data, and maybe a special group of people. Deleting is fine only for a few random gaps.
+
+!recap
+- Look for: missing, double, impossible, different spelling, wrong type.
+- Missing: drop, fill, or keep as information.
+- An outlier can be a mistake or the most important row.
+- Write down every step.
+
+!iv How do you deal with missing data?
+First I ask why it is missing. If it is random and rare, I can drop the rows. If it is more, I fill numbers with the median and categories with the most common value or "unknown", and I add a column that marks the filled rows.
+I calculate the fill value only from the training data, so nothing leaks from the test set. Some models, like gradient boosted trees, can also handle missing values by themselves.
+
+!term Imputation = Filling empty cells with a sensible value, like the median.
+
+
+# encoding | Words into numbers
+goal Turn categories into numbers without lying to the model.
+
+## The model cannot read "Pune"
+A model only multiplies and adds. So "Pune", "red" or "small" must become numbers. How you do it changes the result.
+
+## Two ways, one trap
+!w onehot
+!say On the screen you can compare two ways. The first gives every city a number: Pune zero, Delhi one, Mumbai two, Goa three. The trap: now the model thinks Goa is more than Delhi. The second way makes one column for each city and writes a one in the right column. That is one-hot encoding.
+**One-hot encoding**: one new column per category, a 1 where it fits, 0 everywhere else.
+
+?num A column "colour" has red, green, blue and black. How many columns does one-hot encoding make? | 4 | 0 | 10 | 1 | columns
+= One for each different value. (You can drop one of them, because it follows from the others.)
+
+## When numbers are fine
+Some categories have a real order: small < medium < large. School < Bachelor < Master. Then 0, 1, 2 is right. This is called **ordinal** encoding.
+
+?sort Which encoding? | One-hot: Colour; City; Payment method | Ordered numbers: T-shirt size; Star rating; Education level
+= Ask: is there a natural order? If yes, numbers. If no, one-hot.
+
+## What about 50,000 values?
+Product IDs, PIN codes, words of a language: one-hot would make 50,000 columns, almost all zero.
+- **Frequency encoding**: write how often the value appears.
+- **Target encoding**: write the average label of this value, for example the average price in that area. Powerful, but it leaks easily.
+- **Embeddings**: let a neural network learn a short vector for each value. This is how language models treat words.
+
+?match Which one fits? | One-hot = 5 payment methods | Ordinal = Small, medium, large | Embedding = 100,000 products or words | Target encoding = Average price per PIN code
+= Tree models like CatBoost do some of this for you.
+
+## New values will come
+You trained with four cities. Tomorrow a customer from Nagpur signs up. Your code must not crash. In scikit-learn you write:
+```py
+from sklearn.preprocessing import OneHotEncoder
+enc = OneHotEncoder(handle_unknown="ignore")
+enc.fit([["Pune"], ["Delhi"]])
+print(enc.transform([["Delhi"], ["Nagpur"]]).toarray())
+```
+```out
+[[1. 0.]
+ [0. 0.]]
+```
+!say The encoder learned Pune and Delhi. With handle unknown set to ignore, the new city Nagpur simply gets zeros everywhere, and nothing crashes.
+
+?tf You should learn the encoding from the training data and then use the same encoding for new data. | yes
+= If Delhi is column 1 in training and column 2 later, the model reads nonsense.
+
+!recap
+- One-hot: one column per category, for names without order.
+- Ordinal: 0, 1, 2 only when there is a real order.
+- Very many values: frequency, target encoding or embeddings.
+- Learn the encoding on training data, reuse it, and plan for unknown values.
+
+!iv Why not simply number the categories 0, 1, 2, 3?
+Because many models would then see an order and distances that do not exist. A linear model would think that category 3 is three times category 1.
+For nominal categories I use one-hot encoding. For ordered ones, like sizes, numbers are fine. Tree-based models are less sensitive, because they only split, but with very many categories I would use target encoding or embeddings.
+
+!term One-hot encoding = Turning a category into columns with one 1 and otherwise 0.
+!term Embedding = A short list of learned numbers that stands for a thing, like a word or a product. Similar things get similar numbers.
+
+
+# scaling | Scaling: making numbers fair
+goal Know when big numbers bully small ones, and how to stop it.
+
+## Rupees against years
+Customer A: 30 years, 50,000 rupees. Customer B: 60 years, 50,500 rupees. Customer C: 31 years, 60,000 rupees. Who is more like A?
+You say C, about the same age. The computer says B: 500 rupees away is much closer than 10,000. The 30 years of age difference do not count at all.
+!w scale
+!say On the screen you can move yourself around a map of customers and see who is most similar. With raw numbers only the income counts. With scaled numbers, age counts too.
+
+## Two common ways
+!formula standard: z = (x − mean) / standard deviation | result: mostly between −3 and 3
+!formula min-max: (x − min) / (max − min) | result: between 0 and 1
+!say The first way is standardisation. Subtract the mean, divide by the standard deviation. Most results lie between minus three and three. The second way is min-max scaling: the smallest value becomes zero, the biggest becomes one.
+
+?num Mean age is 40, standard deviation 10. What is the scaled value (z) of a 60-year-old? | 2 | -5 | 5 | 0.5 |
+= (60 − 40) / 10 = 2. In words: two standard deviations above the average.
+
+## Who needs it?
+Models that measure **distances** or walk **downhill with gradients** need it. Trees do not: they only ask "is age over 40?", and that works with any unit.
+
+?sort Does this model need scaling? | Needs scaling: k-nearest neighbours; Neural network; SVM; PCA | Does not need it: Decision tree; Random forest
+= With gradient descent, unscaled data makes a long narrow valley, and the training zigzags slowly.
+
+## The classic mistake
+Calculate mean and standard deviation from the **training data only**. Then use the same two numbers for the test data and for every new customer.
+```py
+import numpy as np
+train = np.array([20.0, 30.0, 40.0])
+test = np.array([50.0])
+m, s = train.mean(), train.std()
+print(((test - m) / s).round(2))
+```
+```out
+[2.45]
+```
+!say We calculate the mean and the spread from the training data, and use them for the test value. If you calculate them from all data together, the test data has secretly helped you. That is called leakage.
+
+?mc Where do you call `fit` of the scaler?
++ Only on the training data
+- On all data
+- On the test data
+- On training and test data separately
+= `scaler.fit(train)`, then `scaler.transform(train)` and `scaler.transform(test)`.
+
+?tf Min-max scaling is very sensitive to one extreme value. | yes
+= One income of 100 crore pushes everybody else to almost 0. Then use standardisation, or take the log first.
+
+!recap
+- Without scaling, features with big numbers dominate.
+- Standardise: minus mean, divided by standard deviation. Min-max: into 0 to 1.
+- Needed for distances and gradients, not for trees.
+- Fit the scaler on training data only.
+
+!iv Which models need feature scaling and why?
+Models based on distance, like kNN, k-means and SVM, because a feature with a large range dominates the distance. And models trained with gradient descent, like neural networks and regularised linear models, because scaled features make training faster and the penalty fair for all weights.
+Tree-based models do not need it, since they split one feature at a time and only the order of the values matters.
+
+!term Feature scaling = Bringing all features to a similar range, so that none dominates only because of its unit.
+!term Standardisation = Subtract the mean, divide by the standard deviation.
+
+
+# train-test-split | Train, validation, test
+goal Split data so that your score is honest.
+
+## The exam rule
+If students get the exam questions a week before, a good mark says nothing. If a model is tested on the data it learned from, a good score says nothing. So we hide a part of the data before training.
+!w split
+!say On the screen, one hundred photos are cut into two parts. The first sixty are cats, the rest dogs. If you cut without shuffling, the test contains only dogs, and the result is useless. So shuffle first.
+
+## Three parts, three jobs
+!stack Training set (about 70%): the model learns from it | Validation set (about 15%): you compare versions and settings | Test set (about 15%): you look once, at the very end
+!say The training set is the textbook. The validation set is the practice exam: you use it to choose settings and compare models. The test set is the final exam. You open it once, at the end.
+
+?match Which part is it? | Training set = Textbook | Validation set = Practice exam | Test set = Final exam | New customers = Real life
+= If you look at the final exam again and again, it slowly becomes a practice exam.
+
+## Why not only two parts?
+You try 50 versions and take the best on the test set. Some of that success is luck, and you have picked the luckiest one. The test score is now too good to be true. The validation set takes this damage, and the test set stays clean.
+
+?mc You tuned your model on the validation set for two weeks. Which number do you tell your boss?
++ The score on the untouched test set
+- The best validation score
+- The training score
+- The average of all three
+= The validation score is too optimistic after so much tuning.
+
+## Two special cases
+- **Rare classes**: if only 2% are fraud, make sure each part has 2%. This is a **stratified** split.
+- **Time**: for predicting the future, never shuffle. Train on January to October, test on November. Otherwise the model learns from the future.
+
+?sort Shuffle or cut by time? | Shuffle: Photos of animals; Spam messages of one week; Handwritten digits | Cut by time: Stock prices; Sales forecast; Will this customer cancel next month
+= Ask what happens in real life. If the model will predict the future, test it on the future.
+
+## In code
+```py
+from sklearn.model_selection import train_test_split
+X, y = list(range(10)), [0, 0, 0, 0, 0, 1, 1, 1, 1, 1]
+Xa, Xb, ya, yb = train_test_split(X, y, test_size=0.2, stratify=y, random_state=1)
+print(len(Xa), len(Xb), sorted(yb))
+```
+```out
+8 2 [0, 1]
+```
+!say Train test split from scikit-learn does it in one line. Test size zero point two keeps twenty percent for the test. Stratify keeps the share of each class. Random state makes the split the same every time.
+
+?tf If the same person appears in the training and in the test set, the score can be too good. | yes
+= The model may recognise the person and not the illness. Split by person, not by photo.
+
+!recap
+- Train: learn. Validation: choose. Test: look once at the end.
+- Shuffle normal data, cut by time when you predict the future.
+- Stratify when a class is rare. Keep one person in one part only.
+
+!iv Why do we need a validation set and a test set?
+I use the validation set to choose the model and its settings. After many tries I have adapted to it, so its score is too optimistic.
+The test set is used only once at the end, to estimate how the final model will do on new data. If I tuned on the test set, I would lose my only honest measurement. With little data I replace the validation set by cross-validation, but I still keep a test set.
+
+!term Training set = The part of the data the model learns from.
+!term Validation set = The part used to compare models and settings.
+!term Test set = The part you use once, at the end, for an honest score.
+!term Stratified split = A split in which every part has the same share of each class.
+
+
+# data-leakage | Leakage: cheating by accident
+goal Spot the mistake that fools even experts.
+
+## Too good to be true
+Your model for lung disease has 99% accuracy. You celebrate. Then you find out: the ill patients were all scanned in hospital B, and hospital B prints a small "B" in the corner. The model never looked at the lungs. It read the letter.
+**Data leakage** means: the training data contains information that you will not have in real life.
+
+## Three common leaks
+- **A column from the future.** You predict who will cancel, and one column is "date of cancellation call". It is only filled after the fact.
+- **Preparing before splitting.** You calculate the mean of all data, also of the test data.
+- **Doubles.** The same row, or the same person, is in training and in test.
+
+?mc You predict if a loan will fail. Which column is a leak?
++ Number of reminder letters sent
+- Income when the loan was given
+- Size of the loan
+- Age at the start
+= Reminder letters are sent after someone stops paying. On the day you decide about the loan, that column is empty.
+
+## The magic question
+For every column ask: **would I know this at the moment of the prediction?**
+!flow Pick a column > When is it filled? > Before the prediction: keep > After: throw it out
+!say Pick a column. Ask when it is filled. If it is before the moment of prediction, keep it. If it is after, throw it out.
+
+?sort You predict, at the moment of the order, if a parcel will be late | Known in time: Distance; Day of the week; Weather forecast | Leak: Real arrival time; Number of complaints about it; Driver's note after delivery
+= The leaks are the most useful columns in your table. That is why models love them, and why your score looks so good.
+
+## How to catch it
+- The score is suspiciously high.
+- One feature is far more important than all others.
+- In real use, the model is much worse than in the test.
+> When a result looks amazing, do not celebrate. Search for the leak first.
+
+?order Your model suddenly has 99.5%. What do you do? | Do not tell anyone yet | Look which feature is the most important | Ask when this column gets its value | Remove it and train again
+= In nine of ten cases the magic disappears together with the column.
+
+## The safe way
+Put all preparation steps and the model into one **pipeline**. Then the scaler, the fill values and the model learn from the training part only, also in cross-validation.
+```py
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+model = make_pipeline(StandardScaler(), LogisticRegression())
+```
+!say In scikit-learn, make pipeline ties the scaler and the model together. You call fit once on the training data, and nothing can leak.
+
+?tf Leakage makes the test score look better than real life. | yes
+= That is the danger. It never looks like a problem until the model is in use.
+
+!recap
+- Leakage: the model sees something it will not have in real life.
+- Ask for every column: would I know this at the moment of prediction?
+- Split first, prepare after. Use a pipeline.
+- Too good to be true usually is.
+
+!iv Your model has 99% accuracy in testing but fails in production. What could be the reason?
+My first suspect is data leakage: a feature that contains the answer or is only known later, preprocessing on the full data, or the same users in training and test.
+Then I would check if the data in production is different, for example other users or a changed input format, and if the metric hides a class imbalance. I would compare the features at serving time with those from training, row by row.
+
+!term Data leakage = When training data contains information that is not available at prediction time. The score looks great and real life does not.
+!term Pipeline = Several steps, like scaling and a model, tied together so that they always run in the right order.
+
+
+# feature-engineering | Look first, then build features
+goal Explore a dataset and create features that help the model.
+
+## Look before you leap
+Before you train anything, get to know your data. This is called **EDA**, exploratory data analysis. It is detective work: draw pictures, ask questions, be curious.
+- How is the label spread? Is it balanced?
+- Which columns move together with the label?
+- What is strange? Why is there a peak on the 1st of each month?
+
+?match Which picture for which question? | Histogram = How are ages spread? | Scatter plot = Does price grow with size? | Box plot = How do salaries differ between cities? | Line chart = How did sales change over time?
+= Four pictures answer most questions. Beautiful colours are optional.
+
+## What is feature engineering?
+You give the model better clues. You know things about the world that the raw table does not show.
+!table Raw column ; Better feature | date 2026-10-20 ; is it a holiday? weekday? | birth date ; age | price and size ; price per square metre | two map points ; distance in km
+!say From a date you can make: is it a holiday, which weekday. From a birth date, the age. From price and size, the price per square metre. From two points on a map, the distance.
+The model for taxi prices cannot know that Diwali is special. You know. One good feature often helps more than a bigger model.
+
+?mc You predict the number of taxi rides per hour. The raw column is "2026-03-14 18:00". Which new feature helps most?
++ Hour of the day and weekday
+- The number of letters in the text
+- The year
+- The time zone
+= People ride at certain hours. 6 pm on a Saturday is very different from 6 am on a Tuesday.
+
+## Useful recipes
+- **Counts**: orders in the last 30 days.
+- **Ratios**: spent money divided by income.
+- **Time since**: days since the last login.
+- **Log**: for prices and incomes with a few giants.
+- **Bins**: age groups. Useful for simple models.
+
+?sort Good feature for "will this user cancel"? | Useful: Days since last login; Complaints per month; Price increase last month | Not useful: User number; Colour of their profile picture; Random row number
+= A good feature has a story: "people who stopped logging in are about to leave".
+
+## More is not better
+Useless features add noise, slow everything down and make the model harder to explain. Remove those that are almost the same (size in m² and in square feet) and those that never change.
+
+?tf Deep learning on images needs less manual feature engineering than models on tables. | yes
+= Neural networks learn the features by themselves from raw pixels. For tables, your ideas still matter a lot.
+
+!recap
+- EDA first: look, draw, ask why.
+- Feature engineering gives the model clues that you know and it does not.
+- Recipes: counts, ratios, time since, log, bins.
+- Check every new feature for leakage.
+
+!iv Tell me about a time when a feature made a big difference. Or: how do you come up with features?
+I start with the question what a human expert would look at. For delivery times, that is distance, rain, rush hour and how busy the kitchen is. Then I look at the errors of a first simple model and ask what they have in common.
+If most big errors are on holidays, I add a holiday flag. I test each idea with cross-validation, and I check that the feature is known at prediction time.
+
+!term EDA = Exploratory data analysis: looking at the data with numbers and pictures before modelling.
+!term Feature engineering = Making new, more helpful inputs from raw data, like distance from two map points.
+
+
+# imbalance-bias | Rare things and unfair data
+goal Handle rare classes, and notice when data treats people unfairly.
+
+## The 99% trap
+One in a hundred payments is fraud. A model that always says "fine" is right in 99% of cases. And it is useless.
+!w lazy
+!say On the screen are three models. The lazy one always says fine. It has ninety-nine percent accuracy and never finds a single fraud. The real model has a slightly lower accuracy, but it finds eight out of ten frauds.
+When one class is rare, the data is **imbalanced**. Never trust accuracy then. Ask: how many of the rare ones did you find?
+
+?num 1000 emails, 50 are spam. A model says "not spam" to every email. What is its accuracy? | 95 | 0 | 100 | 1 | %
+= 950 of 1000 are right, 95%. And not one spam found.
+
+## What helps
+- **Another score**: precision, recall or F1. They come on the First models line.
+- **Class weights**: tell the model that missing a fraud costs 100 times more.
+- **Resampling**: show the rare class more often, or the common one less.
+- **Move the threshold**: ring the alarm already at 20%, not at 50%.
+
+?order Where do you start with imbalanced data? | Choose a score that sees the rare class | Train a simple model as it is | Try class weights | Adjust the threshold to the costs
+= Resampling is worth a try too, but only ever on the training part.
+
+?mc You copy rare examples to get more of them. When?
++ After the split, only in the training set
+- Before the split
+- Only in the test set
+- In training and test set
+= If you copy before the split, the same example lands in training and test. That is leakage.
+
+## Unfair data
+A company hired mostly men for ten years. A model learns from these decisions: "man" looks like success. The model is not evil. It copies the past.
+Even if you delete the column "gender", other columns give it away: the school, the hobby, a gap in the CV. These are called **proxies**.
+
+?sort Where does the unfairness come from? | Bad sample: Voices only from young people; Skin photos only of light skin | Unfair past: Hiring decisions of 10 years; Loans refused by area
+= More data does not fix it if the new data has the same problem.
+
+## What you can do
+- Check the score for each group, not only on average.
+- Ask who is missing in the data.
+- Ask what a mistake does to a person.
+> "It works for 95%" can mean that it never works for the other 5%. Look who they are.
+
+?tf If you remove the column "gender", the model cannot be unfair to women any more. | no
+= Proxies keep the information. You have to measure the results for each group.
+
+!recap
+- Rare class: accuracy lies. Look at the rare ones.
+- Helps: better score, class weights, resampling in training only, threshold.
+- Models copy the past, also its unfairness.
+- Measure results for each group.
+
+!iv How do you handle a dataset where only 1% of examples are positive?
+First I change the metric: precision, recall, F1 or the area under the precision-recall curve, because accuracy would be 99 percent for a useless model. I use a stratified split.
+Then I start with class weights, because they are simple. I tune the threshold according to what a miss and a false alarm cost. Oversampling, like SMOTE, or undersampling I only use inside the training folds. If the positives are really very few, I consider anomaly detection.
+
+!term Imbalanced data = Data where one class is much rarer than the other, like fraud.
+!term Proxy = A column that secretly carries information about another one, like a PIN code that hints at income.
+!term Class weight = A number that tells the model how much a mistake on this class costs.

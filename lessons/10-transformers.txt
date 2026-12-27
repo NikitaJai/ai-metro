@@ -1,0 +1,546 @@
+@line TR | Transformers | #2FA6E0 | #14171c | The idea behind ChatGPT and Claude | arrows
+
+# big-idea | Attention is all you need
+goal Explain the transformer to a friend in one minute.
+
+## A round table
+An RNN is like the whisper game: each person tells only the next one. A **transformer** is a round table: everybody hears everybody, at the same time. Each word can look directly at each other word, no matter how far away it is. That is the whole idea.
+
+## What does "it" mean?
+!w attention
+!say On the screen is the sentence: the cat sat on the mat because it was tired. What does "it" mean? The word "it" looks at all other words, and most strongly at "cat". Now change the ending to "it was soft". Suddenly "it" looks at the mat.
+You do this without thinking. For a machine it was hard for sixty years.
+
+?mc Why can a transformer connect two words that are far apart?
++ Each word looks directly at all others, distance does not matter
+- It reads the text many times, very fast
+- It only reads short texts
+- It deletes all the words in between
+= In an RNN, the information had to survive every step in between.
+
+## Two big gains
+- **Better memory**: nothing fades on the way.
+- **All at once**: all words are processed at the same time. GPUs love that. So you can train on huge amounts of text.
+
+?sort RNN or transformer? | RNN: One word after the other; Old words fade | Transformer: All words at the same time; Every word sees every other
+= The second point made the giant models of today possible.
+
+## The recipe
+!flow Text > Tokens > Vectors + position > Attention + small network, many times > Next word
+!say The text is cut into tokens. Each token becomes a vector, and gets its position. Then attention and a small network, repeated many times. At the end: the chances for the next word.
+Each of these parts has its own station on this line.
+
+?order What happens to your text? | It is cut into tokens | Each token becomes a vector | Tokens exchange information with attention | A small network works on each token | The model gives chances for the next token
+= The two middle steps are repeated, for example 32 times or more.
+
+## Not only for text
+The same machine reads photos (as patches), sound, protein chains, chess games and robot movements. Whatever you can cut into pieces and put in a row.
+
+?tf The transformer was presented in 2017, in a paper about translation. | yes
+= "Attention Is All You Need", by a team at Google. It is one of the most cited papers in all of AI.
+
+!recap
+- Transformer: every word looks at every other word, directly and at once.
+- That gives long memory and fast training on GPUs.
+- Steps: tokens, vectors with position, attention, small network, repeat, next word.
+- It works for everything you can cut into pieces.
+
+!iv Why did transformers replace RNNs?
+Attention connects any two positions in one step, so long-range dependencies are much easier to learn. And there is no recurrence, so all positions are processed in parallel. That uses GPUs very well and made training on huge datasets possible.
+The price is that attention compares all pairs, so the cost grows with the square of the length. For very long inputs people use tricks like sparse attention, or alternatives like state space models.
+
+!term Transformer = The type of network behind modern language models. All words look at each other with attention.
+!term Self-attention = Attention in which the words of a text look at each other.
+
+
+# tokenisation | Tokens: the pieces of text
+goal Explain why "strawberry" is hard for a language model.
+
+## Neither letters nor words
+A model needs a fixed list of pieces. Whole words? Then there are millions, and each typing mistake is unknown. Single letters? Then each text gets very long. The answer is in the middle: **tokens**. Common words are one token. Rare words are cut into parts, like "un" + "happi" + "ness".
+!w tokens
+!say On the screen you can type anything and see how it is cut. At the start, each letter is one token. The more glue rules the machine has learned, the longer the pieces get. Common words become one piece.
+
+## How the list is made
+The method is called **byte pair encoding**, BPE. Start with letters. Find the two neighbours that appear together most often, and glue them. For example "t" and "h" become "th". Then "th" and "e" become "the". Repeat, until the list has perhaps 100,000 pieces.
+
+?order Byte pair encoding | Cut everything into single letters | Count all neighbours | Glue the most common pair together | Repeat until the list is long enough
+= It is learned once, before the model is trained. After that, the list is fixed.
+
+?num A rule of thumb for English: 100 tokens are about 75 words. About how many tokens are 750 words? | 1000 | 100 | 2000 | 50 | tokens
+= You need this number all the time, because the cost and the limits of an LLM are counted in tokens.
+
+## Strange effects
+- **Counting letters**: ask how many r's are in "strawberry". The model does not see letters, it sees a few tokens. So it can be wrong.
+- **Numbers**: "12345" may be cut into "123" and "45". That makes calculating harder.
+- **Other languages**: Hindi or Tamil often need more tokens than English for the same meaning, because the list was mostly learned from English. So they are slower and cost more.
+
+?mc Why does an LLM sometimes miscount the letters in a word?
++ It sees tokens, not single letters
+- It has never learned the alphabet
+- It wants to be funny
+- Letters are forbidden in training
+= It is like asking you how many pen strokes are in a word that you only heard.
+
+?match What does it mean? | Vocabulary = The list of all tokens | Token ID = The number of a token in the list | BPE = Glue common neighbours together | Special token = A sign like "end of text"
+= The model only ever sees the IDs. Text goes in and comes out through the tokeniser.
+
+## Watch out
+Each model family has its own tokeniser. Never use the tokeniser of one model with another. It is as if you used the wrong dictionary: no error message, only nonsense.
+
+?tf One token is always exactly one word. | no
+= It can be a word, a part of a word, a comma or a space with a word.
+
+!recap
+- Tokens are pieces of text: common words whole, rare words in parts.
+- BPE glues the most common neighbours, again and again.
+- 100 tokens are about 75 English words.
+- Tokens explain trouble with spelling, numbers and other languages.
+
+!iv Why do we use subword tokenisation?
+With whole words the vocabulary is huge, and unknown words cannot be handled. With single characters the sequences get very long, and attention is expensive. Subwords are a compromise: frequent words are one token, rare ones are split, so any text can be represented with a list of about 30,000 to 200,000 tokens.
+BPE is the common method: it merges the most frequent neighbouring pair again and again. The side effects are weaknesses in spelling and arithmetic, and more tokens for languages that were rare in the tokeniser's training data.
+
+!term Token = A piece of text that a language model reads: a word, a part of a word or a sign.
+!term Tokeniser = The tool that cuts text into tokens and puts them together again.
+!term Byte pair encoding = Learning tokens by gluing the most common neighbours again and again.
+
+
+# positions | Position: who stands where?
+goal Explain why a transformer needs to be told the order of words.
+
+## The round table has no order
+At a round table, nobody is first. For attention, "dog bites man" and "man bites dog" are the same three words. The order is gone! So we must add it: every word gets information about its **position**.
+
+## Clocks for words
+How would you give a stamp to each place, so that neighbours look similar and far places different? Use a clock with several hands. The second hand tells neighbours apart. The hour hand tells morning from evening.
+!w clocks
+!say On the screen, two words each get four clocks. The hands turn with the position, some fast, some slowly. Now move both words along together. All hands turn, but the difference between the two words stays exactly the same. So the model can feel: these two are three words apart.
+
+?mc What happens if you leave out the position information?
++ The model cannot tell "dog bites man" from "man bites dog"
+- The model forgets every second word
+- The training stops with an error
+- The sentences become longer
+= Attention alone treats the text like a bag of words.
+
+## Three ways
+- **Sine waves** (the first transformer): add fixed waves of different speed to each word vector. These are the clocks.
+- **Learned positions** (GPT-2, BERT): each position has its own learned vector. Simple, but there is a fixed maximum length.
+- **RoPE**, rotary position embedding (most modern LLMs): **turn** the vectors by an angle that depends on the position.
+
+## Why RoPE won
+Attention compares two words with a dot product. If both arrows are turned, only the **difference** of their angles matters. So the model sees directly how far apart two words are, not on which page they stand. That is usually what counts in language.
+
+?num With RoPE, each step turns the arrow by 10°. Word A is at position 2, word B at position 5. What is the difference of their angles? | 30 | 0 | 90 | 10 | degrees
+= 3 steps × 10°. At positions 102 and 105 it would be the same.
+
+?match Who uses what? | First transformer (2017) = Sine waves | BERT, GPT-2 = Learned position vectors | Llama and many modern LLMs = RoPE | No position at all = A bag of words
+= In interviews, RoPE is the one they ask about.
+
+## Longer than trained
+A model trained on 8,000 tokens gets confused at token 50,000, because it has never seen such positions. With RoPE you can slow down the clocks, so that a longer text fits into the known range. After a little more training, the model can read much longer texts.
+
+?tf RoPE turns the query and key vectors depending on their position. | yes
+= Not the values, and not the word vector itself. You will meet queries and keys at the next station.
+
+!recap
+- Attention knows no order, so we add the position.
+- Sine waves, learned vectors, or turned vectors (RoPE).
+- RoPE makes the distance between two words visible.
+- With RoPE, the context can be stretched more easily.
+
+!iv Why do transformers need positional encodings, and what is RoPE?
+Self-attention does not care about the order of its inputs, so without extra information the model could not know the word order.
+RoPE rotates the query and key vectors by an angle that grows with the position. In the dot product, only the relative angle remains, so attention depends on the relative distance. It needs no extra parameters, works well for long texts, and the context can be extended by scaling the rotation speeds. That is why most open LLMs use it.
+
+!term Positional encoding = Information about the place of each token, because attention alone knows no order.
+!term RoPE = Rotary position embedding: turns the vectors by an angle that depends on the position.
+
+
+# query-key-value | Query, key and value
+goal Explain Q, K and V with a library.
+
+## In the library
+You go to a library with a question: "something about trains". That is your **query**. Each book has a label on its back: "history", "cooking", "railways". That is its **key**. You compare your question with all labels. Where it fits, you take the book and read what is inside. That is the **value**.
+In a transformer, each word does this with all other words, and in every layer again.
+
+?match Library and transformer | Query = What am I looking for? | Key = What do I offer? | Value = What do I give you if we match? | Attention share = How much I read from each book
+= Each word has all three. It asks, it is asked, and it gives.
+
+## Where do they come from?
+Every word has one vector. It is multiplied with three different learned matrices, and out come three new vectors: its query, its key and its value.
+!formula Q = X · W_Q,  K = X · W_K,  V = X · W_V
+!say Q is X times the matrix W Q. K is X times W K. V is X times W V. These three matrices are what the model learns.
+
+?mc What is learned during training in attention?
++ The three matrices that make queries, keys and values
+- The attention shares of every sentence
+- The words of the sentence
+- The number of words in a sentence
+= The shares are calculated fresh for each sentence. Only the matrices are stored.
+
+## An example
+"The cat was tired, so **it** slept."
+- "it" asks with its query: I need a living thing that was mentioned before.
+- "cat" offers with its key: I am a living thing, a noun.
+- They match, so "it" takes a lot of the value of "cat". From now on, the vector of "it" contains some cat.
+
+?order What does the word "it" do in attention? | Makes its query | Compares it with the keys of all words | Turns the scores into shares with softmax | Mixes the values with these shares
+= Nobody programmed "look for a living thing". It is a nice story for what the numbers learn to do. Real queries are often hard to read.
+
+## Why three and not one?
+If a word used the same vector for asking and for answering, it would always match best with itself. "It" does not look for another "it". It looks for a noun. So the question and the label must be different things.
+
+?sort Query, key or value? | Query: "I am a verb, who does the action?" | Key: "I am a name, a person" | Value: The meaning that is passed on
+= Think of a dating app: what I am looking for, what is on my profile, and who I really am.
+
+?tf Attention can look up information softly: a bit from many places, not only from the best match. | yes
+= A normal database gives you one exact hit. Attention gives a mix, weighted by how well each key fits.
+
+!recap
+- Query: what I look for. Key: what I offer. Value: what I give.
+- All three come from the same word, through three learned matrices.
+- Score by query · key, then softmax, then mix the values.
+
+!iv Explain query, key and value.
+Each token is projected into three vectors by learned matrices. The query says what this token is looking for, the key says what a token offers, and the value is the information that is passed on.
+The dot product of a query with all keys gives scores. Softmax turns them into weights, and the output is the weighted sum of the values. Separate projections let a token look for something different from what it is itself, for example a pronoun looking for a noun.
+
+!term Query (attention) = The vector that says what a word is looking for.
+!term Key (attention) = The vector that says what a word offers. It is compared with the queries.
+!term Value (attention) = The information a word passes on when its key fits.
+
+
+# attention-by-hand | Attention with real numbers
+goal Calculate one attention step yourself.
+
+## The formula
+You will see it in every paper and in many interviews:
+!formula Attention(Q, K, V) = softmax(Q · Kᵀ / √d) · V
+!say Attention of Q, K and V is: softmax of Q times K transposed, divided by the square root of d, times V.
+It looks scary. It is only four small steps, and you know all of them.
+
+## Step by step
+!w qkv
+!say On the screen are three words: river, bank and money, each with two numbers. The word "bank" asks. First, its query is multiplied with each key: that gives the scores two, two and one. Then divide by the square root of two. Then softmax makes shares. Then mix the values with these shares. The result is the new meaning of "bank".
+
+?num The query is (1, 2) and the key is (3, 1). What is the score? | 5 | 0 | 10 | 1 |
+= 1×3 + 2×1 = 5. Just a dot product.
+
+## Why divide by the square root?
+With long vectors, dot products become large. Then softmax gives almost 100% to one word and nothing to the others. Its slope is nearly zero there, and learning stops. Dividing by √d keeps the numbers small. d is the length of the key vectors.
+
+?mc Why do we divide by √d?
++ To keep softmax from giving everything to one word
+- To make the vectors shorter in memory
+- Because every average needs a division
+- To remove negative numbers
+= This is why it is called **scaled** dot-product attention.
+
+## In code
+```py
+import numpy as np
+def softmax(z):
+    e = np.exp(z - z.max(axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
+def attention(Q, K, V):
+    scores = Q @ K.T / np.sqrt(K.shape[-1])
+    return softmax(scores) @ V
+Q = np.array([[1., 1.]])
+K = np.array([[2., 0.], [1., 1.], [0., 1.]])
+V = np.array([[4., 0.], [2., 2.], [0., 4.]])
+print(attention(Q, K, V).round(2))
+```
+```out
+[[2.41 1.59]]
+```
+!say In Python, attention is two lines: the scores, then softmax times the values. For our word "bank" the result is about two point four and one point six. If you can write this from memory, you are well prepared for a transformer interview.
+
+?order The four steps of attention | Multiply query and keys | Divide by √d | Softmax | Mix the values
+= Say it aloud three times: score, scale, softmax, mix.
+
+## Shapes
+With n words and vectors of length d: Q and K have the shape (n, d). The scores have the shape **(n, n)**: a table of who looks at whom. The result is (n, d) again. So you can stack as many layers as you like.
+
+?num A text has 200 tokens. How many numbers are in the table of scores? | 40000 | 0 | 80000 | 1000 | numbers
+= 200 × 200. Remember this square. It is the price of the transformer, and it has its own station.
+
+?tf The result of attention has the same shape as its input. | yes
+= One new vector for each word. That is why you can put layer on layer.
+
+!recap
+- Score (Q·K), scale (√d), softmax, mix (V).
+- Dividing by √d keeps softmax soft.
+- The table of scores has n × n entries.
+- Output shape = input shape.
+
+!iv Write scaled dot-product attention and explain the scaling.
+Attention is softmax of Q times K transposed over the square root of d_k, times V. Q and K give an n by n matrix of similarities, softmax is applied to each row, and the result weights the values.
+If the entries of q and k have variance one, their dot product has variance d_k. For large d_k the scores get large, softmax saturates, and the gradients become tiny. Dividing by the square root of d_k brings the variance back to one.
+
+!term Scaled dot-product attention = The standard form of attention: scores from dot products, divided by √d, then softmax, then a mix of the values.
+
+
+# multi-head | Many heads: many points of view
+goal Say why one attention is not enough.
+
+## Read a sentence with four friends
+You and three friends read the same sentence. One looks for who does what. One looks at the grammar. One checks what "it" means. One only looks at the word right before. Then you put your notes together. That is **multi-head attention**.
+!w heads
+!say On the screen is the sentence: she poured the hot tea and drank it. Four heads look at it. One connects "it" with "tea". One always looks at the word before. One brings "hot" to "tea". One finds what was poured and what was drunk.
+
+?mc Why do we use several heads instead of one?
++ Each one can look for a different kind of connection
+- One head would break after a while
+- More heads make the text shorter
+- Each head reads another language
+= With a single softmax, a word can only look strongly at one or two places at a time.
+
+## It costs nothing extra
+The trick: the heads **share** the vector. If a vector has 512 numbers and there are 8 heads, each head works with 64 numbers. At the end, the 8 results are put side by side, 512 again, and mixed by one more matrix.
+!flow 512 numbers > 8 × 64 > attention in each head > put together: 512 > mix
+
+?num A model uses vectors of length 768 and 12 heads. How many numbers does each head work with? | 64 | 1 | 128 | 1 | numbers
+= 768 / 12 = 64. The length must be divisible by the number of heads.
+
+## What do heads really do?
+Researchers have looked inside. Some heads look at the previous word. Some connect a verb with its object. A famous kind, the **induction head**, does this: "I have seen 'Mr Sharma' before. Now I see 'Mr' again. So 'Sharma' comes next." That is one way how models copy patterns from your prompt.
+But many heads do nothing that we can name. And you can often remove some of them without much damage.
+
+?sort Which sentence is true about heads? | True: They learn different patterns by themselves; Their results are put side by side | False: An engineer gives each head its job; Each head has its own copy of the full vector
+= Nobody tells them what to do. The division of work appears during training.
+
+?order Multi-head attention | Split the vector for the heads | Each head does its own attention | Put the results side by side | Mix them with one more matrix
+= In code it is one big matrix multiplication with a clever reshape. That is why it is fast.
+
+?tf Twice as many heads, with the same vector length, need twice as much calculation. | no
+= Each head gets half as many numbers, so the total stays about the same.
+
+!recap
+- Several heads look for different connections at the same time.
+- They share the vector: 512 numbers, 8 heads, 64 each.
+- Results are put side by side and mixed.
+- Their jobs are learned, not given.
+
+!iv What is the benefit of multi-head attention?
+One head gives one weighted average, so it has to compromise between different relations. Several heads work in different learned subspaces, so one can follow syntax, another one references, another one the previous token.
+The total cost stays about the same, because the model dimension is divided among the heads. The outputs are concatenated and projected back. In practice some heads are redundant, and variants like grouped-query attention share keys and values between heads to save memory.
+
+!term Multi-head attention = Several attentions side by side, each looking for its own kind of connection.
+!term Induction head = A head that finds an earlier pattern and copies what came after it.
+
+
+# transformer-block | The transformer block
+goal Draw a transformer from memory.
+
+## Talk, then think
+A good meeting has two parts. First everybody talks and listens. Then each person goes back to their desk and thinks alone. A **transformer block** does exactly this:
+- **Attention**: the words talk to each other.
+- **Small network** (MLP): each word thinks for itself.
+Then comes the next block. Talk, think, talk, think, perhaps 32 times or more.
+
+## Look inside
+!w block
+!say On the screen you can tap each part of a transformer, from the text down to the next word. Tokens. Embedding with position. Then the block, which is repeated many times: layer norm, attention, add, layer norm, small network, add. At the end, one last layer and softmax.
+
+?match What is its job? | Attention = Words exchange information | Small network (MLP) = Each word works on its own | Residual connection = Adds the old to the new | Layer norm = Keeps the numbers healthy
+= With these four you can explain every modern LLM.
+
+?mc Where do the words exchange information?
++ Only in attention
+- Only in the small network
+- In the layer norm
+- In the softmax at the end
+= The small network treats every word alone. That is why attention is so important.
+
+## What does the small network do?
+It makes the vector about four times wider, bends it, and makes it narrow again. It holds most of the parameters. Researchers believe that much of the **knowledge** sits here: "The Eiffel Tower is in …" → "Paris".
+
+?num Vectors have length 512. The small network is 4 times wider inside. How many numbers does its middle layer have? | 2048 | 512 | 4096 | 256 | numbers
+= 512 × 4.
+
+## The last step
+After the last block, the vector of the last word is turned into one score for **each token in the list**, for example 100,000 scores. Softmax makes chances. One token is chosen, put at the end of the text, and everything starts again.
+
+?order One modern block, from top to bottom | Layer norm, then attention | Add the input again | Another layer norm, then the small network | Add again
+= "Pre-norm": the norm comes before each part. The first transformer had it after. Pre-norm trains more calmly.
+
+?tf All blocks of a transformer have the same structure, but their own weights. | yes
+= Copy and paste of the design, not of the numbers.
+
+!recap
+- Block = attention (talk) + small network (think).
+- Around both: layer norm before, shortcut after.
+- Repeat the block many times.
+- At the end: scores for all tokens, softmax, choose one.
+
+!iv Walk me through a transformer decoder block.
+The input is a sequence of vectors. First layer norm, then masked multi-head self-attention, and its output is added back to the input. Then again layer norm, then a position-wise feed-forward network, which expands the dimension about four times, applies a non-linearity like GELU or SwiGLU and projects back. This is also added back.
+Attention mixes information between positions, the feed-forward network works on each position alone. Many identical blocks with own weights are stacked. A final norm and a linear layer give the logits over the vocabulary.
+
+!term Transformer block = One attention part plus one small network, each with layer norm and a shortcut. It is repeated many times.
+!term Feed-forward network (transformer) = The small network that works on each token alone, about four times wider inside. Also called MLP.
+
+
+# masking | No peeking at the future
+goal Explain the causal mask, and why training is so fast because of it.
+
+## The covered sheet
+You learn vocabulary with a sheet of paper. You cover the next word, guess, and move the paper down. If the paper is missing, you only read the answers and learn nothing. A language model needs such a sheet too: the **causal mask**.
+!w mask
+!say On the screen is a table: rows ask, columns answer. With the mask, each word may only look at itself and at the words before it. The future is crossed out. Without the mask, as in BERT, every word sees the whole sentence.
+
+?mc What would happen without the mask when training GPT?
++ The model could see the next word and simply copy it
+- The model would be twice as slow
+- The words would get mixed up
+- Nothing would change
+= Perfect score in training, useless in real life. You know the name for this: leakage.
+
+## How is it done?
+Before softmax, all forbidden scores are set to **minus infinity**. Softmax turns them into exactly zero. The others still add up to 100%.
+
+?num Softmax of minus infinity. What share does the word get, in percent? | 0 | 0 | 100 | 10 | %
+= e to the power of minus infinity is 0.
+
+## A wonderful side effect
+Because every word only sees the past, **each position is its own exercise**. A text with 1,000 tokens gives about 1,000 exercises in one single pass:
+!table It sees ; It must guess | I ; drink | I drink ; hot | I drink hot ; tea
+!say From the sentence "I drink hot tea", the model gets several exercises at once. It sees "I" and must guess "drink". It sees "I drink" and must guess "hot". It sees "I drink hot" and must guess "tea".
+That is why training is so efficient. During training, the correct previous words are always given. This is called **teacher forcing**.
+
+?num A text has 501 tokens. For how many of them is there a next token to guess? | 500 | 400 | 600 | 1 | exercises
+= All but the last one.
+
+## Writing is slower
+When the model writes, there are no given words. It must produce token by token, and each one needs a pass through the network. That is why you see the answer appear piece by piece.
+
+?sort Mask or no mask? | Causal mask: Write a story; Continue a program | No mask needed: Decide if a review is positive; Make an embedding for search
+= If the text is already complete, it helps to look in both directions.
+
+?tf When a GPT model writes an answer, it calculates all words at the same time. | no
+= In training all positions are done together. In writing, one token after the other.
+
+!recap
+- Causal mask: each token sees only the past.
+- Forbidden scores become minus infinity, so softmax gives 0.
+- One text gives as many exercises as it has tokens.
+- Training is parallel, writing goes token by token.
+
+!iv What is causal masking and why is it needed?
+In a decoder-only model, each position must predict the next token. If it could attend to later positions, it would see the answer. So we set all scores for future positions to minus infinity before the softmax, and their weights become zero.
+This allows us to train on all positions of a sequence in parallel with teacher forcing, and it matches generation, where the future does not exist yet. BERT-style encoders do not use it, because they see the full text.
+
+!term Causal mask = A rule that lets each token look only at the tokens before it.
+!term Teacher forcing = Giving the model the correct previous words during training, not its own guesses.
+
+
+# bert-gpt-t5 | BERT, GPT and T5
+goal Choose between an encoder, a decoder and both.
+
+## Three members of one family
+The first transformer had two halves: an encoder that reads and a decoder that writes. Then people tried each half alone.
+!table Family ; Reads ; Good at ; Example | Encoder only ; both directions ; understanding ; BERT | Decoder only ; only the past ; writing ; GPT, Claude, Llama | Both ; input fully, output step by step ; turning one text into another ; T5
+!say There are three families. Encoder only, like BERT, reads in both directions and is good at understanding. Decoder only, like GPT, Claude or Llama, looks only at the past and is good at writing. And with both halves, like T5, it reads the full input and then writes. That is good for turning one text into another, like in translation.
+
+## How they learn
+- **BERT** plays "fill in the gap": "I drink hot [?] in the morning." It may look left and right.
+- **GPT** plays "what comes next?": "I drink hot …"
+
+?match Who does what? | BERT = Fill the gap in the middle | GPT = Guess the next token | T5 = Read a text, write a new one | All of them = Use attention
+= All three train on plain text, without labels.
+
+?mc You want to sort 10 million support emails into 8 topics, fast and cheap. What fits well?
++ A small fine-tuned BERT-style model
+- The largest chat model on the market
+- An image generator
+- A model that writes poems
+= It reads the whole email at once, gives one label, and is many times cheaper than a big LLM. If you have no labels yet, let an LLM label a few thousand emails first.
+
+## Why did the writers win?
+Decoder-only models can do **everything as text**: answer, translate, summarise, classify, code. One simple training goal, one model, any task. And they got better and better with size. So today "LLM" almost always means decoder-only.
+
+?sort Which family? | Encoder (BERT-like): Make vectors for search; Find names in a contract | Decoder (GPT-like): Write an email; Chat with a customer
+= Behind many "chat with your documents" apps, both work together: an encoder searches, a decoder writes.
+
+## BERT is not dead
+Small encoder models run behind search engines, spam filters and content filters. They are fast, cheap and reliable. New versions, such as ModernBERT, are still being made.
+
+?order Fine-tune BERT for a yes or no question | Take a trained BERT | Put a small layer on top | Train it on your labelled texts | Test on texts it has not seen
+= You know this recipe from the Vision line: transfer learning.
+
+?tf GPT can look at words on the right side of the current word. | no
+= It only sees the past. That is what the causal mask does.
+
+!recap
+- Encoder (BERT): reads both ways, understands.
+- Decoder (GPT, Claude, Llama): sees the past, writes.
+- Both (T5): reads one text, writes another.
+- LLMs today are mostly decoder-only. Small encoders are still great workers.
+
+!iv What is the difference between BERT and GPT?
+BERT is an encoder. It sees the whole text in both directions and is trained to fill in masked words. It is strong at understanding tasks such as classification, extracting names, and embeddings.
+GPT is a decoder with a causal mask. It is trained to predict the next token, so it can generate text, and with instructions it can do almost any task. For a high-volume classification task I would still use a fine-tuned encoder, because it is much smaller and cheaper.
+
+!term BERT = A transformer that reads in both directions and learned by filling gaps. Good at understanding text.
+!term GPT = Generative pre-trained transformer: a transformer that learned to guess the next token and can write.
+!term T5 = A transformer with an encoder and a decoder that turns every task into text to text.
+
+
+# why-transformers-won | Why it won, and what it costs
+goal Explain the n² problem and three ways around it.
+
+## Three reasons for the victory
+- **Parallel**: all tokens at the same time. Perfect for GPUs.
+- **General**: text, pictures, sound, proteins. The same machine for everything.
+- **It scales**: make it bigger, give it more data, and it keeps getting better. For other networks the gain stopped earlier.
+
+## The price
+!w pairs
+!say On the screen you make a text longer and see how many pairs attention must compare. One thousand tokens are one million pairs. Ten times more text means one hundred times more pairs. With a million tokens, it would be a trillion.
+Every token looks at every token. So the work grows with the **square** of the length. We say: attention is O(n²).
+
+?num Your text gets 3 times longer. How many times more pairs must attention compare? | 9 | 1 | 30 | 1 | times
+= 3 × 3. This is why long texts are slow and expensive.
+
+## Ways around it
+- **FlashAttention**: the same result, but it uses the memory of the graphics card in a smarter way. Much faster. Everybody uses it.
+- **Sliding window**: look only at, say, the last 4,000 tokens. Over many layers, information still travels far.
+- **Other machines**: state space models like Mamba read with a memory and grow only in proportion to the length. Some new models mix both.
+
+?match Which trick is it? | FlashAttention = Same result, smarter use of memory | Sliding window = Only look at near tokens | KV cache = Do not calculate old tokens again | Mamba = No attention at all
+= The KV cache has its own station on the next line.
+
+?mc What does FlashAttention change about the result?
++ Nothing, it is only faster and needs less memory
+- It ignores half of the words
+- It rounds all numbers to zero or one
+- It writes shorter answers
+= It is exact. It cuts the work into blocks that fit into the fast memory of the chip.
+
+## Other weak spots
+- It needs **a lot of data**. With little data, simpler models often win.
+- It has **no fixed memory**. Everything must fit into the context.
+- We understand only **partly** what happens inside.
+
+?sort Where is a transformer the right tool? | Yes: Translate long texts; Chat; Understand photos when there is a lot of data | Rather not: 500 rows in a table; A tiny sensor with a small battery
+= Do not use a truck to buy milk.
+
+## You did it
+You now know the machine behind ChatGPT and Claude: tokens, positions, attention, blocks, mask. The next line shows how such a machine becomes an assistant.
+
+?tf The cost of normal attention grows in proportion to the length of the text. | no
+= It grows with the square. Double the length, four times the pairs.
+
+!recap
+- Transformers won because they are parallel, general, and get better with size.
+- The price: n² pairs. Twice as long, four times the work.
+- Helpers: FlashAttention, sliding windows, KV cache, state space models.
+
+!iv What is the computational complexity of self-attention, and how do people deal with long sequences?
+Time grows with n squared times d, because every token is compared with every other. The memory for the attention matrix also grows with n squared, if it is stored.
+FlashAttention keeps the exact result but avoids storing the full matrix and uses the GPU memory hierarchy well. Sliding window or sparse attention compares fewer pairs. For generation, the KV cache avoids repeated work. Alternatives like state space models scale linearly, and hybrids of both are common now.
+
+!term FlashAttention = A faster way to calculate exact attention that uses the memory of the graphics card well.
+!term O(n²) = The work grows with the square of the size: twice as long, four times the work.

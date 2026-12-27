@@ -1,0 +1,444 @@
+@line GE | Generative AI | #86AE1B | #14171c | Pictures, voices and films from nothing | brush
+
+# generative-models | Machines that make things
+goal Explain the difference between judging and creating.
+
+## The critic and the painter
+A critic looks at a painting and says: "That is a cat." A painter starts with an empty canvas and **makes** a cat. Most models so far on your trip were critics. They sort, predict, find. **Generative models** are painters: they make new pictures, voices, films and texts.
+
+?sort Critic or painter? | Critic (discriminative): Is this email spam?; Which animal is in the photo?; How much will the flat cost? | Painter (generative): Write a birthday song; Draw a cat on the moon; Speak this text aloud
+= The critic learns the border between classes. The painter learns what the things themselves look like.
+
+## What does it really learn?
+Think of all possible photos with 100 × 100 pixels. Nearly all of them are snow, like an old TV without a signal. Only a tiny part looks like a cat. The model learns **where in this huge space the cats live**. Then it picks a new point there. The picture has never existed, but it looks like a cat.
+
+?mc What does a generative model learn?
++ What real data look like, so that it can make similar new ones
+- A long list of all the pictures it has seen, to copy them later
+- Only the border between two classes, like spam and no spam
+- The names of all painters in alphabetical order
+= Copying does happen sometimes, with pictures that appeared very often in the training data. That is a mistake, not the plan.
+
+## Four families
+!table Family ; Idea | Autoregressive ; one piece after the other, like an LLM | VAE ; squeeze it small, then unpack it | GAN ; a forger against a detective | Diffusion ; remove noise, step by step
+!say There are four families. Autoregressive models make one piece after the other, like a language model. The VAE squeezes things small and unpacks them. The GAN lets a forger fight against a detective. And diffusion removes noise, step by step. Each one has its own station.
+
+?match Which family? | One word after the other = Autoregressive | Forger against detective = GAN | From noise to a picture = Diffusion | Squeeze and unpack = VAE
+= Many modern systems mix them. A picture model often uses a VAE and diffusion together.
+
+## Try it: walk back from noise
+!w diffuse
+!say On the screen is a heart made of points. Add noise until nothing is left of it. Then let the machine walk back, step by step. In the end there is a heart again, made of new points.
+
+## How do you measure beauty?
+There is no right answer to compare with. So people use tricks. **FID** compares a large group of made pictures with a large group of real ones: do they look alike as a group? A lower number is better. And in the end, people vote.
+
+?num People compare two models in 200 duels. The new one wins 130. How often does it win, in percent? | 65 | 0 | 100 | 1 | %
+= 130 / 200. For taste, votes are still the best measure.
+
+?tf A generative model can only repeat pictures from its training data. | no
+= It mixes what it has learned into new things. A cat on the moon was not in the data. But very famous pictures can come out almost unchanged.
+
+!recap
+- Critics judge, generative models create.
+- They learn what real data look like and make new samples.
+- Four families: autoregressive, VAE, GAN, diffusion.
+- Quality is hard to measure: FID and human votes.
+
+!iv What is the difference between discriminative and generative models?
+A discriminative model learns the probability of a label given the input, so it learns a boundary: spam or not spam. A generative model learns the distribution of the data itself, or of the data given a condition such as a text, so it can create new samples.
+Discriminative models are usually simpler and better if I only need a decision. Generative models are needed to create text, images or audio, to fill gaps, or to simulate data. Large language models are generative, but people also use them for classification.
+
+!term Generative model = A model that makes new things that look like the training data.
+!term Discriminative model = A model that only decides or predicts, for example which class something belongs to.
+!term FID = A number for the quality of made pictures: how similar is the group to real pictures? Lower is better.
+
+
+# autoencoders-vae | Autoencoders: squeeze and unpack
+goal Explain a latent space with a suitcase.
+
+## The small suitcase
+You travel with hand luggage only. You must pack so cleverly that you can live from it for a week. An **autoencoder** does the same with data. The first half, the **encoder**, squeezes a picture into a few numbers. The second half, the **decoder**, must rebuild the picture from them. The narrow place in the middle forces it to keep only what matters.
+!flow Picture: 10,000 numbers > Encoder > Code: 32 numbers > Decoder > Picture again
+!say A picture with ten thousand numbers goes into the encoder. In the middle is a code of only thirty-two numbers. The decoder builds the picture again.
+
+?mc What is the correct answer that an autoencoder is trained with?
++ The input itself: it should come out as it went in
+- A label that a person has written for each picture
+- The picture that comes next in the folder
+- A random picture from the same class
+= No labels are needed. This is self-supervised learning, as with the language model.
+
+## The code is a map
+!w latent
+!say On the screen is a square map with a dot. The decoder turns the position of the dot into a face. Left is sad, right is happy, up is surprised. Neighbours on the map look alike. This map is called the latent space.
+The narrow code is called the **latent space**. "Latent" means hidden. Close points give similar pictures.
+
+## The problem with holes
+A simple autoencoder places its codes anywhere, with large holes in between. If you choose a point in a hole, you get rubbish. So it is good for packing, but bad for inventing.
+The **variational autoencoder**, VAE, repairs this. It does not store a point but a small **cloud**, and it is gently pushed to keep all clouds close to the centre. No holes. Now you can pick any point and get something sensible.
+
+?sort Autoencoder or VAE? | Plain autoencoder: Stores each picture as one exact point; Good for packing and finding odd things | VAE: Stores a small cloud for each picture; Good for making new things
+= The push to the centre is measured with the KL divergence. You know the name from entropy.
+
+?num A picture with 12,000 numbers is squeezed into a code of 48 numbers. How many times smaller is that? | 250 | 0 | 500 | 10 | times
+= 12,000 / 48.
+
+## What is it good for?
+- **Finding odd things**: train only with good parts. A broken part is rebuilt badly. Big difference, alarm!
+- **Removing noise**: put in a noisy picture, ask for the clean one.
+- **Saving work**: modern picture models do not paint in pixels but in the latent space of a VAE. That is many times cheaper.
+
+?order Find broken parts with an autoencoder | Train only with pictures of good parts | Send a new picture through | Compare input and output | Sound the alarm if the difference is large
+= It has never learned to rebuild a scratch, so it "repairs" it. That is how you find it.
+
+?tf Pictures from a simple VAE are often a little blurry. | yes
+= If it is unsure, it paints the average of all possibilities. An average is soft. The next stations do better.
+
+!recap
+- Encoder squeezes, decoder unpacks, the narrow middle keeps the essence.
+- Latent space: a hidden map where neighbours look alike.
+- VAE: clouds instead of points, so you can make new things.
+- Useful for odd parts, noise, and as a base for picture models.
+
+!iv What is the difference between an autoencoder and a VAE?
+Both have an encoder and a decoder. A plain autoencoder maps each input to a fixed point and is trained only to reconstruct. Its latent space can have gaps, so sampling from it gives poor results.
+A VAE maps each input to a distribution, usually a Gaussian with mean and variance. The loss has two parts: reconstruction, plus a KL term that keeps these distributions close to a standard normal. That gives a smooth latent space from which I can sample. To train through the random step, one uses the reparameterisation trick.
+
+!term Autoencoder = A network that squeezes data into a small code and rebuilds it.
+!term Latent space = The hidden map of codes, where similar things are close together.
+!term VAE = Variational autoencoder: stores small clouds instead of points, so it can make new things.
+
+
+# gans | GANs: the forger and the detective
+goal Explain why two networks that fight get better together.
+
+## A never-ending duel
+A forger prints fake money. A detective checks it. At first the fakes are bad, and the detective laughs. So the forger improves. Then the detective looks closer. The forger improves again. After thousands of rounds, the fakes are so good that the detective can only guess.
+This is a **GAN**, a generative adversarial network, invented by Ian Goodfellow in 2014.
+!w gan
+!say On the screen, the blue hill shows the weight of real coins, the orange hill the fake ones. The dashed line is the detective. High means: I believe it is real. Press the button, and the orange hill wanders until it lies on the blue one.
+
+?match Who is who? | Forger = Generator: makes fakes from random numbers | Detective = Discriminator: real or fake? | Training goal of the forger = Fool the detective | Training goal of the detective = Never be fooled
+= Both are neural networks. The detective is a normal classifier.
+
+?order One round of training | The forger makes some fakes from random numbers | The detective sees real ones and fakes | The detective learns from its mistakes | The forger learns what would have fooled the detective
+= The nice trick: the gradient flows through the detective back to the forger. The detective is the teacher.
+
+## Why they were loved, and feared
+GANs make **sharp** pictures, and in a single step, so they are very fast. In 2018 they made faces that nobody could tell from real ones. But training them is like keeping two boxers equally strong. If one wins too early, the other learns nothing.
+
+?mc The forger discovers one perfect fake and prints only this one, again and again. What is this called?
++ Mode collapse: no variety any more
+- Overfitting: the forger has learned the test by heart
+- Vanishing gradient: the network is too deep
+- Dropout: some neurons are switched off
+= The detective says "real" each time, so the forger sees no reason to try anything else.
+
+## Where are they today?
+For most pictures, diffusion models have won: they are easier to train and give more variety. But GANs live on where speed counts: making photos larger, filters in live video, turning sketches into photos. And the **idea** of an opponent helps to make diffusion models faster.
+
+?sort GAN or diffusion? | GAN: One single step, very fast; Can fall into mode collapse | Diffusion: Many small steps, slower; Large variety
+= In interviews, this comparison is asked more often than the formula.
+
+?tf If training goes perfectly, the detective is right in about half of the cases. | yes
+= Half and half means pure guessing. Then the fakes look like the real ones.
+
+## A word about deepfakes
+The same technique makes false videos of real people. So learn both sides: never make such things without permission, and look twice at a video that makes you angry.
+
+!recap
+- Generator against discriminator: they learn from each other.
+- Sharp and fast, but hard to train.
+- Mode collapse: always the same picture.
+- Today mostly replaced by diffusion, but still used where speed counts.
+
+!iv How does a GAN work, and what is mode collapse?
+A generator turns random noise into samples, and a discriminator tries to tell real from generated. Both are trained in turns: the discriminator to classify correctly, the generator to fool it. In the ideal case, the generator matches the data distribution and the discriminator can only guess.
+Mode collapse means that the generator produces only a few kinds of outputs, because these fool the discriminator. Remedies are the Wasserstein loss, spectral normalisation, looking at whole mini-batches, and a careful balance of both learning rates.
+
+!term GAN = Two networks against each other: one makes fakes, the other tries to catch them.
+!term Mode collapse = When a GAN makes only a few kinds of outputs, again and again.
+!term Deepfake = A false but real-looking video, picture or voice of a real person.
+
+
+# diffusion | Diffusion: from noise to a picture
+goal Explain how a machine paints by cleaning.
+
+## The sculptor
+Somebody asked a sculptor how to make an elephant from a stone. "Easy. I take away everything that does not look like an elephant." **Diffusion models** work like that. They start with pure noise and take away, step by step, what does not look like a picture.
+
+## Way there: destroy
+Take a photo and add a little noise. Again. Again. After about 1,000 small steps, only snow is left. This is easy and needs no learning.
+
+## Way back: learn
+Now the network gets a noisy photo and must say: **which noise was added?** We know the answer, since we added it ourselves. So we have billions of free exercises. If it can guess the noise, we can subtract it.
+!formula loss = (real noise − guessed noise)²
+!say The loss is simple: the difference between the real noise and the guessed noise, squared. The same error as in linear regression.
+
+?mc What does the network in a diffusion model usually predict?
++ The noise that was added to the picture
+- The name of the object in the picture
+- The next word of the description
+- The number of pixels in the picture
+= Subtract the noise, and the picture gets a bit cleaner. There are variants that predict the clean picture or a direction, but the idea is the same.
+
+## Watch it
+!w diffuse {"shape":1}
+!say On the screen is a smiling face made of points. Slide the noise up, and it dissolves into a cloud. Then start from pure noise. In forty-five small steps, the points find their way back. Each step guesses the noise and takes a little of it away.
+
+?order Make a new picture | Start with pure random noise | Guess the noise in it | Take a small part of it away | Repeat about 20 to 50 times | A clean picture is left
+= Other noise at the start, another picture. That is why the same prompt gives different results. The number for the start is called the **seed**.
+
+## Why many small steps?
+Guessing a whole picture from snow in one go is impossible. Guessing "a bit less noise" is easy. A hard task was cut into many easy ones. You will meet this trick everywhere.
+
+?num One step takes 0.1 seconds. How long do 30 steps take, in seconds? | 3 | 0 | 10 | 1 | s
+= That is why researchers work on models with only 1 to 4 steps. A teacher with many steps trains a student with few. Distillation!
+
+?tf Training a diffusion model needs a label for each noise pattern, written by people. | no
+= We make the noise ourselves, so we know the answer. It is self-supervised.
+
+!recap
+- Way there: add noise until nothing is left.
+- Way back: a network guesses the noise, we take it away, step by step.
+- Start from new noise, get a new picture. Seed = starting noise.
+- Many easy steps instead of one impossible one.
+
+!iv Explain diffusion models in simple terms.
+In the forward process, we add Gaussian noise to an image in many small steps, until only noise is left. A neural network, a U-Net or a transformer, is trained to predict the added noise at a random step, with a simple squared error.
+To generate, we start from random noise and remove the predicted noise step by step. Compared with GANs, training is stable and the variety is large, but sampling needs several passes. Faster samplers and distillation reduce the steps. Latent diffusion runs in the compressed space of a VAE, which saves a lot of compute.
+
+!term Diffusion model = A model that makes pictures by removing noise, step by step.
+!term Seed = The number that fixes the random start. Same seed and settings, same picture.
+
+
+# text-to-image | From text to picture
+goal Explain how "a cat on the moon" becomes a picture.
+
+## Three workers
+!flow Your text > Text encoder: vectors > Diffusion in the latent space > VAE decoder: pixels
+!say Your text goes into a text encoder, which makes vectors of meaning. A diffusion model removes noise in a small latent space, and looks at the text vectors in each step. At the end, the decoder of a VAE turns the small code into a large picture.
+You know all three workers already. New is only that they work together. This idea is called **latent diffusion**, and Stable Diffusion made it famous in 2022.
+
+?match Which worker does what? | Text encoder = Turns your words into vectors | Diffusion model = Removes noise in the small space | Cross-attention = Lets the picture look at the words | VAE decoder = Turns the small code into pixels
+= Cross-attention: the picture asks, the words answer. The same mechanism as in translation.
+
+## How strictly must it obey?
+!w guidance
+!say On the screen, all pictures live on a map: cats, dogs and birds. The order says cat. With low guidance, the machine makes anything. With medium guidance, natural cats. With too much, the results land far outside of all real cats.
+In each step, the model guesses twice: once **with** your text and once **without**. Then it goes further in the direction of the difference. This is called **classifier-free guidance**, CFG.
+!formula noise = without text + guidance × (with text − without text)
+
+?num The guess without text is 2, with text 5. The guidance is 3. What comes out? 2 + 3 × (5 − 2) = … | 11 | 0 | 20 | 1 |
+= A guidance of 1 would give exactly 5. Higher values exaggerate the difference.
+
+?mc Your pictures have hard, burnt-looking colours. What should you try first?
++ Lower the guidance
+- Raise the guidance to the maximum
+- Write the prompt in capital letters
+- Make the picture larger
+= Too much guidance pushes the picture out of the world of real photos.
+
+## A good picture prompt
+Say **what**, **where**, **which light**, **which style**: "A street dog asleep on a blue bench, early morning light, soft shadows, photo from a low angle." Not: "beautiful amazing best quality dog".
+
+?order Describe a picture well | The main thing | What it is doing | The place around it | Light and mood | Style: photo, watercolour, 3D
+= Order is not a law, but the main thing should come first.
+
+## Weak spots
+Text in pictures, exactly seven apples, hands, "the red ball is **left** of the blue one". Newer models are much better, but counting and positions are still risky.
+And think of the people behind the pictures: the training data came from artists and photographers. Laws and licences differ, so check them before you use a picture for business.
+
+?tf The same prompt with the same seed and the same settings gives the same picture. | yes
+= The start noise is the same, and every step is a calculation. So note down the seed if you like a picture.
+
+!recap
+- Text encoder, diffusion in a small space, VAE decoder.
+- Cross-attention lets the picture look at the words.
+- Guidance: how strictly it follows the text. Too much looks unnatural.
+- Prompt: what, where, light, style.
+
+!iv How does a text-to-image model like Stable Diffusion work?
+A text encoder, for example from CLIP, turns the prompt into embeddings. A diffusion model starts from noise in the latent space of a VAE and removes it step by step, conditioned on the text through cross-attention. Finally, the VAE decoder turns the latent into pixels.
+Working in latent space makes it much cheaper than in pixel space. Classifier-free guidance combines a conditional and an unconditional prediction to follow the prompt more closely, with less variety when it is set high.
+
+!term Latent diffusion = Diffusion in the small code space of a VAE instead of in pixels.
+!term Classifier-free guidance = Comparing the guess with and without the text, and going further in that direction.
+!term Cross-attention = Attention in which one part, like a picture, looks at another part, like a text.
+
+
+# control-and-editing | Control: this pose, this face, this style
+goal Choose the right tool to steer a picture model.
+
+## A prompt is not enough
+"A woman stands with her left arm raised, and her head turned by 30 degrees …" Describing a pose in words is a pain. It is easier to **show** it. For this there are several tools.
+- **Image to image**: start from your photo with some noise, not from pure noise.
+- **Inpainting**: only change a marked area. The rest stays.
+- **ControlNet**: give a sketch, a skeleton or a depth map, and the picture must follow it.
+- **LoRA**: a small add-on that has learned one style or one product.
+
+?match Which tool? | Remove a lamp post from a photo = Inpainting | Same pose as in this photo = ControlNet | Always our comic style = LoRA | Turn my rough drawing into a painting = Image to image
+= They can be combined: our style with this pose.
+
+## How much noise?
+With image to image, you choose the **strength**. A little noise: nearly your photo. A lot of noise: only a memory of it.
+!w sketch
+!say On the screen you draw with your finger, for example a house. The machine adds noise to your drawing and then cleans it. With little noise, your drawing leads the way. With a lot of noise, it paints whatever it wants.
+
+?num You start at 40% noise, and the full way has 50 steps. How many steps are left to go? | 20 | 0 | 50 | 1 | steps
+= 40% of 50. So image to image is also faster than starting from pure noise.
+
+?mc Why does ControlNet keep a locked copy of the original model?
++ So the model does not forget how to paint while it learns to follow the sketch
+- So nobody can steal the model while it is being trained by others
+- Because the computer has more memory than it could ever use
+- So the picture always looks exactly like the sketch, line by line
+= The same idea as in LoRA: do not repaint the house, only add something.
+
+## Teach it your product
+You have 15 photos of your teacup. With **LoRA** or a method called DreamBooth, the model learns the cup as a new word. Then: "my teacup on a beach at sunset". The shop saves a photo trip.
+
+?order Teach a model your product | Take 15 to 30 good, different photos | Write a short description for each | Train a LoRA for a few hundred to a few thousand steps | Try it in new places | Check that the logo and the shape are right
+= Different backgrounds are important. Otherwise the model thinks the kitchen table is part of the cup.
+
+## With permission only
+The same method can learn a **face**. Only do that with the clear permission of the person. Without it, it is not a style question, it is a violation, and in many countries a crime.
+
+?sort Is this fine? | Fine: Learn your own product; Learn your own drawing style | Not fine: Learn the face of a colleague as a joke; Copy a living artist's style and sell it under their name
+= If the person would be upset to see it, do not do it.
+
+?tf With inpainting, the whole picture is painted again and all details change. | no
+= Only the marked area changes. The rest is kept, so that both fit together at the border.
+
+!recap
+- Show instead of describe: image to image, inpainting, ControlNet.
+- LoRA teaches a style or a product with few pictures.
+- Strength and guidance: the middle is usually best.
+- Faces and styles of others only with permission.
+
+!iv How would you generate consistent product pictures for a shop?
+I would fine-tune a LoRA for the product on 15 to 30 varied photos and use a depth or edge ControlNet to keep the shape. For a real product I often prefer inpainting: keep the real photo of the product and only generate the background, so that the logo and details stay exact.
+Then I check automatically with image similarity to the original and let a person approve. I also keep seed, prompt and model version for each picture, to make it repeatable, and check the licence of the base model.
+
+!term Inpainting = Changing only a marked part of a picture.
+!term ControlNet = An add-on that makes a picture model follow a sketch, a pose or a depth map.
+!term Image to image = Starting from an existing picture with some noise instead of from pure noise.
+
+
+# audio-models | Voices and music
+goal Explain how sound becomes something a model can read.
+
+## A wave with many tones
+Sound is air that shakes. A microphone measures it thousands of times per second. Good speech: 16,000 numbers per second. Music: 44,100. For a model, that is a very long list with little meaning.
+!w tones
+!say On the screen you mix a low, a middle and a high tone. Above you see the wave, a wild zigzag. Below you see the recipe: which tones are inside, and how strong. This recipe is much easier to read.
+A Fourier transform turns the wave into the recipe. Many recipes side by side give a picture of the sound, the **spectrogram**: time from left to right, high tones on top.
+
+?num Speech is recorded with 16,000 numbers per second. How many numbers are 3 seconds, in thousands? | 48 | 0 | 100 | 1 | thousand
+= That is why models first squeeze the sound.
+
+?mc Why do many audio models use a spectrogram instead of the raw wave?
++ It shows clearly which tones are there, and at what time
+- It contains more numbers than the wave
+- It can be played without a speaker
+- It removes all voices from the sound
+= A spectrogram looks like a picture. So everything you learned about vision helps here too.
+
+## Speech to text
+Models like **Whisper** read the spectrogram and write the text. An encoder listens, a decoder writes, with attention between them. Whisper was trained on hundreds of thousands of hours of speech in many languages.
+Quality is measured with the **word error rate**, WER: wrong, missing and extra words, divided by the number of words really spoken.
+
+?num The text has 50 words. The model gets 3 wrong and leaves out 2. What is the word error rate, in percent? | 10 | 0 | 50 | 1 | %
+= (3 + 2) / 50.
+
+## Text to speech
+The other way round: text in, voice out. First the model plans rhythm and melody, then a **vocoder** makes the real wave. Modern voices breathe, pause and laugh. The voice that reads your lessons in this app was made this way.
+!flow Text > Sounds of the words > Spectrogram > Vocoder > Voice
+
+?order From text to voice | Turn the text into sounds | Plan rhythm and melody | Make a spectrogram | The vocoder makes the wave
+= Some newer models skip steps and make sound tokens directly, just as a language model makes words.
+
+## Sound as tokens
+A small network can turn sound into tokens, a few dozen or hundred per second. Then a transformer can continue music or speech, like text. That is how many music models work.
+
+?sort What is the task? | Speech to text: Subtitles for a video; Write down a meeting | Text to speech: Read a message aloud in the car; A voice for a story
+= Between them, there is usually a language model. Then you have a voice assistant.
+
+## Careful with voices
+A few seconds of a voice are enough to copy it. Someone calls: "Mum, I need money, quickly!" It may be a fake. A family password helps. And never copy a voice without permission.
+
+?tf A voice model can copy a person's voice from a short recording. | yes
+= That is useful for people who lose their voice through illness. And dangerous in the wrong hands.
+
+!recap
+- Sound is a long list of numbers. A spectrogram shows its tones.
+- Speech to text: measured with the word error rate.
+- Text to speech: plan, spectrogram, vocoder.
+- Sound can be turned into tokens, then a transformer continues it.
+
+!iv How would you build a voice assistant?
+The classic pipeline is speech recognition, a language model, then text to speech. I stream all three parts, because latency decides whether it feels natural. Voice activity detection finds out when the user has finished, and the user must be able to interrupt.
+I measure word error rate, task success and time to the first sound. The alternative is a speech-to-speech model that works directly on audio tokens. It is faster and keeps the tone of voice, but it is harder to control and to check. For names and numbers, I confirm by asking back.
+
+!term Spectrogram = A picture of sound: time from left to right, high tones on top.
+!term Word error rate = Wrong, missing and extra words divided by the number of spoken words.
+!term Vocoder = The part that turns a spectrogram into a sound wave.
+
+
+# video-models | Films from text
+goal Explain why video is so much harder than a picture.
+
+## 24 pictures per second
+A film is a pile of pictures. So you could make each one with a picture model? Try it: the cat is grey, then brown, then has three ears. Each picture is good, but they do not fit together. The hard part of video is not beauty. It is **remembering**.
+
+?num A clip lasts 5 seconds with 24 pictures per second. How many pictures is that? | 120 | 0 | 240 | 10 | pictures
+= And all 120 must fit together.
+
+## Blocks of space and time
+A picture model cuts a picture into patches. A video model cuts the film into **little blocks**: some pixels wide, some pixels high, and a few pictures long. All blocks look at each other with attention: also across time. So the cat's ear in second 4 can look at the ear in second 1.
+!grid 1 2 3 4 / 5 6 7 8 / 9 10 11 12 | one film, cut into blocks of space and time
+!say Think of the film as a thick book, one picture on each page. We do not cut out single pages, but small cubes that go through several pages. Each cube is a token. A transformer, trained as a diffusion model, removes noise from all cubes together.
+
+?mc Why do video models cut the film into blocks that also cover time?
++ So the model can keep things the same from one picture to the next
+- So the film gets a higher price
+- Because a computer cannot store single pictures
+- To remove the sound from the film
+= This is called temporal consistency.
+
+## Alone or together?
+!w frames
+!say On the screen are eight pictures of a walking cat. If each one is made alone, the cat is brown, then grey, then has three ears. If all are made together, it stays the same cat. Press play and compare.
+For a video, all pictures are cleaned **at the same time**, not one after the other.
+
+?order How a video model works | Squeeze videos into a small space with a VAE | Cut them into blocks of space and time | Add noise and learn to remove it | Start from noise and a text | Unpack the result into pictures
+= Diffusion, transformer and VAE. You already know all the parts of the machine.
+
+## What still goes wrong
+- **Physics**: a glass breaks before it falls.
+- **Long stories**: after some seconds, people change their clothes.
+- **Hands and crowds.**
+- **Cost**: a few seconds of video can need as much calculation as hundreds of pictures.
+
+?sort Good use today? | Works well: A short clip of clouds over a mountain; A moving background for a talk | Still difficult: A 10-minute film with the same three people; An exact experiment in physics
+= Professionals make many short clips and choose the best. Then they cut by hand.
+
+## World models
+To predict the next picture of a film, a model must know a little about how the world works: things fall, people do not walk through walls. So some researchers hope that video models become **world models** in which robots can practise. More on the Frontier line.
+
+?tf A video model makes each picture on its own and then sorts them. | no
+= It works on all of them together, so that they fit.
+
+!recap
+- The hard part of video is staying the same over time.
+- Films are cut into blocks of space and time.
+- Diffusion + transformer + VAE, for all pictures together.
+- Physics, long stories and cost are still problems.
+
+!iv Why is video generation harder than image generation?
+The output is much larger, and it must be consistent over time: the same objects, plausible movement, correct physics. Generating frame by frame leads to flicker and drift. So modern models work on space-time patches in a compressed latent space, with attention across frames.
+Data is also harder: good descriptions of videos are rare, so they are often written by models. Evaluation is difficult too, because no single number covers beauty, movement and truth to the prompt. And compute grows quickly with length and resolution.
+
+!term Temporal consistency = Things in a video stay the same from one picture to the next.
+!term World model = A model that has learned how a world behaves, so it can predict what happens next.
