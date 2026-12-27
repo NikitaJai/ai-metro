@@ -206,16 +206,50 @@ def check(out):
         x = np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True).stdout, np.float32)
         try: return " ".join(s.text for s in model.transcribe(x, language="en", beam_size=1, vad_filter=True)[0])
         except Exception as e: print("without the silence filter:", e); return " ".join(s.text for s in model.transcribe(x, language="en", beam_size=1)[0])
+    where = {}
     for f in sorted(out.glob("*.mp3")):
         p = plan[f.stem]; want = tidy(" ".join([p["intro"]] + [t for _, t in p["u"]])); got = tidy(hear(f)); same = 0
         for op, a, b, c, d in difflib.SequenceMatcher(None, want, got, autojunk=False).get_opcodes():
             if op == "equal": same += b - a
-            else: wrong[(" ".join(want[a:b])[:60], " ".join(got[c:d])[:60])] += 1
+            else:
+                pair = (" ".join(want[a:b])[:60], " ".join(got[c:d])[:60]); wrong[pair] += 1
+                where.setdefault(pair, f"{f.stem}: {' '.join(want[max(0, a - 5):a])} [{pair[0]}] {' '.join(want[b:b + 5])}")
         lines.append((same / max(1, len(want)), f.stem, len(want), len(got)))
-    lines.sort(); (out / "check.txt").write_text("\n".join(f"{n}\t{a}\t{b}" for (a, b), n in wrong.most_common()) + "\n--\n" + "\n".join(f"{s:.3f}\t{i}\t{a}\t{b}" for s, i, a, b in lines))
+    lines.sort(); (out / "check.txt").write_text("\n".join(f"{n}\t{a}\t{b}\t{where[(a, b)]}" for (a, b), n in wrong.most_common()) + "\n--\n" + "\n".join(f"{s:.3f}\t{i}\t{a}\t{b}" for s, i, a, b in lines))
     print("least alike:", *[f"{s:.0%} {i} ({a} words, heard {b})" for s, i, a, b in lines[:12]], sep="\n  ")
     print("average", f"{sum(s for s, *_ in lines) / max(1, len(lines)):.1%}")
     print("DIFFERENT|" + "|".join(f"{a} > {b} x{n}" for (a, b), n in wrong.most_common(400)))
+
+
+def sounds(file):
+    """Writes down which sounds the voice will make: for every word that is not in its dictionary, and for words that can be said in two ways."""
+    from kokoro import KPipeline
+    g2p = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M", model=False).g2p; seen, two = {}, {}
+    TWO = set("""read reads live lives lead leads close closes use uses separate separates content contents record records object objects present presents minute minutes tear tears wind row rows subject project projects produce
+        progress contract conflict conflicts contrast increase increases decrease decreases estimate estimates graduate graduates approximate alternate duplicate duplicates house excuse abuse perfect permit refuse reject rejects suspect transfer
+        transfers transform transforms update updates upset import imports export insert inserts extract extracts compound compact console invalid moderate deliberate attribute attributes combine compress conduct contest converse convert defect
+        discount discounts document documents impact incline learned resume resumes supplement associate associates appropriate advocate coordinate coordinates aggregate aggregates delegate syndicate axes bass does dove job polish wound sow bow number a
+        address research process processes report reports detail details overlap overlaps repeat repeats reset upgrade upgrades download downloads test default defaults output outputs input inputs""".split())
+    for p in lessons():
+        for t in [p["intro"]] + [t for _, t in p["u"]]:
+            toks = [k for k in g2p(t)[1] if k.phonemes and re.search("[A-Za-z]", k.text)]
+            for i, k in enumerate(toks):
+                w, near = k.text.lower(), " ".join(x.text for x in toks[max(0, i - 4):i + 5]); rate = getattr(getattr(k, "_", None), "rating", None)
+                e = seen.setdefault((w, k.phonemes), [0, rate, k.tag, p["id"], near]); e[0] += 1
+                if w in TWO: two.setdefault(w, {}).setdefault(k.phonemes, []).append((k.tag, p["id"], near))
+    with open(file, "w", encoding="utf-8") as f:
+        f.write("== not in the big dictionary\n")
+        for (w, ps), (n, rate, tag, i, near) in sorted(seen.items(), key=lambda x: (str(x[1][1]), x[0])):
+            if rate not in (4, 5): f.write(f"{rate}\t{n}\t{w}\t{ps}\t{tag}\t{i}\t{near}\n")
+        f.write("== given by hand\n")
+        for (w, ps), (n, rate, tag, i, near) in sorted(seen.items()):
+            if rate == 5: f.write(f"{n}\t{w}\t{ps}\t{i}\n")
+        f.write("== two ways to say it\n")
+        for w, forms in sorted(two.items()):
+            if w != "a" and len(forms) > 1 or w in ("read", "live", "lead", "close", "separate", "content", "learned", "resume", "axes", "minute"):
+                for ps, L in sorted(forms.items(), key=lambda x: -len(x[1])):
+                    f.write(f"{w}\t{ps}\t{len(L)}\n"); f.writelines(f"\t{t}\t{i}\t{near}\n" for t, i, near in L[:60])
+    print(len(seen), "different words")
 
 
 if __name__ == "__main__":
@@ -229,6 +263,7 @@ if __name__ == "__main__":
         print(f"parts={n}")
     elif cmd == "make": make(json.loads(Path(a[0]).read_text() or "{}"), int(a[1]), int(a[2]), Path(a[3]))
     elif cmd == "check": check(Path(a[0]))
+    elif cmd == "sounds": sounds(a[0])
     elif cmd == "collect":
         d, index = Path(a[0]), Path(a[1]); known = {p["id"]: p for p in lessons()}; old = json.loads(index.read_text()) if index.exists() else {}
         for f in d.glob("part-*.json"): old.update(json.loads(f.read_text())); f.unlink()
