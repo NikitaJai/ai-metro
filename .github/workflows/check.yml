@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: |
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -q numpy pandas scikit-learn fastapi pydantic httpx joblib
       - run: python tools/build.py | tee -a "$GITHUB_STEP_SUMMARY"
       - run: python tools/extra_lab.py --test | tee -a "$GITHUB_STEP_SUMMARY"

@@ -30,7 +30,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p site/audio
-          if gh release download voice -R "$GITHUB_REPOSITORY" -p voice.tar -p index.json -D /tmp/voice; then
+          for i in 1 2 3; do gh release download voice -R "$GITHUB_REPOSITORY" -p voice.tar -p index.json -D /tmp/voice --clobber && break; echo "try $i did not work"; sleep 15; done
+          if [ -f /tmp/voice/voice.tar ] && [ -f /tmp/voice/index.json ]; then
             tar -xf /tmp/voice/voice.tar -C site/audio && cp /tmp/voice/index.json site/audio/index.json
           else
             echo '{}' > site/audio/index.json

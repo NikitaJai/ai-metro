@@ -48,8 +48,10 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng > /dev/null
           # the voice model is from spring 2025 and does not run with the newest torch, so everything here has a fixed version
-          pip install -q "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "kokoro==0.9.4" "misaki[en]==0.9.4" "transformers==4.51.3" "huggingface_hub<1" soundfile "faster-whisper==1.2.1"
+          again() { for i in 1 2 3 4; do "$@" && return 0; echo "try $i did not work"; sleep $((i * 15)); done; return 1; }
+          again pip install -q "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
+          again pip install -q "kokoro==0.9.4" "misaki[en]==0.9.4" "transformers==4.51.3" "huggingface_hub<1" soundfile "faster-whisper==1.2.1"
+          again pip install -q https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
       - name: Record
         run: python tools/voice.py make old.json ${{ needs.plan.outputs.parts }} ${{ matrix.part }} out
       - name: Listen back
@@ -73,10 +75,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p all old
-          gh release download voice -R "$GITHUB_REPOSITORY" -p voice.tar -p index.json -D old && tar -xf old/voice.tar -C all && cp old/index.json index.json || echo "first recording"
-          cat new/check-*.txt > check.txt || true; rm -f new/check-*.txt
-          cp new/* all/
+          have=$(gh release view voice -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null || true)
+          if [[ "$have" == *voice.tar* && "$have" == *index.json* ]]; then
+            # the older recordings must never get lost because of a short problem with the network
+            for i in 1 2 3 4; do gh release download voice -R "$GITHUB_REPOSITORY" -p voice.tar -p index.json -D old --clobber && break; echo "try $i did not work"; sleep 20; done
+            tar -xf old/voice.tar -C all; cp old/index.json index.json
+          else echo "first recording"; fi
+          { echo "What the listener heard:"; cat new/check-*.txt 2>/dev/null; } > check.txt || true; rm -f new/check-*.txt
+          cp new/* all/ || echo "nothing new"
           python3 tools/voice.py collect all index.json | tee -a "$GITHUB_STEP_SUMMARY"
           tar -cf voice.tar -C all .
           gh release view voice -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create voice -R "$GITHUB_REPOSITORY" --title "Recorded lessons" --notes "Made by the workflow with Kokoro-82M. The app takes them from here."
-          gh release upload voice voice.tar index.json check.txt -R "$GITHUB_REPOSITORY" --clobber
+          for f in voice.tar index.json check.txt; do for i in 1 2 3; do gh release upload voice $f -R "$GITHUB_REPOSITORY" --clobber && break; echo "try $i did not work"; sleep 20; done; done
+          have=$(gh release view voice -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); [[ "$have" == *index.json* && "$have" == *voice.tar* ]]
