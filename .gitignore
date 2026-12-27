@@ -1,0 +1,4 @@
+site/py/
+site/audio/
+__pycache__/
+.DS_Store
