@@ -5,7 +5,7 @@ Learn AI, machine learning, deep learning and large language models in very simp
 **Open it:** https://nikitajai.github.io/ai-metro/ (on an iPhone: Share, then *Add to Home Screen*)
 
 - 208 short lessons on 20 lines: from "what is AI" to transformers, RAG, agents, backend, system design, MLOps and interviews
-- every lesson can be listened to, also with the screen locked
+- every lesson can be listened to, with a recorded voice, and saved for a ride without internet
 - 146 small things to play with, 1,007 exercises, questions that come back at the right time
 - a code lab with real Python, NumPy, pandas and SQL that runs on the phone itself
 - works without internet, no account, no ads, no tracking: progress stays on the phone
