@@ -50,8 +50,10 @@ async function fresh(r) {
 }
 // Phones ask for sound in pieces, so a saved recording has to be cut into the piece they want.
 async function audio(r) {
-  const hit = await (await caches.open(AUDIO)).match(r.url);
-  if (!hit) return fetch(r);
+  const c = await caches.open(AUDIO); let hit = await c.match(r.url);
+  if (!hit) {
+    try { return await fetch(r); } catch (e) { hit = await c.match(r.url, { ignoreSearch: true }); if (!hit) throw e; }       // without internet an older recording is better than none
+  }
   const want = /bytes=(\d*)-(\d*)/.exec(r.headers.get('range') || ''), b = await hit.blob(), n = b.size;
   if (!want) return new Response(b, { headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': n, 'Accept-Ranges': 'bytes' } });
   const from = want[1] === '' ? Math.max(0, n - +want[2]) : +want[1], to = want[1] !== '' && want[2] ? Math.min(+want[2], n - 1) : n - 1;

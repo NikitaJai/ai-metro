@@ -17,6 +17,12 @@ NARRATOR, INTERVIEWER, SPEED, RATE = "af_heart", "am_michael", 0.95, 24000
 # ---------------------------------------------------------------- how things are spoken
 # exact pieces of text, before any rule
 PIECES = {
+    # words that are written the same but sound different: "reed" and "red" make the voice say "read" in the right way
+    "If you read “mAP": "If you reed “mAP", "You read this sentence word": "You reed this sentence word", "imagine you read a whole page": "imagine you reed a whole page", "You read a menu": "You reed a menu", "I read real or": "I reed real or",
+    "new models read a sentence": "new models reed a sentence", "Experts read in three": "Experts reed in three", "friends read the same": "friends reed the same", "you only read the answers": "you only reed the answers", "like Mamba read with": "like Mamba reed with",
+    "They read cleaner data": "They reed cleaner data", "Reranker: read the best": "Reranker: reed the best", "like Whisper read the": "like Whisper reed the", "add read replicas": "add reed replicas", "The model read: “speed limit": "The model red: “speed limit",
+    "alone when lives or a lot": "alone when people's lives or a lot", "Perfect for GPUs.": "That is perfect for GPUs.", "Perfect for sorting": "That is perfect for sorting", "Empty is NULL: use IS NULL.": "Empty is null. You use: is null.",
+    "Use parameters: execute(": "Instead, use parameters: execute(", "explain, use, own experience": "explain it, use it, own experience", "called .gitignore, and": "called dot git ignore, and",
     "Here the log is ln and not log₂.": "Here the log is the natural one, l n, and not the log to the base 2.",
     "the logarithm of p / (1 − p)": "the logarithm of p divided by 1 minus p", "X · Wᵀ + b": "X times W transposed, plus b",
     "a batch of (64, 784) and gives (64, 128)": "a batch of 64 by 784, and gives 64 by 128",
@@ -40,7 +46,7 @@ PIECES = {
     "self.name": "self dot name", "__init__ runs": "The init method runs",
     "model = LinearRegression() creates an object, and after model.fit(X, y) this": "Calling it creates an object, and after model dot fit this",
     "Print x.shape first": "Print x dot shape first", "axis=0 goes": "axis zero goes", "axis=1 goes": "axis one goes",
-    'df = pd.read_csv("sales.csv").': "d f equals p d dot read c s v, and the name of the file.",
+    'df = pd.read_csv("sales.csv").': "d f equals p d dot reed c s v, and the name of the file.",
     'Filter with a condition in brackets: df[df["sold"] > 20].': "Filter with a condition in square brackets, for example: sold is greater than 20.",
     "amount = NULL never works. You write amount IS NULL.": "amount equals null never works. You write: amount is null.",
     "HAVING COUNT(*) > 5 keeps": "having count star greater than 5 keeps",
@@ -84,7 +90,7 @@ PIECES = {
     "so the time is O(n).": "so the time is big O of n.", "so the memory is O(n) too": "so the memory is big O of n too", "That is O(n log n) in time": "That is big O of n log n in time", "slow, n².": "slow, n squared.",
     "many n² solutions into n": "many n squared solutions into n", "like “un” + “happi” + “ness”": "like un, happy, ness",
     "2 to 5 times the average": "two to five times the average", "→ “Paris”": ". Paris", "small < medium < large": "small, then medium, then large", "School < Bachelor < Master": "School, then Bachelor, then Master", "bits / 8": "bits, divided by 8",
-    "max(0, z)": "the larger one of zero and z", "n_neighbors": "n neighbors", "value_counts": "value counts", "read_csv": "read c s v", "range(5)": "range five", "range(n)": "range n", "k-means++": "k means plus plus",
+    "max(0, z)": "the larger one of zero and z", "n_neighbors": "n neighbors", "value_counts": "value counts", "read_csv": "reed c s v", "range(5)": "range five", "range(n)": "range n", "k-means++": "k means plus plus",
     "Photo → patches → vectors → adapter → LLM.": "Photo, patches, vectors, adapter, language model.", "CI/CD": "C I C D", "A/B": "A B", "A/A": "A A", "ZeRO / FSDP": "Zero and F S D P",
 }
 # whole words. /…/ = the exact sounds (Misaki's alphabet)
@@ -92,14 +98,19 @@ WORDS = {
     "LoRA": "/lˈɔɹə/", "QLoRA": "Q /lˈɔɹə/", "ReLU": "/ɹˈAlu/", "GELU": "/ʤˈɛlu/", "SwiGLU": "/swˈɪɡlu/", "NumPy": "/nˈʌmpˌI/", "numpy": "/nˈʌmpˌI/", "PyTorch": "/pˈItˌɔɹʧ/", "SQL": "/sˈikwəl/", "NoSQL": "no /sˈikwəl/", "PostgreSQL": "/pˈOstɡɹˌɛs/",
     "JSON": "/ʤˈAsən/", "json": "/ʤˈAsən/", "Json": "/ʤˈAsən/", "t-SNE": "/tˈisnˌi/", "UMAP": "/jˈumˌæp/", "DBSCAN": "D B scan", "HDBSCAN": "H D B scan", "SMOTE": "smoat", "SARSA": "/sˈɑɹsə/", "XGBoost": "X G boost", "LightGBM": "light G B M", "CatBoost": "cat boost",
     "AdamW": "Adam W", "RoPE": "rope", "RMSNorm": "R M S norm", "GGUF": "G G U F", "vLLM": "V L L M", "ONNX": "/ˈɑnɪks/", "YOLO": "/jˈOlO/", "mAP": "M A P", "IoU": "I O U", "ViT": "V I T", "ViTs": "V I Ts", "U-Net": "you net", "ResNet": "/ɹˈɛznˌɛt/", "ResNets": "/ɹˈɛznˌɛts/",
-    "AlexNet": "Alex net", "LeNet": "/ləˈnˌɛt/", "GoogLeNet": "Google net", "ImageNet": "image net", "MobileNet": "mobile net", "EfficientNet": "efficient net", "ControlNet": "control net", "MoE": "M O E", "MLOps": "M L ops", "LLMOps": "L L M ops", "DevOps": "dev ops", "MLflow": "M L flow",
+    "AlexNet": "Alex net", "LeNet": "/lənˈɛt/", "GoogLeNet": "Google net", "ImageNet": "image net", "MobileNet": "mobile net", "EfficientNet": "efficient net", "ControlNet": "control net", "MoE": "M O E", "MLOps": "M L ops", "LLMOps": "L L M ops", "DevOps": "dev ops", "MLflow": "M L flow",
     "FastAPI": "fast A P I", "GitHub": "git hub", "TF-IDF": "T F I D F", "BM25": "B M twenty-five", "k-NN": "k N N", "kNN": "k N N", "F1": "F one", "GPT-2": "G P T two", "GPT-3": "G P T three", "T5": "T five", "L1": "L one", "L2": "L two", "p95": "p ninety-five", "p99": "p ninety-nine",
     "INT8": "int eight", "bf16": "B F sixteen", "GSM8K": "G S M eight K", "Neo4j": "Neo four J", "word2vec": "word to veck", "Word2vec": "word to veck", "wav2vec": "wave to veck", "arXiv": "archive", "NeurIPS": "/nˈʊɹɪps/", "GraphSAGE": "graph sage", "REINFORCE": "reinforce", "GAN": "/ɡˈæn/", "GANs": "/ɡˈænz/", "SHAP": "/ʃˈæp/",
-    "MAPE": "/mˈAp/", "DAG": "dag", "README": "read me", "VRAM": "V ram", "TensorRT": "tensor R T", "TensorFlow": "tensor flow", "JAX": "jacks", "AVG": "average", "DESC": "descending", "np": "N P", "nn": "N N", "df": "D F", "Df": "D F", "src": "source", "str": "string", "elif": "else if", "async": "/ˈAsˌɪŋk/", "bcrypt": "B crypt", "pgvector": "P G vector",
+    "MAPE": "/mˈAp/", "DAG": "dag", "README": "reed me", "VRAM": "V ram", "TensorRT": "tensor R T", "TensorFlow": "tensor flow", "JAX": "jacks", "AVG": "average", "DESC": "descending", "np": "N P", "nn": "N N", "df": "D F", "Df": "D F", "src": "source", "str": "string", "elif": "/ˈɛlˌɪf/", "Elif": "/ˈɛlˌɪf/", "async": "/ˈAsˌɪŋk/", "bcrypt": "B crypt", "pgvector": "P G vector",
     "Argon2": "argon two", "Pydantic": "/pIdˈæntɪk/", "Qdrant": "quadrant", "Weaviate": "/wˈivˌiAt/", "logits": "/lˈOʤɪts/", "Logits": "/lˈOʤɪts/", "softmax": "soft max", "Softmax": "Soft max", "YouTube": "You Tube", "ChatGPT": "chat G P T", "DeepMind": "deep mind", "AlphaGo": "alpha go", "AlphaFold": "alpha fold", "AlphaZero": "alpha zero",
     "DreamBooth": "dream booth", "DynamoDB": "dynamo D B", "MongoDB": "mongo D B", "FlashAttention": "flash attention", "HumanEval": "human eval", "JavaScript": "java script", "LambdaMART": "lambda mart", "LangSmith": "lang smith", "LinearRegression": "linear regression", "DataFrame": "data frame", "CrossEntropyLoss": "cross entropy loss", "ValueError": "value error",
-    "ModernBERT": "modern bert", "PR-AUC": "P R A U C", "R-CNN": "R C N N", "SWE-bench": "swee bench", "iPhone": "I phone", "PhD": "P H D", "LeCun": "/ləkˈun/", "DINO": "/dˈinO/", "E-4012": "E 40 12", "FR3E": "F R three E", "XR-2014": "X R 20 14", "XR-2041": "X R 20 41", "BERT": "bert", "CLIP": "clip", "RAG": "rag", "RAGs": "rags", "ACID": "acid", "CAP": "cap", "REST": "rest", "RESTful": "restful",
-    "Pune": "/pˈunə/", "Nagpur": "/nˈɑɡpˌʊɹ/", "lakh": "/lˈɑk/", "Diwali": "/dɪwˈɑli/", "Zoya": "/zˈYə/", "Meera": "/mˈɪɹə/", "Asha": "/ˈɑʃə/", "Kabir": "/kəbˈɪɹ/", "Ravi": "/ɹˈɑvi/", "Moti": "/mˈOti/", "moti": "/mˈOti/", "dosa": "/dˈOsə/", "dosas": "/dˈOsəz/", "chai": "/ʧˈI/", "Chai": "/ʧˈI/", "Sharma": "/ʃˈɑɹmə/",
+    "ModernBERT": "modern bert", "PR-AUC": "P R A U C", "R-CNN": "R C N N", "SWE-bench": "swee bench", "iPhone": "I phone", "PhD": "P H D", "LeCun": "/ləkˈʌn/", "DINO": "/dˈInO/", "E-4012": "E 40 12", "FR3E": "F R three E", "XR-2014": "X R 20 14", "XR-2041": "X R 20 41", "BERT": "bert", "CLIP": "clip", "RAG": "rag", "RAGs": "rags", "ACID": "acid", "CAP": "cap", "REST": "rest", "RESTful": "restful",
+    "Pune": "/pˈunA/", "Nagpur": "/nˈɑɡpˌʊɹ/", "lakh": "/lˈɑk/", "Diwali": "/dɪwˈɑli/", "Zoya": "/zˈYə/", "Meera": "/mˈɪɹə/", "Asha": "/ˈɑʃə/", "Kabir": "/kəbˈɪɹ/", "Ravi": "/ɹˈɑvi/", "Moti": "/mˈOti/", "moti": "/mˈOti/", "dosa": "/dˈOsə/", "dosas": "/dˈOsəz/", "chai": "/ʧˈI/", "Chai": "/ʧˈI/", "Sharma": "/ʃˈɑɹmə/",
+    "scikit-learn": "/sˈIkɪt/ learn", "safetensors": "safe tensors", "Moravec": "/mˈɔɹəvˌɛk/", "Moravec’s": "/mˈɔɹəvˌɛks/", "eval": "/ˈivˌæl/", "evals": "/ˈivˌælz/", "Evals": "/ˈivˌælz/", "groupby": "group by", "idempotency": "/ˌIdəmpˈOtᵊnsi/", "Kubeflow": "/kjˈubflˌO/",
+    "AWS": "A W S", "PSI": "P S I", "tanh": "tan H", "Tanh": "Tan H", "epoch": "/ˈɛpˌɑk/", "Epoch": "/ˈɛpˌɑk/", "epochs": "/ˈɛpˌɑks/", "backend": "/bˈækˌɛnd/", "Backend": "/bˈækˌɛnd/", "pretrained": "/pɹˌitɹˈAnd/", "Goodfellow": "/ɡˈʊdfˌɛlO/",
+    "preprocessing": "/pɹˌipɹˈɑsˌɛsɪŋ/", "Preprocessing": "/pɹˌipɹˈɑsˌɛsɪŋ/", "backtesting": "/bˈæktˌɛstɪŋ/", "Backtesting": "/bˈæktˌɛstɪŋ/", "reparameterisation": "/ɹˌipəɹˌæməTəɹəzˈAʃən/", "superposition": "/sˌupəɹpəzˈɪʃən/", "Superposition": "/sˌupəɹpəzˈɪʃən/",
+    "rerank": "/ɹˌiɹˈæŋk/", "reranker": "/ɹˌiɹˈæŋkəɹ/", "Reranker": "/ɹˌiɹˈæŋkəɹ/", "reranking": "/ɹˌiɹˈæŋkɪŋ/", "Reranking": "/ɹˌiɹˈæŋkɪŋ/",
+    "Laplace": "/ləplˈɑs/", "Optuna": "/ɑptˈunə/", "Redis": "/ɹˈɛdɪs/", "CASP": "/kˈæsp/", "recall": "/ɹˈikˌɔl/", "Recall": "/ɹˈikˌɔl/", "refund": "/ɹˈifˌʌnd/", "alternate": "/ˈɔltəɹnˌAt/",
     "ln": "L N", "vs": "versus", "e.g.": "for example", "KB": "kilobytes", "MB": "megabytes", "GB": "gigabytes", "TB": "terabytes", "PB": "petabytes", "ms": "milliseconds", "AUC": "A U C", "EDA": "E D A", "USA": "U S A", "PIN": "pin", "OK": "okay",
     "NULL": "null", "NULLs": "nulls", "SUM": "sum", "COUNT": "count", "MIN": "min", "MAX": "max", "BY": "by", "IS": "is", "ON": "on", "IN": "in", "GET": "get", "POST": "post", "PUT": "put", "DELETE": "delete", "SELECT": "select", "FROM": "from", "WHERE": "where", "GROUP": "group", "HAVING": "having", "ORDER": "order", "OVER": "over", "PARTITION": "partition",
     "WITH": "with", "JOIN": "join", "LEFT": "left", "INNER": "inner", "BEGIN": "begin", "COMMIT": "commit", "ROLLBACK": "roll back", "STAR": "star", "NUMBER": "number", "RANK": "rank", "ROW": "row", "DENSE": "dense", "XOR": "X or", "ZeRO": "zero", "IT": "I T",
@@ -197,7 +208,7 @@ def check(out):
     DIGIT = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
 
     def tidy(t):
-        t = re.sub(r"\[([^\]]+)\]\(/[^/]+/\)", r"\1", t).lower().replace(",", "").replace("%", " percent").replace("-", " ").replace("’", "'")
+        t = re.sub(r"\[([^\]]+)\]\(/[^/]+/\)", r"\1", t).lower().replace(",", "").replace("%", " percent").replace("-", " ").replace("’", "'"); t = re.sub(r"\bree?d me\b", "readme", re.sub(r"\breed\b", "read", t))
         t = re.sub(r"\b(?:[a-z] )+[a-z]\b", lambda m: m[0].replace(" ", "") if len(m[0]) > 3 or m[0] not in ("a", "i") else m[0], t)       # "a p i" is "api"
         return [DIGIT.get(w, w) for w in re.findall(r"\d+\.\d+|[a-z0-9']+", t)]
 
@@ -246,7 +257,8 @@ def sounds(file):
             if rate == 5: f.write(f"{n}\t{w}\t{ps}\t{i}\n")
         f.write("== two ways to say it\n")
         for w, forms in sorted(two.items()):
-            if w != "a" and len(forms) > 1 or w in ("read", "live", "lead", "close", "separate", "content", "learned", "resume", "axes", "minute"):
+            if w == "a": forms = {ps: L for ps, L in forms.items() if "A" in ps}          # the name of the letter, where the little word may be meant
+            if len(forms) > 1 or w in ("a", "read", "live", "lead", "close", "separate", "content", "learned", "resume", "axes", "minute"):
                 for ps, L in sorted(forms.items(), key=lambda x: -len(x[1])):
                     f.write(f"{w}\t{ps}\t{len(L)}\n"); f.writelines(f"\t{t}\t{i}\t{near}\n" for t, i, near in L[:60])
     print(len(seen), "different words")
