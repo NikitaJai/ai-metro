@@ -4,11 +4,15 @@ export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // **bold**, *italic* and `code` in lesson text. Everything else stays plain text.
-export const rich = s => esc(s)
-  .replace(/`([^`]+)`/g, '<code>$1</code>')
-  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-  .replace(/(^|[^\w*])\*(?!\s)(.+?)\*(?!\w)/g, '$1<em>$2</em>');
-export const plain = s => String(s).replace(/`([^`]*)`/g, '$1').replace(/\*\*(.+?)\*\*/g, '$1').replace(/(^|[^\w])\*(.+?)\*(?!\w)/g, '$1$2');
+// Code is put aside first, so that a star in COUNT(*) or 2 ** 3 stays a star.
+const styled = (s, code, b, em) => {
+  const c = [];
+  return s.replace(/`([^`]+)`/g, (_, x) => `\u0001${c.push(x) - 1}\u0001`)
+    .replace(/\*\*(.+?)\*\*/g, b).replace(/(^|[^\w*])\*(?!\s)(.+?)\*(?!\w)/g, em)
+    .replace(/\u0001(\d+)\u0001/g, (_, i) => code(c[i]));
+};
+export const rich = s => styled(esc(s), x => `<code>${x}</code>`, '<b>$1</b>', '$1<em>$2</em>');
+export const plain = s => styled(String(s), x => x, '$1', '$1$2');
 
 export function el(html) {
   const t = document.createElement('template');
@@ -160,9 +164,15 @@ export async function copyText(t) {
 }
 
 const cache = {};
-export async function getJSON(path) {
+export async function getJSON(path, again = true) {
   if (cache[path]) return cache[path];
-  const r = await fetch(path);
-  if (!r.ok) throw new Error(`${path}: ${r.status}`);
-  return (cache[path] = await r.json());
+  try {
+    const r = await fetch(path);
+    if (!r.ok) throw new Error(`${path}: ${r.status}`);
+    return (cache[path] = await r.json());
+  } catch (e) {
+    if (!again) throw e;
+    await new Promise(ok => setTimeout(ok, 700));          // a short gap in the signal is normal on the way: ask once more
+    return getJSON(path, false);
+  }
 }

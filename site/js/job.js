@@ -23,7 +23,7 @@ export function draw(p) {
   const S = store.get(), r = role(), R = ready(r), L = Object.entries(r.lines).filter(([c]) => C.byCode[c]).sort((a, b) => b[1] - a[1]);
   p.innerHTML = `<header class="top"><h1>Your job</h1></header>
     <section class="sec" style="padding-top:8px"><button class="mi" data-role style="background:var(--panel);border-radius:14px;padding:12px 14px;border:0">${bogie({ size: 66, sign: 'JOB' })}<span>${esc(r.name)}<small>${esc(r.short)}</small></span><b>Change</b></button>
-      <div style="display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 8px"><h2 class="h2" style="margin:0">Ready for interviews</h2><b style="font:400 26px/1 var(--sign)">${R.all}%</b></div><div class="meter"><i style="width:${R.all}%"></i></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 8px"><h2 class="h2" style="margin:0">Ready for interviews</h2><b style="font:650 26px/1 var(--sign)">${R.all}%</b></div><div class="meter"><i style="width:${R.all}%"></i></div>
       <p style="margin-top:9px;font-size:15px">Lessons ${Math.round(R.les * 100)}%, projects ${Math.round(R.pj * 100)}%, interview answers ${Math.round(R.iv * 100)}%. ${R.all >= 70 ? 'Start applying now, do not wait for 100%.' : 'From about 70%, start applying.'}</p></section>
     <div class="rows" style="margin-top:12px">
       ${row('plan', 'plan', 'My weekly plan', `${plural(S.goal, 'station')} a day, see when you arrive`)}

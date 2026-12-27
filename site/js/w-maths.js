@@ -11,7 +11,7 @@ export function vector(host) {
     const [x, y] = v, X = p.X(x), Y = p.Y(y);
     s.innerHTML = grid(p, -7, 7) + axes(p) + `<path d="M${p.X(0)} ${p.Y(0)}H${X}V${Y}" fill="none" stroke="var(--c2)" stroke-width="2" stroke-dasharray="5 4"/>` + arrow(p.X(0), p.Y(0), X, Y, 'var(--c1)', 5) + `<circle cx="${X}" cy="${Y}" r="20" fill="var(--c1)" opacity=".16"/>`
       + `<text class="k" x="${(p.X(0) + X) / 2}" y="${p.Y(0) + (y >= 0 ? 17 : -8)}" text-anchor="middle">${fx(x, 1)}</text><text class="k" x="${X + (x >= 0 ? 9 : -9)}" y="${(p.Y(0) + Y) / 2 + 4}" text-anchor="${x >= 0 ? 'start' : 'end'}">${fx(y, 1)}</text>`;
-    k.out(`Vector: <b>[${fx(x, 1)}, ${fx(y, 1)}]</b><br>Length: √(${fx(x, 1)}² + ${fx(y, 1)}²) = <b>${fx(Math.hypot(x, y), 2)}</b>`);
+    k.out(`Vector: <b>[${fx(x, 1)}, ${fx(y, 1)}]</b><br>Length: √(${x < 0 ? `(${fx(x, 1)})` : fx(x, 1)}² + ${y < 0 ? `(${fx(y, 1)})` : fx(y, 1)}²) = <b>${fx(Math.hypot(x, y), 2)}</b>`);
   };
   k.drag(s, (x, y) => { v = [clamp(Math.round(p.ix(x) * 2) / 2, -6, 6), clamp(Math.round(p.iy(y) * 2) / 2, -4.5, 4.5)]; draw(); }); draw();
 }
@@ -21,7 +21,7 @@ export function dot(host) {
   const draw = () => {
     const [a, b] = v, d = a[0] * b[0] + a[1] * b[1], c = d / ((Math.hypot(...a) * Math.hypot(...b)) || 1);
     s.innerHTML = grid(p, -7, 7) + axes(p) + arrow(p.X(0), p.Y(0), p.X(a[0]), p.Y(a[1]), 'var(--c1)', 5) + arrow(p.X(0), p.Y(0), p.X(b[0]), p.Y(b[1]), 'var(--c2)', 5) + v.map((q, i) => `<circle cx="${p.X(q[0])}" cy="${p.Y(q[1])}" r="19" fill="var(--c${i + 1})" opacity=".15"/><text class="k" x="${p.X(q[0] * 1.17)}" y="${p.Y(q[1] * 1.17) + 4}" text-anchor="middle" style="font-size:16px">${'ab'[i]}</text>`).join('');
-    k.out(`a · b = ${fx(a[0], 1)} × ${fx(b[0], 1)} + ${fx(a[1], 1)} × ${fx(b[1], 1)} = <b>${fx(d, 1)}</b><br>Cosine similarity: <b>${fx(c, 2)}</b>, ${c > .95 ? 'almost the same direction' : c > .3 ? 'similar direction' : c > -.15 ? 'nothing in common (right angle)' : c > -.9 ? 'rather opposite' : 'exactly opposite'}`);
+    k.out(`a · b = ${fx(a[0], 1)} × ${fx(b[0], 1)} + ${fx(a[1], 1)} × ${fx(b[1], 1)} = <b>${fx(d, 1)}</b><br>Cosine similarity: <b>${fx(c, 2)}</b>, ${c > .95 ? 'almost the same direction' : c > .15 ? 'partly the same direction' : c > -.15 ? 'nothing in common (about a right angle)' : c > -.95 ? 'partly opposite' : 'almost exactly opposite'}`);
   };
   k.drag(s, (x, y, ph) => { const q = [p.ix(x), p.iy(y)]; if (ph === 'down') on = Math.hypot(q[0] - v[0][0], q[1] - v[0][1]) < Math.hypot(q[0] - v[1][0], q[1] - v[1][1]) ? 0 : 1; v[on] = q.map((z, i) => clamp(Math.round(z * 2) / 2, i ? -4 : -5, i ? 4 : 5)); if (!v[on][0] && !v[on][1]) v[on] = [.5, 0]; draw(); }); draw();
 }
@@ -82,7 +82,7 @@ export function coin(host) {
     const X = i => p.X(Math.log10(i + 1) / Math.log10(Math.max(20, tr.length + 1))), st = Math.max(1, Math.floor(tr.length / 400));
     const pts = tr.map((v, i) => [i, v]).filter(([i]) => i % st === 0 || i < 100 || i === tr.length - 1).map(([i, v]) => `${X(i + 1).toFixed(1)} ${p.Y(v).toFixed(1)}`);
     s.innerHTML = p.base + `<path d="M${p.X(0)} ${p.Y(.5)}H320" stroke="var(--ink2)" stroke-width="1.500" stroke-dasharray="6 4"/>` + (pts.length ? `<path d="M${pts.join('L')}" fill="none" stroke="var(--c1)" stroke-width="2.500" stroke-linejoin="round"/>` + pt(X(tr.length), p.Y(tr[tr.length - 1]), 'var(--c1)', 6) : '') + txt(320, 186, 'number of flips →', 'end');
-    k.out(n ? `<b>${big(h)}</b> heads in <b>${big(n)}</b> flips: <b>${pct(h / n, 1)}</b>. ${n < 30 ? 'Still jumping around.' : n < 1000 ? 'It settles down.' : 'Very close to 50%. This is the law of large numbers.'}` : 'Tap a button to flip.');
+    k.out(n ? `<b>${big(h)}</b> heads in <b>${big(n)}</b> flip${n === 1 ? '' : 's'}: <b>${pct(h / n, 1)}</b>. ${n < 30 ? 'Still jumping around.' : n < 1000 ? 'It settles down.' : 'Very close to 50%. This is the law of large numbers.'}` : 'Tap a button to flip.');
   };
   const flip = m => { for (let i = 0; i < m; i++) { n++; if (Math.random() < .5) h++; if (tr.length < 200000) tr.push(h / n); } draw(); };
   k.buttons([['1 flip', () => flip(1)], ['10', () => flip(10)], ['100', () => flip(100)], ['10,000', () => flip(10000)], ['Reset', () => { n = h = 0; tr = []; draw(); }]]); draw();
@@ -117,7 +117,7 @@ export function sampling(host) {
     const bins = range(45).map(() => 0); M.forEach(v => { bins[clamp(Math.floor(v / 2), 0, 44)]++; }); const mx = Math.max(6, ...bins);
     s.innerHTML = `<path d="${'M' + range(80).map(i => `${p.X(i * 90 / 79).toFixed(1)} ${(66 - 52 * (i * 90 / 79 < 5 ? 0 : Math.exp(-(i * 90 / 79 - 5) / 30))).toFixed(1)}`).join('L')}L${p.X(90)} 66L8 66z" fill="var(--c3)" opacity=".35"/>` + txt(322, 18, 'all people', 'end') + `<path d="M8 66H322" stroke="var(--axis)"/>` + p.base + bins.map((b, i) => (b ? `<rect x="${p.X(i * 2) + .5}" y="${p.Y(b / mx * .96)}" width="${p.X(2) - p.X(0) - 1}" height="${p.Y(0) - p.Y(b / mx * .96)}" fill="var(--c1)" rx="1.500"/>` : '')).join('') + `<path d="M${p.X(TRUE)} 14V${p.Y(0)}" stroke="var(--c2)" stroke-width="2.500" stroke-dasharray="6 4"/>` + txt(322, 92, `averages of ${n} people`, 'end') + txt(p.X(TRUE) + 7, 22, 'true average 35', 'start');
     const sd = M.length > 1 ? Math.sqrt(mean(M.map(v => (v - mean(M)) ** 2))) : 0;
-    k.out(M.length ? `${M.length} averages, most of them within <b>±${fx(2 * sd, 0)}</b> of the truth. ${n < 10 ? 'Small groups jump around a lot.' : n < 60 ? 'Bigger groups agree more.' : 'Big groups are almost always right, and the shape is a bell.'}` : 'Choose how many people you ask, then tap the button.');
+    k.out(M.length && M.length < 20 ? `The last average was <b>${fx(M[M.length - 1], 1)}</b>, the truth is 35. Ask a few more times, or 200 times at once.` : M.length ? `${M.length} averages, most of them within <b>±${fx(2 * sd, 0)}</b> of the truth. ${n < 10 ? 'Small groups jump around a lot.' : n < 60 ? 'Bigger groups agree more.' : 'Big groups are almost always right, and the shape is a bell.'}` : 'Choose how many people you ask, then tap the button.');
   };
   k.slider('People asked each time', 0, 4, 1, 1, v => { n = [2, 5, 20, 80, 300][v]; M = []; draw(); }, v => [2, 5, 20, 80, 300][v]);
   k.buttons([['Ask once', () => { M.push(mean(range(n).map(one))); draw(); }], ['Ask 200 times', () => { for (let i = 0; i < 200; i++) M.push(mean(range(n).map(one))); draw(); }, 'pri'], ['Clear', () => { M = []; draw(); }]]); draw();

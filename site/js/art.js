@@ -30,12 +30,12 @@ export function bogie({ mood = 'happy', sign = 'AI', size = 120, color = 'var(--
 <ellipse cx="80" cy="160" rx="62" ry="6" fill="#14171c" opacity=".16"/>
 <rect x="56" y="4" width="48" height="12" rx="5" fill="#3a424d"/>
 <g class="body"><g clip-path="url(#${id})"><rect x="14" y="12" width="132" height="136" fill="${color}"/><path d="M122 0h30v160h-30z" fill="#14171c" opacity=".14"/><path d="M14 0h9v160h-9z" fill="#fff" opacity=".28"/><path d="M14 134h132v14H14z" fill="#14171c" opacity=".12"/></g>
-<rect x="44" y="21" width="72" height="21" rx="6" fill="#14171c"/><text x="80" y="37" text-anchor="middle" font-family="Hammersmith,sans-serif" font-size="${sign.length > 6 ? 11 : 15}" fill="#fff">${esc(sign)}</text>
+<rect x="44" y="21" width="72" height="21" rx="6" fill="#14171c"/><text x="80" y="37" text-anchor="middle" font-family="Digits,Hammersmith,sans-serif" font-weight="650" font-size="${sign.length > 6 ? 11 : 15}" fill="#fff">${esc(sign)}</text>
 <rect x="28" y="50" width="104" height="52" rx="18" fill="#1a2733"/><g clip-path="url(#${id}w)"><path d="M96 40h16L82 112H66zM118 40h6L94 112h-6z" fill="#fff" opacity=".07"/></g>
 ${eyes}<ellipse cx="42" cy="118" rx="9" ry="5.500" fill="#fff" opacity=".34"/><ellipse cx="118" cy="118" rx="9" ry="5.500" fill="#fff" opacity=".34"/>${mouth}
 <circle cx="33" cy="135" r="7.500" fill="#fff3bf"/><circle cx="127" cy="135" r="7.500" fill="#fff3bf"/></g>
 <rect x="26" y="146" width="108" height="11" rx="5" fill="#2a313a"/>
-${mood === 'sleep' ? `<g fill="var(--ink2)" font-family="Hammersmith,sans-serif"><text x="138" y="40" font-size="17">z</text><text x="149" y="24" font-size="13">z</text></g>` : ''}
+${mood === 'sleep' ? `<g fill="var(--ink2)" font-family="Digits,Hammersmith,sans-serif" font-weight="650"><text x="138" y="40" font-size="17">z</text><text x="149" y="24" font-size="13">z</text></g>` : ''}
 ${mood === 'think' ? '<g fill="var(--ink2)"><circle cx="146" cy="30" r="3.500"/><circle cx="153" cy="19" r="5"/></g>' : ''}</svg>`;
 }
 
@@ -67,9 +67,9 @@ export function stamp({ code, num, title, ic, color, date, size = 120, rot = 0, 
   return `<svg class="stamp ${empty ? 'empty' : ''}" width="${size}" height="${size}" viewBox="0 0 140 140" style="--r:${rot}deg" role="img" aria-label="${empty ? 'Not visited yet: ' : 'Stamp: '}${esc(title)}">
 <defs><path id="${id}" d="M70 121a51 51 0 1 1 .1 0"/></defs>
 <g fill="none" stroke="${col}"><circle cx="70" cy="70" r="65" stroke-width="4"/><circle cx="70" cy="70" r="40" stroke-width="2.500"/></g>
-<text fill="${col}" font-family="Hammersmith,sans-serif" font-size="${long ? 11.5 : 13.5}" letter-spacing=".4"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(title)}</textPath></text>
+<text fill="${col}" font-family="Digits,Hammersmith,sans-serif" font-weight="650" font-size="${long ? 11.5 : 13.5}" letter-spacing=".4"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(title)}</textPath></text>
 <g transform="translate(55 38)" style="color:${col}">${icon(ic, 30)}</g>
-<text x="70" y="86" text-anchor="middle" fill="${col}" font-family="Hammersmith,sans-serif" font-size="17">${esc(code)} ${two(num)}</text>
+<text x="70" y="86" text-anchor="middle" fill="${col}" font-family="Digits,Hammersmith,sans-serif" font-weight="650" font-size="17">${esc(code)} ${two(num)}</text>
 <text x="70" y="100" text-anchor="middle" fill="${col}" font-family="Cabin,sans-serif" font-weight="600" font-size="11">${esc(date || '')}</text></svg>`;
 }
 

@@ -54,7 +54,7 @@ export function lazy(host) {
   const show = i => {
     const [, tp, fp] = M[i], acc = (tp + 990 - fp) / 1000;
     box.innerHTML = [['Accuracy', acc, 'var(--c1)'], ['Frauds caught', tp / 10, 'var(--c2)'], ['Alarms that were right', tp + fp ? tp / (tp + fp) : 0, 'var(--c3)']].map(([n, v, c]) => `<div role="row"><span>${n}</span><i><u style="width:${Math.max(.8, v * 100)}%;background:${c}"></u></i><b>${pct(v, v > .9 && v < 1 ? 1 : 0)}</b></div>`).join('');
-    k.out(['99% accuracy, and completely useless. It has never found a single fraud.', `It finds every fraud, but ${big(fp)} honest customers are angry.`, 'Less accuracy than the lazy one, yet the only one worth money. It finds 8 of 10 with few false alarms.'][i]);
+    k.out(['99% accuracy, and completely useless. It has never found a single fraud.', `It finds every fraud, but ${big(fp)} honest customers are angry.`, 'Less accuracy than the lazy one, yet the only one worth money. It finds 8 of 10 frauds, and only 24 honest customers get a wrong alarm.'][i]);
   };
   k.choose(M.map(m => m[0]), 0, show); show(0);
 }

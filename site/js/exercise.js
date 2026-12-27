@@ -3,7 +3,7 @@ import { $, $$, el, rich, esc, icon, shuffle, sound, tap } from './util.js';
 
 const mark = (b, ok) => { b.classList.add(ok ? 'yes' : 'no'); b.append(el(icon(ok ? 'check' : 'cross', 22))); };
 const hit = ok => { sound(ok ? 'yes' : 'no'); tap(); };
-const fmt = v => (Math.abs(v) >= 1000 ? v.toLocaleString('en-US') : String(+v.toFixed(3)));
+const fmt = v => (Math.abs(v) >= 1000 ? v.toLocaleString('en-US') : String(+v.toFixed(3))).replace('-', '−');
 const shake = b => { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); };
 
 const KIND = {
@@ -41,17 +41,23 @@ const KIND = {
       };
     });
   },
+  // A number to work out: the slider for the big way, − and + for the last step.
   num(h, x, done) {
-    const mid = Math.round((x.min + (x.max - x.min) * (x.a > (x.min + x.max) / 2 ? .3 : .7)) / x.step) * x.step;
-    const g = el(`<div class="guess"><p class="gv"><b>${fmt(mid)}</b> ${esc(x.u || '')}</p><input type="range" min="${x.min}" max="${x.max}" step="${x.step}" value="${mid}" aria-label="Your guess"><p class="ends"><span>${fmt(x.min)}</span><span>${fmt(x.max)}</span></p><button class="btn">Check my guess</button></div>`);
+    const way = x.max - x.min, steps = Math.round(way / x.step), put = v => +v.toFixed(6);
+    // Exact where that is easy to set. One step of room on long scales, and more where the question says "about".
+    const room = Math.max(steps > 50 ? Math.max(x.step, way * .01) : 0, /\b(about|roughly)\b/i.test(x.q) ? Math.abs(x.a) * .15 : 0) + x.step * .01;
+    // It starts somewhere, but never on or next to an answer that counts.
+    const far = Array.from({ length: steps + 1 }, (_, i) => put(x.min + i * x.step)).filter(v => Math.abs(v - x.a) > Math.max(room, way * .15)), at0 = far[Math.floor(Math.random() * far.length)] ?? x.min;
+    const g = el(`<div class="guess"><p class="gv"><b>${fmt(at0)}</b> ${esc(x.u || '')}</p><div class="gl"><button aria-label="A little less">−</button><input type="range" min="${x.min}" max="${x.max}" step="${x.step}" value="${at0}" aria-label="Your answer"><button aria-label="A little more">+</button></div><p class="ends"><span>${fmt(x.min)}</span><span>${fmt(x.max)}</span></p><button class="btn">Check my answer</button></div>`);
     h.append(g);
-    const r = $('input', g), v = $('.gv b', g);
-    r.oninput = () => { v.textContent = fmt(+r.value); };
+    const r = $('input', g), v = $('.gv b', g), pm = $$('.gl button', g), show = () => { v.textContent = fmt(+r.value); };
+    r.oninput = show;
+    pm.forEach((b, i) => { b.onclick = () => { r.value = put(Math.min(x.max, Math.max(x.min, +r.value + (i ? 1 : -1) * x.step))); tap(); show(); }; });
     $('.btn', g).onclick = () => {
-      const off = Math.abs(+r.value - x.a), ok = off <= Math.max(x.step * 1.01, .1 * (x.max - x.min));
-      r.disabled = true; $('.btn', g).remove();
-      const at = (x.a - x.min) / (x.max - x.min) * 100;
-      g.append(el(`<div class="truth" style="--at:${at}%"><i></i><p style="${at > 60 ? 'text-align:right' : ''}">The answer: <b>${fmt(x.a)}</b> ${esc(x.u || '')}</p></div>`));
+      const off = Math.abs(+r.value - x.a), ok = off <= room;
+      r.disabled = true; pm.forEach(b => { b.disabled = true; }); $('.btn', g).remove();
+      const at = (x.a - x.min) / way * 100;
+      $('.gl', g).after(el(`<div class="truth"><div style="--at:${at}%"><i></i><p style="${at > 60 ? 'text-align:right' : ''}">The answer: <b>${fmt(x.a)}</b> ${esc(x.u || '')}</p></div></div>`)); $('.ends', g).remove();
       hit(ok); done(ok);
     };
   },

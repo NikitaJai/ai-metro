@@ -8,6 +8,7 @@
     var d = set.theme === 'dark' || (set.theme !== 'light' && dark.matches);
     document.documentElement.dataset.theme = d ? 'dark' : 'light';
     document.documentElement.style.setProperty('--fs', (set.size || 17) + 'px');
+    document.documentElement.classList.toggle('bigtext', (set.size || 17) > 18);
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.content = d ? '#101317' : '#ffffff';
   };

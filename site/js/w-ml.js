@@ -79,10 +79,10 @@ export function overfit(host, { shrink = false } = {}) {
     const c = fit(TR, d, lam), f = x => sum(basis(x, d).map((t, i) => t * c[i])), a = rmse(TR, f), b = rmse(TE, f);
     s.innerHTML = `<g clip-path="inset(0)">${p.base}<path d="${p.path(f, 200, .1, 9.9)}" fill="none" stroke="var(--ink)" stroke-width="3"/>${TR.map(q => dot(p.X(q[0]), p.Y(q[1]), 'var(--c1)', 6.5)).join('') + TE.map(q => sq(p.X(q[0]), p.Y(q[1]), 'var(--c2)', 5.5)).join('')}</g>`;
     if (bars) bars.innerHTML = txt(6, 13, 'size of the weights', 'start') + `<path d="M6 58H324" stroke="var(--axis)"/>` + c.slice(1).map((v, i) => { const h = Math.min(42, Math.abs(v) * 8); return `<rect x="${10 + i * 32}" y="${58 - h}" width="24" height="${h}" rx="3" fill="var(--c3)"/>`; }).join('');
-    const say = shrink ? (lam < .003 ? 'No penalty: wild curve, big weights.' : lam < 2 ? 'Smaller weights, calmer curve, better on new data.' : 'Too much: the model is afraid to say anything.') : d < 3 ? 'Too simple. It misses the pattern. This is <b>underfitting</b>.' : d < 6 ? 'It follows the pattern and ignores the noise. Good.' : 'It bends to touch every blue dot and gets worse on new data. This is <b>overfitting</b>.';
+    const say = shrink ? (!lam ? 'No penalty: wild curve, big weights.' : lam < 2 ? 'Smaller weights, calmer curve, better on new data.' : 'Too much: the model is afraid to say anything.') : d < 3 ? 'Too simple. It misses the pattern. This is <b>underfitting</b>.' : d < 7 ? 'It follows the pattern and ignores the noise. Good.' : d < 10 ? 'Better on the blue dots, but not on the new data. It starts to learn the noise.' : 'It touches every blue dot and goes crazy in between. On new data it is bad. This is <b>overfitting</b>.';
     k.nums({ 'error on learned data': fx(a, 2), 'error on new data': b > 99 ? '99+' : fx(b, 2) }); k.out(say);
   };
-  if (shrink) k.slider('Penalty (λ)', 0, 60, 1, 0, v => { lam = v ? 10 ** (-3.500 + v * .085) : 0; draw(); }, v => (v ? fx(10 ** (-3.500 + v * .085), v < 30 ? 3 : v < 42 ? 2 : 1) : '0')); else k.slider('How bendy the model may be', 1, 10, 1, 1, v => { d = v; draw(); });
+  if (shrink) k.slider('Penalty (λ)', 0, 60, 1, 0, v => { lam = v ? 10 ** (-3.500 + v * .085) : 0; draw(); }, v => (v ? fx(10 ** (-3.500 + v * .085), v < 12 ? 4 : v < 30 ? 3 : v < 42 ? 2 : 1) : '0')); else k.slider('How bendy the model may be', 1, 10, 1, 1, v => { d = v; draw(); });
   draw();
 }
 
@@ -106,7 +106,7 @@ export function confusion(host) {
     const tp = Math.round(100 * (1 - Phi((t - I[0]) / I[1]))), fp = Math.round(900 * (1 - Phi((t - H[0]) / H[1]))), fn = 100 - tp, tn = 900 - fp, P = tp + fp ? tp / (tp + fp) : 1, R = tp / 100, F = P + R ? 2 * P * R / (P + R) : 0;
     const area = (m, d, h, a, z, c, o) => `<path d="${p.path(x => h * g(x, m, d), 60, a, z)}L${p.X(z)} ${p.Y(0)}L${p.X(a)} ${p.Y(0)}z" fill="${c}" opacity="${o}"/>`;
     s.innerHTML = area(...H, 1, 0, 1, 'var(--c1)', .25) + area(...I, .62, 0, 1, 'var(--c2)', .25) + area(...H, 1, t, 1, 'var(--c1)', .5) + area(...I, .62, t, 1, 'var(--c2)', .65) + p.base + `<path d="M${p.X(t)} 12V${p.Y(0)}" stroke="var(--ink)" stroke-width="3"/>` + txt(p.X(H[0]), 12, 'healthy', 'middle', 'class="k"') + txt(p.X(I[0]) + 26, p.Y(.66), 'ill', 'middle', 'class="k"');
-    grid.innerHTML = [['Ill, found', tp, 'var(--good-s)'], ['Ill, missed', fn, 'var(--bad-s)'], ['Healthy, false alarm', fp, 'var(--bad-s)'], ['Healthy, left alone', tn, 'var(--good-s)']].map(([n, v, c]) => `<div style="background:${c};border-radius:9px;padding:6px 10px;line-height:1.2;font-size:.88em"><b style="font:400 1.5em/1.1 var(--sign);display:block">${v}</b>${n}</div>`).join('');
+    grid.innerHTML = [['Ill, found', tp, 'var(--good-s)'], ['Ill, missed', fn, 'var(--bad-s)'], ['Healthy, false alarm', fp, 'var(--bad-s)'], ['Healthy, left alone', tn, 'var(--good-s)']].map(([n, v, c]) => `<div style="background:${c};border-radius:9px;padding:6px 10px;line-height:1.2;font-size:.88em"><b style="font:650 1.5em/1.1 var(--sign);display:block">${v}</b>${n}</div>`).join('');
     k.nums({ 'Precision: alarms that are right': pct(P), 'Recall: ill people found': pct(R), 'F1: both together': pct(F) });
   };
   k.slider('Alarm line (threshold)', .1, .95, .01, .5, v => { t = v; draw(); }, v => fx(v, 2)); draw();
@@ -126,8 +126,8 @@ export function errors(host) {
   const k = kit(host, 'One crazy mistake', 'Five delivery times were predicted. Four are off by about 2 minutes. Make the last one worse.'), E = [2, -1, 3, -2]; let last = 2; const s = k.svg(330, 150);
   const draw = () => {
     const a = [...E, last], mae = mean(a.map(Math.abs)), r = Math.sqrt(mean(a.map(v => v * v)));
-    s.innerHTML = '<path d="M150 6V144" stroke="var(--axis)"/>' + a.map((v, i) => { const y = 12 + i * 27, w = Math.abs(v) * 2.85; return `<rect x="${v < 0 ? 150 - w : 150}" y="${y}" width="${w}" height="18" rx="3" fill="${i === 4 ? 'var(--c2)' : 'var(--c1)'}"/>` + txt(8, y + 14, 'order ' + (i + 1), 'start') + txt(v < 0 ? 144 - w : 156 + w, y + 14, fx(Math.abs(v), 0) + ' min', v < 0 ? 'end' : 'start', 'class="k"'); }).join('');
-    k.nums({ 'MAE: average miss': fx(mae, 1), 'RMSE: punishes big misses': fx(r, 1) }); k.out(last > 15 ? 'RMSE jumps, MAE stays calm. If one very late order loses a customer, use RMSE. If it is only a rare accident, MAE is fairer.' : 'Both are about the same as long as no error is extreme.');
+    s.innerHTML = '<path d="M150 6V144" stroke="var(--axis)"/>' + a.map((v, i) => { const y = 12 + i * 27, w = Math.abs(v) * 2.6; return `<rect x="${v < 0 ? 150 - w : 150}" y="${y}" width="${w}" height="18" rx="3" fill="${i === 4 ? 'var(--c2)' : 'var(--c1)'}"/>` + txt(8, y + 14, 'order ' + (i + 1), 'start') + txt(v < 0 ? 144 - w : 156 + w, y + 14, fx(Math.abs(v), 0) + ' min', v < 0 ? 'end' : 'start', 'class="k"'); }).join('');
+    k.nums({ 'MAE: average miss': fx(mae, 1), 'RMSE: punishes big misses': fx(r, 1) }); k.out(last > 6 ? 'RMSE jumps, MAE stays calm. If one very late order loses a customer, use RMSE. If it is only a rare accident, MAE is fairer.' : 'Both are about the same as long as no error is extreme.');
   };
   k.slider('Error of the last order', 0, 50, 1, 2, v => { last = v; draw(); }, v => v + ' min'); draw();
 }

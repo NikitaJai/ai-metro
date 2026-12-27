@@ -5,7 +5,7 @@ const num = x => (Math.abs(x) >= 1000 ? x.toLocaleString('en-US') : String(x));
 
 const F = {
   flow({ d }) {
-    const h = d.length <= 4 && d.every(x => x.length <= 12) && d.join('').length <= 34;
+    const h = !document.documentElement.classList.contains('bigtext') && d.length <= 4 && d.every(x => x.length <= 12) && d.join('').length <= 34;
     return `<ol class="flow ${h ? 'h' : 'v'}">${d.map(x => `<li><span>${rich(x)}</span></li>`).join('')}</ol>`;
   },
   loop({ d }) {
@@ -62,7 +62,7 @@ const P = {
   relu: { x: [-4, 4], y: [0, 4], xt: 'input', yl: [[0, '0'], [2, '2'], [4, '4']], c: [{ f: x => Math.max(0, x) }] },
   bell: { x: [-3.4, 3.4], y: [0, 1.05], area: 1, xl: [[-2, '−2 sd'], [-1, '−1 sd'], [0, 'mean'], [1, '+1 sd'], [2, '+2 sd']], c: [{ f: x => Math.exp(-x * x / 2) }] },
   loss: { x: [0, 10], y: [0, 1], xt: 'training time', yt: 'loss', c: [{ f: x => .08 + .86 * Math.exp(-x * .55) + .012 * Math.sin(x * 9) * Math.exp(-x * .2) }] },
-  overfit: { x: [0, 10], y: [0, 1], xt: 'training time', yt: 'error', c: [{ f: x => .05 + .85 * Math.exp(-x * .42), n: 'training' }, { f: x => .16 + .78 * Math.exp(-x * .6) + .0062 * Math.max(0, x - 3.2) ** 2, n: 'new data' }], v: [[4.1, 'stop here']] },
+  overfit: { x: [0, 10], y: [0, 1], xt: 'training time', yt: 'error', c: [{ f: x => .05 + .85 * Math.exp(-x * .42), n: 'training' }, { f: x => .16 + .78 * Math.exp(-x * .6) + .0062 * Math.max(0, x - 3.2) ** 2, n: 'new data' }], v: [[5, 'stop here']] },
   bias: { x: [0, 10], y: [0, 1], xt: 'model complexity', yt: 'error', c: [{ f: x => .9 * Math.exp(-x * .45), n: 'bias' }, { f: x => .02 + .0085 * x * x, n: 'variance' }, { f: x => .06 + .9 * Math.exp(-x * .45) + .0085 * x * x, n: 'total' }] },
   rates: { x: [0, 10], y: [0, 1], xt: 'steps', yt: 'loss', c: [{ f: x => .95 - .035 * x, n: 'too small' }, { f: x => .06 + .88 * Math.exp(-x * .6), n: 'just right' }, { f: x => Math.min(.99, .5 + .06 * x + .1 * Math.sin(x * 3)), n: 'too big' }] },
   power: { x: [0, 10], y: [0, 1], xt: 'more data, parameters and compute', yt: 'loss', c: [{ f: x => .16 + .76 * (1 + x) ** -.62 }] },

@@ -27,7 +27,7 @@ export function rules(host) {
     ['You won a FREE iPhone, click now', 1], ['Free for lunch today?', 0], ['Your parcel is waiting, pay ₹20 at this link', 1], ['Mum: call me when you win your match!', 0],
     ['F.R.E.E recharge for you', 1], ['Here is the link to our photos', 0], ['Bank: your account closes today, send OTP', 1], ['Your OTP is 4821. Do not share it', 0],
   ];
-  const RULE = [['has “free”', t => /free/i.test(t)], ['has “win/won”', t => /\bw[io]n/i.test(t)], ['has “link”', t => /link|click/i.test(t)], ['has “OTP”', t => /otp/i.test(t)]];
+  const RULE = [['has “free”', t => /free/i.test(t)], ['has “win/won”', t => /\bw[io]n/i.test(t)], ['has “link/click”', t => /link|click/i.test(t)], ['has “OTP”', t => /otp/i.test(t)]];
   const on = new Set(), list = k.add('<div style="display:grid;gap:6px"></div>');
   const b = k.buttons([...RULE.map(([n], i) => [n, () => { on.has(i) ? on.delete(i) : on.add(i); ml = false; draw(); }]), ['Let it learn', () => { ml = !ml; on.clear(); draw(); }, '']]);
   let ml = false;
@@ -35,7 +35,7 @@ export function rules(host) {
     let miss = 0, bad = 0;
     list.innerHTML = M.map(([t, spam]) => { const c = ml ? !!spam : [...on].some(i => RULE[i][1](t)), ok = c === !!spam; if (!ok) spam ? miss++ : bad++; return `<div style="display:flex;gap:9px;align-items:center;background:var(--ground);border-radius:9px;padding:7px 10px;font-size:.92em;line-height:1.25;${c ? 'opacity:.62;text-decoration:line-through' : ''}"><span style="flex:1">${esc(t)}</span><b style="font-size:.86em;color:${ok ? 'var(--good)' : 'var(--bad)'};white-space:nowrap">${ok ? (spam ? 'caught' : 'fine') : spam ? 'missed' : 'wrongly blocked'}</b></div>`; }).join('');
     b.forEach((x, i) => { const y = i < 4 ? on.has(i) : ml; x.classList.toggle('on', y); x.setAttribute('aria-pressed', y); });
-    k.out(ml ? 'The model has seen thousands of marked messages. It weighs <b>all words together</b>, so “free for lunch” passes and “F.R.E.E recharge” does not. In real life it still makes some mistakes.' : on.size ? `<b>${miss}</b> spam missed, <b>${bad}</b> good messages blocked. ${miss + bad ? 'Every new rule fixes one thing and breaks another.' : 'Perfect? Try to find it with rules alone.'}` : 'No rules yet: all spam gets through.');
+    k.out(ml ? 'The model has seen thousands of marked messages. It weighs <b>all words together</b>, so “free for lunch” passes and “F.R.E.E recharge” does not. In real life it still makes some mistakes.' : on.size ? `<b>${miss}</b> spam missed, <b>${bad}</b> good message${bad === 1 ? '' : 's'} blocked. ${miss + bad ? 'Every new rule fixes one thing and breaks another.' : 'Perfect? Try to find it with rules alone.'}` : 'No rules yet: all spam gets through.');
   };
   draw();
 }
@@ -55,7 +55,7 @@ export function teach(host) {
     if (both) for (const i of range(N)) for (const j of range(16)) { const x = (i + .5) / N * 100, y = (j + .5) / 16 * 100, v = say(x, y); g += `<rect x="${p.X(i / N * 100).toFixed(1)}" y="${p.Y((j + 1) / 16 * 100).toFixed(1)}" width="${(306 / N + .5).toFixed(1)}" height="${(196 / 16 + .5).toFixed(1)}" fill="${v > .5 ? 'var(--c1s)' : 'var(--c2s)'}"/>`; }
     s.innerHTML = g + p.base + D.map(([x, y, c]) => (c ? sq : dot)(p.X(x), p.Y(y), c ? 'var(--c1)' : 'var(--c2)', 7)).join('');
     const n = [0, 1].map(c => D.filter(d => d[2] === c).length);
-    k.out(!D.length ? 'Mangoes are heavier and sweeter. Lemons are light and sour. Tap a few of each.' : !both ? `${D.length} example${D.length > 1 ? 's' : ''}. Now give it the other fruit too. With one kind only, it cannot learn a difference.` : `Learned from <b>${n[0]}</b> mangoes and <b>${n[1]}</b> lemons. Orange area: it says mango. Blue area: it says lemon. ${D.length > 7 ? 'You wrote no rule at all. The examples did it.' : 'Add more and watch the border move.'}`);
+    k.out(!D.length ? 'Mangoes are heavier and sweeter. Lemons are light and sour. Tap a few of each.' : !both ? `${D.length} example${D.length > 1 ? 's' : ''}. Now give it the other fruit too. With one kind only, it cannot learn a difference.` : `Learned from <b>${n[0]}</b> mango${n[0] === 1 ? '' : 'es'} and <b>${n[1]}</b> lemon${n[1] === 1 ? '' : 's'}. Orange area: it says mango. Blue area: it says lemon. ${D.length > 7 ? 'You wrote no rule at all. The examples did it.' : 'Add more and watch the border move.'}`);
   };
   k.drag(s, (x, y, ph) => { if (ph !== 'down') return; D.push([clamp(p.ix(x), 2, 98), clamp(p.iy(y), 2, 98), cls]); if (D.length > 40) D.shift(); draw(); });
   k.buttons([['Give me examples', () => { D.length = 0; [[70, 78], [80, 66], [62, 88], [74, 90], [88, 80]].forEach(a => D.push([...a, 0])); [[24, 20], [34, 12], [18, 34], [38, 28], [28, 42]].forEach(a => D.push([...a, 1])); draw(); }], ['A strange lemon', () => { D.push([76, 74, 1]); draw(); }], ['Clear', () => { D.length = 0; draw(); }]]);
