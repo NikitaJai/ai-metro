@@ -1,0 +1,30 @@
+name: List the sounds
+# Writes down how the voice will say unusual words (file sounds.txt in the release called voice), so that mistakes are found before anything is recorded.
+on:
+  push:
+    branches: [main]
+    paths: ["tools/voice.py", ".github/workflows/sounds.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+jobs:
+  sounds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng > /dev/null
+          again() { for i in 1 2 3 4; do "$@" && return 0; echo "try $i did not work"; sleep $((i * 15)); done; return 1; }
+          again pip install -q "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
+          again pip install -q "kokoro==0.9.4" "misaki[en]==0.9.4" "transformers==4.51.3" "huggingface_hub<1"
+          again pip install -q https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+          python tools/voice.py sounds sounds.txt
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: for i in 1 2 3; do gh release upload voice sounds.txt -R "$GITHUB_REPOSITORY" --clobber && exit 0; sleep 15; done; exit 1
