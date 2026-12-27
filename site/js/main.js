@@ -36,10 +36,12 @@ function course(d) {
 }
 
 /* ---- the map ---- */
+// In Safari on a phone: the app on the Home Screen keeps its own progress, so the icon should come first.
+const inSafari = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
 function drawMap(page) {
   const S = store.get(), now = C.now(), n = Object.keys(S.done).filter(id => C.byId[id]).length, at = now || C.all[C.all.length - 1], l = at.line;
   const part = S.open?.l === at.id && S.open.c > 0, today = store.doneToday(), streak = store.streakNow();
-  const hour = new Date().getHours();
+  const hour = new Date().getHours(), icon1st = inSafari && !S.hello;
   const words = !now ? 'You have been at every station. Now keep your memory fresh with the daily ticket.'
     : !n && !part ? 'Hello, I am Bogie. I take you from zero to your first AI job, one short stop at a time. Ready?'
       : today >= S.goal ? 'Goal done for today. You can rest, or ride one more stop.'
@@ -49,9 +51,10 @@ function drawMap(page) {
   page.innerHTML = `<section class="hero" data-code="${l.code}">${board({ code: l.code, num: at.n, title: at.t, sub: now ? (n || part ? 'Next station' : 'Your first station') : 'Last stop', prev: C.prev(at.id)?.t, next: C.next(at.id)?.t })}${platform({ sign: l.code + ' ' + at.n, mood: today >= S.goal ? 'yay' : 'happy', dark: l.on !== '#fff' })}</section>
     <div class="go"><button class="btn" data-open="${at.id}">${icon('play', 22)} ${!n && !part ? 'Start learning' : part ? 'Go on' : now ? 'Next station' : 'Ride it again'}</button></div>
     <div class="stats"><button data-tab="me"><b>${icon('flame', 21)}${streak}</b>${streak === 1 ? 'day in a row' : 'days in a row'}</button><button data-tab="me"><b>${icon('flag', 21)}${today}/${S.goal}</b>stations today</button><button data-tab="me"><b>${icon('map', 21)}${n}</b>of ${C.all.length} stations</button></div>
-    <div class="say">${bogie({ size: 62, mood: today >= S.goal ? 'yay' : 'happy', sign: 'HI' })}<p>${esc(words)}</p></div>
+    <div class="say">${bogie({ size: 62, mood: today >= S.goal ? 'yay' : 'happy', sign: 'HI' })}${icon1st ? '<p>Put me on your Home Screen first. Then I open full screen, and your progress stays in one place.<span class="say-b"><button data-how>Show me how</button><button data-later>Not now</button></span></p>' : `<p>${esc(words)}</p>`}</div>
     <section class="sec" style="padding-bottom:12px"><h2>${plural(C.lines.length, 'line')}, one destination: your job</h2><p>Go in order if you are new. Every station is open, so jump wherever you like.</p></section>
     <ol class="lines">${C.lines.map(lineHTML).join('')}</ol>`;
+  if (icon1st) { $('[data-how]', page).onclick = me.homeHelp; $('[data-later]', page).onclick = () => { S.hello = 1; store.save(true); drawMap(page); }; }
   if (openLine == null) openLine = l.code;
   $$('.ln', page).forEach(li => {
     if (li.dataset.code === openLine) openTrack(li);
