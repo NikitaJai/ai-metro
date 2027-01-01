@@ -36,7 +36,7 @@ const F = {
   },
   grid({ d, t }) {
     const v = d.flat().map(Number), ok = v.every(x => !Number.isNaN(x)), m = ok ? Math.max(...v.map(Math.abs)) || 1 : 1;
-    return `<div class="mat" style="--n:${d[0].length}">${d.flat().map(c => { const k = ok ? Math.round(Math.abs(+c) / m * 78) : 0; return `<span ${ok ? `style="--k:${k}%" class="${k > 48 ? 'hi' : ''}"` : ''}>${esc(c)}</span>`; }).join('')}</div>${t ? `<p class="fig-t c">${rich(t)}</p>` : ''}`;
+    return `<div class="mat" style="--n:${d[0].length}">${d.flat().map(c => { const k = ok ? Math.round(Math.abs(+c) / m * 58) : 0; return `<span ${ok ? `style="--k:${k}%"` : ''}>${esc(c)}</span>`; }).join('')}</div>${t ? `<p class="fig-t c">${rich(t)}</p>` : ''}`;
   },
   net({ d, t }) {
     const W = 320, H = 190, X = i => 34 + i * (W - 68) / Math.max(1, d.length - 1), Y = (n, j) => H / 2 + (j - (n - 1) / 2) * Math.min(38, (H - 30) / n);

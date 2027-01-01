@@ -73,7 +73,7 @@ export function explain(T) {
 /* ---- opening and moving ---- */
 export async function open(id, { card = null, listen = false } = {}) {
   const meta = C.byId[id]; if (!meta) return;
-  const sh = openShell({ label: meta.t, color: meta.line.color, on: meta.line.on, hash: id, more: menu, onClose: () => { if (me?.id === id) { const x = me; me = null; if (audio.st.id === id && !audio.st.auto) { audio.pause(); audio.close(); } void x; } } });
+  const sh = openShell({ label: meta.t, css: meta.line.css, hash: id, more: menu, onClose: () => { if (me?.id === id) { const x = me; me = null; if (audio.st.id === id && !audio.st.auto) { audio.pause(); audio.close(); } void x; } } });
   sh.page(el(`<div class="wait">${bogie({ size: 90, mood: 'think', sign: '…' })}</div>`), 0);
   let les;
   try { les = await audio.lessonData(id); } catch {
@@ -103,7 +103,7 @@ function draw(dir) {
   sh.progress(me.i / last);
   if (p.t === 'c') {
     const n = cardNode(p.card, p.c);
-    if (me.i === 0) n.prepend(el(`<div class="arrivebox">${board({ code: me.meta.line.code, num: me.meta.n, title: me.meta.t, sub: me.meta.goal, prev: C.prev(me.id)?.t, next: C.next(me.id)?.t })}</div>`));
+    if (me.i === 0) n.prepend(el(`<div class="arrivebox">${board({ code: me.meta.line.code, num: me.meta.n, of: me.meta.line.lessons.length, line: me.meta.line.name, title: me.meta.t, sub: me.meta.goal, prev: C.prev(me.id)?.t, next: C.next(me.id)?.t })}</div>`));
     linkTerms(n, me.meta, me.seen);
     sh.page(n, dir);
     store.get().open = { l: me.id, c: p.c }; store.save();
@@ -149,7 +149,7 @@ function done() {
   const first = store.finish(me.id, stars), nx = C.next(me.id), S = store.get();
   if (audio.st.id === me.id && !audio.st.on) audio.close();
   const l = meta.line, left = l.lessons.filter(x => !S.done[x.id]).length, rot = (meta.i * 37 % 23) - 11;
-  const n = el(`<div class="end"><div class="end-top"><div class="stampwrap">${stamp({ code: l.code, num: meta.n, title: meta.t, ic: l.icon, color: l.color, date: niceDate(today()), size: 190, rot })}</div>
+  const n = el(`<div class="end"><div class="end-top"><div class="stampwrap">${stamp({ code: l.code, num: meta.n, title: meta.t, css: l.css, date: niceDate(today()), size: 190, rot })}</div>
     <div class="end-train">${bogie({ size: 104, mood: 'yay', sign: `${l.code} ${meta.n}` })}</div></div>
     <h2>${first ? 'Station stamped' : 'Visited again'}</h2>
     <p class="stars" aria-label="${stars} of 3 stars">${[1, 2, 3].map(k => `<span class="${k <= stars ? 'on' : ''}">${icon('star', 34)}</span>`).join('')}</p>

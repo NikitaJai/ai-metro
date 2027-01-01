@@ -1,18 +1,19 @@
 // The full-screen page used by lessons, practice, interviews and the code lab: a header with the track, a body, a footer.
 import { $, el, icon, esc, closeSheet, moved, $$ } from './util.js';
+import { cab } from './art.js';
 
 let cur = null, scrollWas = 0;
 export const isOpen = () => !!cur;
 
-export function openShell({ label, color, on = '#fff', hash = '', onClose, more, track = true }) {
+export function openShell({ label, css = '', hash = '', onClose, more, track = true }) {
   moved();
   if (cur) shut(cur, true);
   else { scrollWas = scrollY; history.pushState({ over: 1 }, '', hash ? '#' + hash : location.hash || '#open'); }
   if (hash && location.hash !== '#' + hash) history.replaceState({ over: 1 }, '', '#' + hash);
   const L = $('#lesson');
-  L.style.setProperty('--line', color); L.style.setProperty('--on', on);
+  L.style.cssText = css;
   L.innerHTML = `<header class="lh"><button class="ib" data-close aria-label="Close">${icon('close')}</button>
-    ${track ? '<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><span class="cab"></span></div>' : `<p class="lh-t">${esc(label)}</p>`}
+    ${track ? '<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i>' + cab() + '</div>' : `<p class="lh-t">${esc(label)}</p>`}
     ${more ? `<button class="ib" data-more aria-label="More">${icon('more')}</button>` : '<span class="ib"></span>'}</header>
     <main class="lb" tabindex="-1" aria-label="${esc(label)}"></main><footer class="lf"></footer>`;
   L.hidden = false; document.body.classList.add('over'); $('#tabs').inert = true;

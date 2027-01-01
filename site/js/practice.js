@@ -1,8 +1,8 @@
 // The Practice tab: the daily ticket (questions that come back at the right time), line tests, flash cards, mistakes, interviews, toys.
-import { $, $$, el, esc, rich, icon, shuffle, getJSON, getting, moved, today, sound, tap, plural, toast } from './util.js';
+import { $, $$, el, esc, rich, icon, tone, shuffle, getJSON, getting, moved, today, sound, tap, plural, toast } from './util.js';
 import { openShell, btn } from './shell.js';
 import { mount } from './exercise.js';
-import { bogie } from './art.js';
+import { bogie, dood } from './art.js';
 import { verdict, askSheet } from './lesson.js';
 import { widget } from './widgets.js';
 import * as store from './store.js';
@@ -34,24 +34,23 @@ export function draw(p) {
   const done = Object.keys(S.done).length, labs = Object.keys(S.lab).length, iv = Object.keys(S.q).filter(k => /^[ib]:/.test(k) && S.q[k][0] > 0).length;
   const words = C.terms.filter(t => S.done[t[2]]).length, used = S.ticket === today();
   p.innerHTML = `<header class="top"><h1>Practice</h1></header>
-    <section class="ticket"><div class="t-in"><div><h2>Daily ticket</h2><p>${!done ? 'Finish your first station. From tomorrow, its questions come back here so you never forget them.' : n ? `${plural(n, 'question')} ready. They come back just before you would forget them.` : used ? 'Done for today. Come back tomorrow.' : 'Nothing is due today. You can still mix some old questions.'}</p></div>${bogie({ size: 78, mood: n ? 'think' : 'happy', sign: 'QUIZ', color: 'color-mix(in srgb,var(--line) 78%,#fff)' })}</div>
+    <section class="ticket"><div class="t-in"><div><h2>Daily ticket</h2><p>${!done ? 'Finish your first station. From tomorrow, its questions come back here so you never forget them.' : n ? `${plural(n, 'question')} ready. They come back just before you would forget them.` : used ? 'Done for today. Come back tomorrow.' : 'Nothing is due today. You can still mix some old questions.'}</p></div>${bogie({ size: 78, mood: n ? 'think' : 'happy', sign: 'QUIZ' })}</div>
       ${done ? `<button class="btn wide" data-go="ticket">${n ? 'Punch the ticket' : 'Mix old questions'}</button>` : `<button class="btn wide" data-open="${C.now()?.id || C.all[0].id}">Go to the first station</button>`}</section>
-    <div class="rows" style="margin-top:14px">
-      ${row('iv', 'mic', 'Interview room', 'Real questions, answers you can learn to say', iv ? `${iv} tried` : '')}
-      ${row('lab', 'code', 'Code lab', 'Write Python and SQL here on the phone', lab.count() ? `${labs}/${lab.count()}` : '')}
-      ${row('cards', 'cards', 'Word cards', 'Flip through the words you have met', words ? String(words) : '')}
-      ${row('tests', 'test', 'Line tests', '10 questions, 80% to pass, one stamp', `${Object.keys(S.passed).length}/${C.lines.length}`)}
-      ${row('wrong', 'redo', 'My mistakes', 'Questions that went wrong, once more', wrong ? String(wrong) : '')}
-      ${row('toys', 'toy', 'Toy box', 'Everything you can play with, in one place', '')}
-    </div>`;
+    <div class="pins rooms"><div>
+      ${room('iv', 'nn', 'Interview room', 'Real questions, answers you can learn to say', iv ? `${iv} tried` : '', 'tall')}
+      ${room('cards', 'cv', 'Word cards', 'Flip through the words you have met', words ? `${words} words` : '')}
+      ${room('wrong', 'sd', 'My mistakes', 'Questions that went wrong, once more', wrong ? `${wrong} open` : '')}</div><div>
+      ${room('lab', 'ml', 'Code lab', 'Write Python and SQL here on the phone', lab.count() ? `${labs} of ${lab.count()} done` : '')}
+      ${room('tests', 'da', 'Line tests', '10 questions, 80% to pass, one stamp', `${Object.keys(S.passed).length} of ${C.lines.length} passed`, 'tall')}
+      ${room('toys', 'tr', 'Toy box', 'Everything you can play with, in one place', '')}</div></div>`;
   $$('[data-go]', p).forEach(b => { b.onclick = () => ({ ticket, iv: () => rooms(), lab: () => lab.open(), cards, tests, wrong: mistakes, toys })[b.dataset.go](); });
 }
-const row = (id, ic, t, s, n) => `<button class="rw" data-go="${id}"><span class="sq">${icon(ic)}</span><span><b>${t}</b><small>${s}</small></span><em>${n}</em>${icon('next', 18)}</button>`;
+const room = (id, v, t, s, n, cls = '') => `<button class="pin ${cls}" data-go="${id}" style="${tone(v)}"><span class="pin-art">${dood(id, cls ? 92 : 76)}</span><span class="pin-text"><b>${t}</b><small>${s}</small>${n ? `<em>${n}</em>` : ''}</span></button>`;
 
 /* ---- a run of questions, used by the ticket, the tests and the mistakes ---- */
 export function run({ title, items, exam = false, onEnd, line }) {
   if (!items.length) { toast('No questions here yet. Finish a station first.'); return; }
-  const l = line || items[0].l?.line, sh = openShell({ label: title, color: l.color, on: l.on });
+  const l = line || items[0].l?.line, sh = openShell({ label: title, css: l.css });
   let i = 0, right = 0; const bad = [];
   const step = () => {
     sh.progress(i / items.length);
@@ -97,8 +96,8 @@ async function exam_(l) {
 }
 export const exam = code => exam_(C.byCode[code]);
 function tests() {
-  const S = store.get(), sh = openShell({ label: 'Line tests', color: 'var(--ink)', on: 'var(--ground)', track: false });
-  sh.page(el(`<div><h2>Line tests</h2><p>Ten questions from one line. 80% passes. You can take a test before the lessons too: if you pass, you may skip ahead.</p><div class="menu">${C.lines.map(l => `<button class="mi" data-c="${l.code}" style="--line:${l.color};--on:${l.on}"><span class="bul" style="flex:none">${icon(l.icon, 22)}</span><span>${esc(l.name)}<small>${S.passed[l.code] ? `Passed with ${S.passed[l.code]}%` : `${l.lessons.length} stations`}</small></span>${S.passed[l.code] ? icon('check') : icon('next', 18)}</button>`).join('')}</div></div>`), 0);
+  const S = store.get(), sh = openShell({ label: 'Line tests', css: tone('da'), track: false });
+  sh.page(el(`<div><h2>Line tests</h2><p>Ten questions from one line. 80% passes. You can take a test before the lessons too: if you pass, you may skip ahead.</p><div class="menu">${C.lines.map(l => `<button class="mi" data-c="${l.code}" style="${l.css}"><span class="tile">${dood(l.code, 28)}</span><span>${esc(l.name)}<small>${S.passed[l.code] ? `Passed with ${S.passed[l.code]}%` : `${l.lessons.length} stations`}</small></span>${S.passed[l.code] ? icon('check') : icon('next', 18)}</button>`).join('')}</div></div>`), 0);
   $$('[data-c]', sh.body).forEach(b => { b.onclick = () => exam(b.dataset.c); });
 }
 
@@ -110,7 +109,7 @@ function cards() {
 }
 function deck(title, items, ask) {
   if (!items.length) { toast('No cards here yet.'); return; }
-  const l0 = items[0].l?.line || C.lines[C.lines.length - 1], sh = openShell({ label: title, color: l0.color, on: l0.on }); let i = 0, good = 0;
+  const l0 = items[0].l?.line || C.lines[C.lines.length - 1], sh = openShell({ label: title, css: l0.css }); let i = 0, good = 0;
   const step = () => {
     sh.progress(i / items.length);
     if (i >= items.length) {
@@ -118,7 +117,7 @@ function deck(title, items, ask) {
       sh.page(el(`<div class="end"><div style="display:grid;place-items:center;padding:14px 0">${bogie({ size: 140, mood: 'yay', sign: `${good}/${items.length}` })}</div><h2>${good === items.length ? 'All known' : 'Round done'}</h2><p class="end-t">You knew ${good} of ${items.length}. The others come back sooner.</p></div>`), 1);
       sh.footer(btn('Done', () => sh.close(), 'wide')); dispatchEvent(new CustomEvent('progress')); return;
     }
-    const it = items[i], c = el(`<div><div class="flip" style="${it.l ? `--line:${it.l.line.color}` : ''}"><p class="muted">${esc(it.tag || it.l?.line.name || '')}</p><h2 style="${it.q.length > 60 ? 'font-size:1.35em!important' : ''}">${rich(it.q)}</h2><p class="muted" data-ask>${esc(ask)}</p><div data-ans hidden style="text-align:left">${it.a.map(x => `<p style="margin-top:.6em">${rich(x)}</p>`).join('')}</div></div></div>`);
+    const it = items[i], c = el(`<div><div class="flip" style="${it.l ? it.l.line.css : ''}"><p class="muted">${esc(it.tag || it.l?.line.name || '')}</p><h2 style="${it.q.length > 60 ? 'font-size:1.35em!important' : ''}">${rich(it.q)}</h2><p class="muted" data-ask>${esc(ask)}</p><div data-ans hidden style="text-align:left">${it.a.map(x => `<p style="margin-top:.6em">${rich(x)}</p>`).join('')}</div></div></div>`);
     sh.page(c, 1);
     const show = () => {
       $('[data-ans]', c).hidden = false; $('[data-ask]', c).remove(); tap();
@@ -143,13 +142,13 @@ export async function bank() {
 }
 export async function rooms() {
   const all = await getting(bank()), S = store.get(); if (!all) return;
-  const sh = openShell({ label: 'Interview room', color: 'var(--ink)', on: 'var(--ground)', track: false });
+  const sh = openShell({ label: 'Interview room', css: tone('nn'), track: false });
   const groups = [...new Map(all.filter(x => x.g).map(x => [x.g, x.tag]))], known = a => a.filter(x => (S.q[x.key]?.[0] || 0) >= 1).length;
-  const m = (id, t, a, ic, col) => (a.length ? `<button class="mi" data-id="${id}" ${col ? `style="${col}"` : ''}><span class="bul" style="flex:none">${icon(ic, 21)}</span><span>${esc(t)}<small>${plural(a.length, 'question')}, ${known(a)} known</small></span>${icon('next', 18)}</button>` : '');
+  const m = (id, t, a, ic, css) => (a.length ? `<button class="mi" data-id="${id}" style="${css}"><span class="tile">${dood(ic, 28)}</span><span>${esc(t)}<small>${plural(a.length, 'question')}, ${known(a)} known</small></span>${icon('next', 18)}</button>` : '');
   sh.page(el(`<div><div class="tip">${bogie({ size: 74, mood: 'talk', sign: 'ROOM' })}<p>Say your answer out loud first, as if someone is sitting in front of you. Then look at the good answer.</p></div>
     <button class="btn wide" data-id="mix" style="margin-bottom:8px">Mixed interview, 8 questions</button>
-    <h2 style="font-size:1.25em;margin-top:20px">For every job</h2><div class="menu">${groups.map(([g, t]) => m('g:' + g, t, all.filter(x => x.g === g), 'mic', '--line:var(--ink);--on:var(--ground)')).join('')}</div>
-    <h2 style="font-size:1.25em;margin-top:26px">By line</h2><div class="menu">${C.lines.map(l => m('l:' + l.code, l.name, all.filter(x => x.l?.line === l), l.icon, `--line:${l.color};--on:${l.on}`)).join('')}</div></div>`), 0);
+    <h2 style="font-size:1.4em;margin-top:22px">For every job</h2><div class="menu">${groups.map(([g, t], i) => m('g:' + g, t, all.filter(x => x.g === g), 'iv', tone(['nn', 'ml', 'da', 'sd', 'tr', 'cv'][i % 6]))).join('')}</div>
+    <h2 style="font-size:1.4em;margin-top:26px">By line</h2><div class="menu">${C.lines.map(l => m('l:' + l.code, l.name, all.filter(x => x.l?.line === l), l.code, l.css)).join('')}</div></div>`), 0);
   $$('[data-id]', sh.body).forEach(b => {
     b.onclick = () => {
       const [k, v] = b.dataset.id.split(':'), done = all.filter(x => !x.l || S.done[x.l.id]);
@@ -163,21 +162,21 @@ export async function rooms() {
 /* ---- the toy box ---- */
 async function toys() {
   const N = await getting(getJSON('data/widgets.json')); if (!N) return;
-  const sh = openShell({ label: 'Toy box', color: 'var(--ink)', on: 'var(--ground)', track: false }), S = store.get();
+  const sh = openShell({ label: 'Toy box', css: tone('tr'), track: false }), S = store.get();
   const L = C.lines.map(l => [l, l.lessons.flatMap(x => [...new Set(x.w)].map(w => [w, x]))]).filter(x => x[1].length), seen = new Set();
-  const list = el(`<div><h2>Toy box</h2><p>Play first, read later. Every toy shows one idea.</p>${L.map(([l, ws]) => `<h3 style="display:flex;align-items:center;gap:10px;margin:22px 0 4px;font-size:1.15em;--line:${l.color};--on:${l.on}"><span class="bul" style="width:32px;height:32px">${icon(l.icon, 18)}</span>${esc(l.name)}</h3><div class="menu">${ws.filter(([w]) => !seen.has(w) && seen.add(w)).map(([w, x]) => `<button class="mi" data-w="${w}" data-l="${x.id}"><span>${esc(N[w]?.[1] || x.t)}<small>${esc(x.t)}</small></span>${S.done[x.id] ? icon('check', 20) : ''}${icon('next', 18)}</button>`).join('')}</div>`).join('')}</div>`);
-  const home = () => { sh.page(list, -1); sh.footer(btn('Back', () => sh.close(), 'wide alt')); };
-  home(); sh.foot.replaceChildren(); let y = 0;
+  const list = el(`<div><h2>Toy box</h2><p>Play first, read later. Every toy shows one idea.</p>${L.map(([l, ws]) => `<h3 style="display:flex;align-items:center;gap:10px;margin:24px 0 10px;font-size:1.3em;${l.css}"><span class="tile">${dood(l.code, 28)}</span>${esc(l.name)}</h3><div class="menu">${ws.filter(([w]) => !seen.has(w) && seen.add(w)).map(([w, x]) => `<button class="mi" data-w="${w}" data-l="${x.id}"><span>${esc(N[w]?.[1] || x.t)}<small>${esc(x.t)}</small></span>${S.done[x.id] ? icon('check', 20) : ''}${icon('next', 18)}</button>`).join('')}</div>`).join('')}</div>`);
+  const home = () => { sh.root.style.cssText = tone('tr'); sh.page(list, -1); sh.foot.replaceChildren(); };
+  home(); let y = 0;
   $$('[data-w]', list).forEach(b => {
     b.onclick = () => {
       y = sh.body.scrollTop; const l = C.byId[b.dataset.l];
-      sh.root.style.setProperty('--line', l.line.color); sh.root.style.setProperty('--on', l.line.on);
+      sh.root.style.cssText = l.line.css;
       getting(getJSON(`data/${l.line.code.toLowerCase()}.json`)).then(d => {
         if (!d || sh.dead) return;
         const o = d.lessons[l.n - 1].cards.flatMap(c => c.b || []).find(k => k.k === 'w' && k.n === b.dataset.w)?.o;
         const h = el(`<div><section class="w"></section></div>`); sh.page(h, 1); widget($('.w', h), b.dataset.w, o);
       });
-      const r = el('<div class="row"></div>'); r.append(btn('Toy box', () => { moved(); sh.page(list, -1); sh.foot.replaceChildren(); sh.body.scrollTop = y; }, 'alt'), btn('Go to the lesson', () => dispatchEvent(new CustomEvent('go', { detail: { lesson: l.id } })))); sh.footer(r);
+      const r = el('<div class="row"></div>'); r.append(btn('Toy box', () => { moved(); home(); sh.body.scrollTop = y; }, 'alt'), btn('Go to the lesson', () => dispatchEvent(new CustomEvent('go', { detail: { lesson: l.id } })))); sh.footer(r);
     };
   });
 }

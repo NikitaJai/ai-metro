@@ -1,8 +1,8 @@
 // The code lab: small Python, NumPy and SQL exercises that run on the phone itself.
-import { $, $$, el, esc, rich, icon, getJSON, getting, sound, tap, toast, plural } from './util.js';
+import { $, $$, el, esc, rich, icon, tone, getJSON, getting, sound, tap } from './util.js';
 import { openShell, btn } from './shell.js';
 import { codeHTML } from './figures.js';
-import { bogie } from './art.js';
+import { bogie, dood } from './art.js';
 import { askSheet } from './lesson.js';
 import * as store from './store.js';
 
@@ -30,16 +30,16 @@ export function exec(job, step = () => {}) {
 
 export async function open(gid) {
   if (!L && !await getting(load())) return;
-  const sh = openShell({ label: 'Code lab', color: 'var(--l-py)', on: '#fff', track: false }), S = store.get();
+  const sh = openShell({ label: 'Code lab', css: tone('ml'), track: false }), S = store.get();
   sh.page(el(`<div><h2>Code lab</h2><p>Read the task, write a few lines, press Run. The checks tell you at once if it works.</p>
-    <button class="btn wide alt" data-free style="margin-bottom:10px">${icon('code')} Free page, write anything</button>
-    ${L.map(g => { const d = g.x.filter(x => S.lab[x.id]).length; return `<details ${g.id === gid || (!gid && d < g.x.length && L.findIndex(z => z.x.some(x => !S.lab[x.id])) === L.indexOf(g)) ? 'open' : ''} style="border-top:1.5px solid var(--rule)"><summary class="mi" style="border:0;cursor:pointer;list-style:none"><span>${esc(g.t)}<small>${esc(g.s)}</small></span><em style="font-style:normal;color:var(--ink2)">${d}/${g.x.length}</em></summary><div class="menu" style="padding-bottom:10px">${g.x.map(x => `<button class="mi" data-x="${x.id}"><i class="bul" style="width:30px;height:30px;${S.lab[x.id] ? '' : 'background:var(--panel);color:var(--ink2)'};font-style:normal">${S.lab[x.id] ? icon('check', 18) : icon('code', 16)}</i><span style="font-weight:400">${esc(x.t)}</span></button>`).join('')}</div></details>`; }).join('')}</div>`), 0);
+    <button class="btn wide alt" data-free style="margin-bottom:14px">${icon('code')} Free page, write anything</button>
+    <div class="book in">${L.map(g => { const d = g.x.filter(x => S.lab[x.id]).length; return `<details ${g.id === gid || (!gid && d < g.x.length && L.findIndex(z => z.x.some(x => !S.lab[x.id])) === L.indexOf(g)) ? 'open' : ''}><summary><span class="tile">${dood('lab', 28)}</span><span><b>${esc(g.t)}</b><small>${esc(g.s)}</small></span><em>${d}/${g.x.length}</em>${icon('down', 18)}</summary>${g.x.map(x => `<button class="tr" data-x="${x.id}"><i class="tick ${S.lab[x.id] ? 'on' : ''}">${icon(S.lab[x.id] ? 'check' : 'code', 16)}</i><span>${esc(x.t)}</span></button>`).join('')}</details>`; }).join('')}</div></div>`), 0);
   $$('[data-x]', sh.body).forEach(b => { b.onclick = () => task(b.dataset.x); });
   $('[data-free]', sh.body).onclick = () => task(null);
 }
 const FREE = { id: 'free', t: 'Free page', q: 'Write any Python you like. NumPy and pandas work too: just import them.', code: 'name = "Bogie"\nfor stop in range(1, 4):\n    print(name, "reaches station", stop)\n', tests: [], free: true };
 export function task(id) {
-  const g = L?.find(z => z.x.some(x => x.id === id)), x = g ? g.x.find(z => z.id === id) : FREE, S = store.get(), sql = g?.sql, sh = openShell({ label: x.t, color: 'var(--l-py)', on: '#fff', track: false, onClose: () => { if (Object.keys(wait).length) stop(); } });
+  const g = L?.find(z => z.x.some(x => x.id === id)), x = g ? g.x.find(z => z.id === id) : FREE, S = store.get(), sql = g?.sql, sh = openShell({ label: x.t, css: tone('ml'), track: false, onClose: () => { if (Object.keys(wait).length) stop(); } });
   S.code ||= {};
   const keys = sql ? ['SELECT ', 'FROM ', 'WHERE ', 'GROUP BY ', 'ORDER BY ', 'JOIN ', ' ON ', '(', ')', ',', '*', "'", '='] : ['⇥', '(', ')', '[', ']', ':', '=', '"', "'", '_', '{', '}', '+', '-', '*', '/', '<', '>', '.', ',', '#'];
   const box = el(`<div><h2>${esc(x.t)}</h2><div class="prose">${x.q.split('\n').map(p => `<p>${rich(p)}</p>`).join('')}</div>
@@ -87,4 +87,3 @@ export function task(id) {
   };
   if (!x.free) sh.footer(btn('All exercises', () => open(g.id), 'wide ghost'));
 }
-export { toast, plural };

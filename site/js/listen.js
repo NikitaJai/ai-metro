@@ -1,6 +1,6 @@
 // The Listen tab: a player for the road, playlists by line, and saving recordings on the phone.
 import { $, $$, el, esc, icon, mmss, sheet, closeSheet, toast, plural } from './util.js';
-import { bogie } from './art.js';
+import { bogie, dood } from './art.js';
 import * as store from './store.js';
 import * as audio from './audio.js';
 
@@ -12,10 +12,10 @@ export function draw(p) {
   page = p;
   const lines = C.lines.map(l => {
     const sec = l.lessons.reduce((s, x) => s + audio.length(x.id), 0), h = l.lessons.filter(x => store.get().heard[x.id]).length;
-    return `<details data-code="${l.code}" style="--line:${l.color};--on:${l.on}"><summary><span class="bul">${icon(l.icon, 22)}</span><span><b>${esc(l.name)}</b><small>${plural(l.lessons.length, 'lesson')}, ${Math.max(1, Math.round(sec / 60))} min${h ? `, ${h} heard` : ''}</small></span>${icon('down', 20, 'down')}</summary><div class="in"></div></details>`;
+    return `<details data-code="${l.code}" style="${l.css}"><summary><span class="tile">${dood(l.code, 28)}</span><span><b>${esc(l.name)}</b><small>${plural(l.lessons.length, 'lesson')}, ${Math.max(1, Math.round(sec / 60))} min${h ? `, ${h} heard` : ''}</small></span>${icon('down', 20)}</summary><div class="in"></div></details>`;
   }).join('');
   p.innerHTML = `<header class="top"><h1>Listen</h1><button class="ib" data-help aria-label="About the voice">${icon('ask')}</button></header><section class="player" aria-label="Player"></section>
-    <section class="sec" style="padding-bottom:10px"><h2>All lessons</h2><p>Press play and put the phone in your pocket. When a lesson ends, the next one starts by itself.</p></section><div class="lst">${lines}</div>`;
+    <section class="sec" style="padding-bottom:12px"><h2>All lessons</h2><p>Press play and put the phone in your pocket. When a lesson ends, the next one starts by itself.</p></section><div class="lst">${lines}</div>`;
   $$('details', p).forEach(d => d.addEventListener('toggle', () => { if (d.open) tracks(d); else $('.in', d).innerHTML = ''; }));
   $('[data-help]', p).onclick = help;
   player();
@@ -24,8 +24,8 @@ export function draw(p) {
 function player() {
   const box = page && $('.player', page); if (!box) return;
   const s = audio.st, id = cur(), l = C.byId[id], S = store.get(), live = s.id === id, d = live ? s.d : audio.length(id), t = live ? s.t : (S.at?.id === id ? S.at.t : 0);
-  box.style.setProperty('--line', l.line.color); box.style.setProperty('--on', l.line.on);
-  box.innerHTML = `<div class="pl-t">${bogie({ size: 92, mood: live && s.on ? 'talk' : 'happy', sign: `${l.line.code} ${l.n}`, color: 'color-mix(in srgb,var(--line) 78%,#fff)', dark: l.line.on !== '#fff' })}<div><p>${esc(l.line.name)}, station ${l.n}</p><h2>${esc(l.t)}</h2></div></div>
+  box.style.cssText = l.line.css;
+  box.innerHTML = `<div class="pl-t">${bogie({ size: 92, mood: live && s.on ? 'talk' : 'happy', sign: `${l.line.code} ${l.n}` })}<div><p class="kick">${esc(l.line.name)}, station ${l.n}</p><h2>${esc(l.t)}</h2></div></div>
     <input type="range" min="0" max="1000" value="${d ? t / d * 1000 : 0}" aria-label="Position"><p class="pl-tm"><span>${mmss(t)}</span><span>${mmss(d)}</span></p>
     <div class="pl-c"><button class="ib" data-a="prev" aria-label="Previous lesson">${icon('prevt', 28)}</button><button class="ib" data-a="b" aria-label="Back 15 seconds">${icon('skipb', 30)}</button><button class="ib main" data-a="play" aria-label="${s.on && live ? 'Pause' : 'Play'}">${icon(s.on && live ? 'pause' : 'play', 38)}</button><button class="ib" data-a="f" aria-label="Forward 15 seconds">${icon('skipf', 30)}</button><button class="ib" data-a="next" aria-label="Next lesson">${icon('nextt', 28)}</button></div>
     <div class="pl-x"><button data-a="rate">${S.set.rate}× speed</button><button data-a="sleep">${s.sleep ? `Stops in ${Math.max(1, Math.round((s.sleep - Date.now()) / 60e3))} min` : s.sleepEnd ? 'Stops after this one' : 'Sleep timer'}</button><button data-open="${id}">Read it</button></div>`;

@@ -11,9 +11,9 @@ export function nest(host) {
     ['Generative AI', 'Deep learning that makes new text, pictures, sound or code.', 'ChatGPT or Claude writing an email'],
   ];
   const s = k.svg(330, 300, 'Four circles, one inside the other: AI, machine learning, deep learning, generative AI');
-  const R = [[165, 150, 146], [165, 172, 118], [165, 196, 88], [165, 222, 56]], F = ['22%', '42%', '66%', '100%'];
+  const R = [[165, 150, 146], [165, 172, 118], [165, 196, 88], [165, 222, 56]], F = ['14%', '28%', '44%', '62%'];
   const show = n => {
-    s.innerHTML = R.map(([x, y, r], i) => `<g data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="color-mix(in srgb,var(--c1) ${F[i]},var(--ground))" stroke="${i === n ? 'var(--ink)' : 'var(--ground)'}" stroke-width="${i === n ? 4 : 2}"/><text class="k" x="${x}" y="${y - r + (i === 3 ? 60 : 23)}" text-anchor="middle" style="font-size:15px;${i > 1 ? 'fill:#fff' : ''}">${I[i][0]}</text></g>`).join('');
+    s.innerHTML = R.map(([x, y, r], i) => `<g data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="color-mix(in srgb,var(--c1) ${F[i]},var(--ground))" stroke="${i === n ? 'var(--ink)' : 'var(--ground)'}" stroke-width="${i === n ? 4 : 2}"/><text class="k" x="${x}" y="${y - r + (i === 3 ? 60 : 23)}" text-anchor="middle" style="font-size:15px;">${I[i][0]}</text></g>`).join('');
     k.out(`<b>${I[n][0]}.</b> ${I[n][1]}<br><span class="muted">Example: ${I[n][2]}.</span>`);
   };
   s.addEventListener('click', e => { const g = e.target.closest('[data-i]'); if (g) show(+g.dataset.i); });
@@ -33,7 +33,7 @@ export function rules(host) {
   let ml = false;
   const draw = () => {
     let miss = 0, bad = 0;
-    list.innerHTML = M.map(([t, spam]) => { const c = ml ? !!spam : [...on].some(i => RULE[i][1](t)), ok = c === !!spam; if (!ok) spam ? miss++ : bad++; return `<div style="display:flex;gap:9px;align-items:center;background:var(--ground);border-radius:9px;padding:7px 10px;font-size:.92em;line-height:1.25;${c ? 'opacity:.62;text-decoration:line-through' : ''}"><span style="flex:1">${esc(t)}</span><b style="font-size:.86em;color:${ok ? 'var(--good)' : 'var(--bad)'};white-space:nowrap">${ok ? (spam ? 'caught' : 'fine') : spam ? 'missed' : 'wrongly blocked'}</b></div>`; }).join('');
+    list.innerHTML = M.map(([t, spam]) => { const c = ml ? !!spam : [...on].some(i => RULE[i][1](t)), ok = c === !!spam; if (!ok) spam ? miss++ : bad++; return `<div style="display:flex;gap:9px;align-items:center;background:var(--ground);border-radius:9px;padding:7px 10px;font-size:.92em;line-height:1.25;${c ? 'text-decoration:line-through;text-decoration-color:var(--axis)' : ''}"><span style="flex:1">${esc(t)}</span><b style="font-size:.86em;color:${ok ? 'var(--good)' : 'var(--bad)'};white-space:nowrap">${ok ? (spam ? 'caught' : 'fine') : spam ? 'missed' : 'wrongly blocked'}</b></div>`; }).join('');
     b.forEach((x, i) => { const y = i < 4 ? on.has(i) : ml; x.classList.toggle('on', y); x.setAttribute('aria-pressed', y); });
     k.out(ml ? 'The model has seen thousands of marked messages. It weighs <b>all words together</b>, so “free for lunch” passes and “F.R.E.E recharge” does not. In real life it still makes some mistakes.' : on.size ? `<b>${miss}</b> spam missed, <b>${bad}</b> good message${bad === 1 ? '' : 's'} blocked. ${miss + bad ? 'Every new rule fixes one thing and breaks another.' : 'Perfect? Try to find it with rules alone.'}` : 'No rules yet: all spam gets through.');
   };

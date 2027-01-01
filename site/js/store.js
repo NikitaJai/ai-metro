@@ -10,7 +10,7 @@ const fresh = () => ({
   pts: 0, days: {},         // day -> points
   streak: { n: 0, last: 0, spare: 1, best: 0 },
   lab: {}, proj: {}, passed: {}, badges: {},
-  heard: {}, set: { theme: 'auto', size: 17, rate: 1, snd: 1, voice: 'file' },
+  heard: {}, set: { look: 'pink', size: 17, rate: 1, snd: 1, voice: 'file' },
 });
 
 let S;
