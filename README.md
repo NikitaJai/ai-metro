@@ -27,4 +27,4 @@ The lessons were written by Claude, an AI by Anthropic. AI can make mistakes: if
 
 ## Thanks to
 
-[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (voice, Apache-2.0), [Pyodide](https://pyodide.org) (Python in the browser, MPL-2.0), [Hammersmith One](https://fonts.google.com/specimen/Hammersmith+One) and [Cabin](https://fonts.google.com/specimen/Cabin) (letters, SIL Open Font License, texts in `site/fonts/`).
+[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (voice, Apache-2.0) and [Pyodide](https://pyodide.org) (Python in the browser, MPL-2.0).
